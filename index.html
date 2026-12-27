@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lazy List — To-Do</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>Lazy List</h1>
+      <p class="subtitle">Get it out of your head.</p>
+    </header>
+
+    <form id="task-form" autocomplete="off">
+      <input
+        id="task-input"
+        type="text"
+        placeholder="What needs doing?"
+        maxlength="120"
+        aria-label="New task"
+      />
+      <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <nav class="filters" aria-label="Filter tasks">
+      <button type="button" class="filter is-active" data-filter="all">All</button>
+      <button type="button" class="filter" data-filter="active">Active</button>
+      <button type="button" class="filter" data-filter="done">Done</button>
+    </nav>
+
+    <ul id="task-list" class="task-list"></ul>
+    <p id="empty-message" class="empty">Nothing here yet — add your first task above.</p>
+
+    <footer class="app-footer">
+      <span id="task-count">0 of 0 done</span>
+      <button type="button" id="clear-completed" class="clear-btn" hidden>Clear completed</button>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
