@@ -7,37 +7,163 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>Lazy List</h1>
-      <p class="subtitle">Get it out of your head.</p>
-    </header>
+  <main class="layout">
+    <!-- ===== Middle: tasks ===== -->
+    <section class="tasks-panel" aria-labelledby="app-title">
+      <header class="app-header">
+        <h1 id="app-title">Lazy List</h1>
+        <p class="subtitle">Get it out of your head.</p>
+      </header>
 
-    <form id="task-form" autocomplete="off">
-      <input
-        id="task-input"
-        type="text"
-        placeholder="What needs doing?"
-        maxlength="120"
-        aria-label="New task"
-      />
-      <button type="submit" class="add-btn">Add</button>
-    </form>
+      <form id="task-form" autocomplete="off">
+        <input
+          id="task-input"
+          type="text"
+          placeholder="What needs doing?"
+          maxlength="120"
+          aria-label="New task"
+        />
+        <input id="due-input" type="date" aria-label="Due date" title="Due date (optional)" />
+        <button type="submit" class="add-btn">Add</button>
+      </form>
 
-    <nav class="filters" aria-label="Filter tasks">
-      <button type="button" class="filter is-active" data-filter="all">All</button>
-      <button type="button" class="filter" data-filter="active">Active</button>
-      <button type="button" class="filter" data-filter="done">Done</button>
-    </nav>
+      <nav class="filters" aria-label="Filter tasks">
+        <button type="button" class="filter is-active" data-filter="all">All</button>
+        <button type="button" class="filter" data-filter="active">Active</button>
+        <button type="button" class="filter" data-filter="done">Done</button>
+      </nav>
 
-    <ul id="task-list" class="task-list"></ul>
-    <p id="empty-message" class="empty">Nothing here yet — add your first task above.</p>
+      <ul id="task-list" class="task-list"></ul>
+      <p id="empty-message" class="empty">Nothing here yet — add your first task above.</p>
 
-    <footer class="app-footer">
-      <span id="task-count">0 of 0 done</span>
-      <button type="button" id="clear-completed" class="clear-btn" hidden>Clear completed</button>
-    </footer>
+      <footer class="app-footer">
+        <span id="task-count">0 of 0 done</span>
+        <button type="button" id="clear-completed" class="clear-btn" hidden>Clear completed</button>
+      </footer>
+    </section>
+
+    <!-- ===== Left: farm ===== -->
+    <section class="farm" aria-labelledby="farm-title">
+      <div class="farm-header">
+        <h2 id="farm-title">My Farm</h2>
+        <span id="farm-count" class="farm-count">0 growth</span>
+      </div>
+      <div class="farm-scene">
+        <span class="farm-sun" aria-hidden="true"></span>
+        <span class="farm-hill farm-hill--one" aria-hidden="true"></span>
+        <span class="farm-hill farm-hill--two" aria-hidden="true"></span>
+        <span class="farm-cloud farm-cloud--one" aria-hidden="true"></span>
+        <span class="farm-cloud farm-cloud--two" aria-hidden="true"></span>
+        <span class="farm-cloud farm-cloud--three" aria-hidden="true"></span>
+        <div id="farm-plots" class="farm-plots" aria-hidden="true"></div>
+      </div>
+      <div class="farm-footer">
+        <p class="farm-hint">Check off a task to help your farm grow — every 3 growth blooms a plot.</p>
+      </div>
+    </section>
+
+    <!-- ===== Right: timer + songs ===== -->
+    <aside class="side-panel">
+      <section class="timer-panel" id="timer-panel" aria-labelledby="timer-title">
+        <div class="timer-head">
+          <h2 id="timer-title">Study Timer</h2>
+          <div class="study-modes" role="group" aria-label="Timer mode">
+            <button type="button" class="mode-btn is-active" data-mode="focus">Focus 25</button>
+            <button type="button" class="mode-btn" data-mode="break">Break 5</button>
+          </div>
+        </div>
+
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="88" />
+            <circle class="ring-progress" id="timer-progress" cx="100" cy="100" r="88" />
+          </svg>
+          <div class="timer-center">
+            <span class="timer-mode-label" id="timer-mode-label">Focus</span>
+            <span id="timer-display" class="timer-display" aria-live="polite">25:00</span>
+          </div>
+        </div>
+
+        <div class="timer-actions">
+          <button type="button" id="timer-toggle" class="timer-btn timer-btn--primary">Start</button>
+          <button type="button" id="timer-reset" class="timer-btn">Reset</button>
+        </div>
+      </section>
+
+      <section class="songs-panel" aria-labelledby="songs-title">
+        <div class="songs-head">
+          <h2 id="songs-title">Calm Sounds</h2>
+          <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false">🔊 Sound on</button>
+        </div>
+        <div class="song-choices" id="song-choices">
+          <button type="button" class="song-btn" data-sound="rain">
+            <span class="song-emoji">🌧️</span><span>Rain</span>
+          </button>
+          <button type="button" class="song-btn" data-sound="ocean">
+            <span class="song-emoji">🌊</span><span>Ocean</span>
+          </button>
+          <button type="button" class="song-btn" data-sound="chimes">
+            <span class="song-emoji">🎐</span><span>Chimes</span>
+          </button>
+        </div>
+        <p class="songs-hint" id="songs-hint">Tap a sound to study with.</p>
+      </section>
+    </aside>
   </main>
+
+  <!-- First-visit setup -->
+  <div id="onboarding" class="onboarding" hidden>
+    <div class="onboarding-card" role="dialog" aria-modal="true" aria-label="Farm setup">
+      <section class="onboarding-step" data-step="1">
+        <p class="onboarding-kicker">Step 1 of 3</p>
+        <h2>Name your farm</h2>
+        <p class="onboarding-copy">Welcome to Lazy List! Every task you finish helps your farm grow. What should we call it?</p>
+        <form id="farm-name-form" autocomplete="off">
+          <input
+            id="farm-name-input"
+            type="text"
+            maxlength="24"
+            placeholder="e.g. Cedar Grove"
+            aria-label="Farm name"
+          />
+          <button type="submit" class="onboarding-btn">Continue</button>
+        </form>
+      </section>
+
+      <section class="onboarding-step" data-step="2" hidden>
+        <p class="onboarding-kicker">Step 2 of 3</p>
+        <h2>Pick a calm sound</h2>
+        <p class="onboarding-copy">Choose a gentle background sound to study with. You can change it anytime.</p>
+        <div class="sound-choices" id="sound-choices">
+          <button type="button" class="sound-choice" data-sound="rain">
+            <span class="sound-emoji">🌧️</span><span>Rain</span>
+          </button>
+          <button type="button" class="sound-choice" data-sound="ocean">
+            <span class="sound-emoji">🌊</span><span>Ocean</span>
+          </button>
+          <button type="button" class="sound-choice" data-sound="chimes">
+            <span class="sound-emoji">🎐</span><span>Chimes</span>
+          </button>
+        </div>
+        <button type="button" id="sound-continue" class="onboarding-btn" hidden>Continue</button>
+      </section>
+
+      <section class="onboarding-step" data-step="3" hidden>
+        <p class="onboarding-kicker">Step 3 of 3</p>
+        <h2 id="intro-farm-name">Your farm</h2>
+        <p class="onboarding-copy">Check off a task to earn 1 growth point. Every plot grows in three steps:</p>
+        <div class="plant-stages">
+          <div class="stage"><span class="stage-icon">🌱</span><span>Sprout</span></div>
+          <span class="stage-arrow" aria-hidden="true">→</span>
+          <div class="stage"><span class="stage-icon">🌿</span><span>Leafy</span></div>
+          <span class="stage-arrow" aria-hidden="true">→</span>
+          <div class="stage"><span class="stage-icon">🌷</span><span>Bloom</span></div>
+        </div>
+        <p class="onboarding-copy">There is also a big study timer and three calm sounds on the right side of the page.</p>
+        <button type="button" id="intro-done" class="onboarding-btn">Visit my farm</button>
+      </section>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
