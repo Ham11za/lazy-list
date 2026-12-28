@@ -58,8 +58,16 @@ body {
   gap: 10px;
 }
 
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .sky-status,
-.theme-switch {
+.theme-switch,
+.lang-switch {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
@@ -88,13 +96,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.theme-switch {
+.theme-switch,
+.lang-switch {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
 }
 
-.theme-btn {
+.theme-btn,
+.lang-btn {
   border: none;
   background: none;
   padding: 6px 12px;
@@ -107,14 +117,20 @@ body {
   transition: background 0.2s, color 0.2s;
 }
 
-.theme-btn:hover {
+.theme-btn:hover,
+.lang-btn:hover {
   background: #f2f0f9;
   color: var(--ink);
 }
 
-.theme-btn.is-active {
+.theme-btn.is-active,
+.lang-btn.is-active {
   background: #ece8ff;
   color: var(--accent-strong);
+}
+
+.lang-btn[lang="ar"] {
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
 }
 
 /* ---- Three-column layout: farm | tasks | timer + songs ---- */
@@ -1221,6 +1237,115 @@ body {
   font-size: 0.95rem;
 }
 
+/* ---- Forced language gate ---- */
+.language-gate {
+  z-index: 60;
+}
+
+.lang-card {
+  max-width: 430px;
+  text-align: center;
+}
+
+.lang-globe {
+  margin-bottom: 8px;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.lang-title-en {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+
+.lang-title-ar {
+  margin: 0 0 10px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+}
+
+.lang-copy {
+  margin-bottom: 18px;
+  line-height: 1.7;
+}
+
+.lang-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lang-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fbfaf7;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.lang-option:hover {
+  border-color: var(--accent);
+  background: #faf9ff;
+  transform: translateY(-2px);
+}
+
+.lang-option:active {
+  transform: scale(0.98);
+}
+
+.lang-option-code {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ece8ff;
+  color: var(--accent-strong);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+/* ---- Arabic (RTL) adjustments ---- */
+html[lang="ar"] body {
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", "Arial", system-ui, sans-serif;
+}
+
+html[lang="ar"] .section-title,
+html[lang="ar"] .onboarding-kicker,
+html[lang="ar"] .timer-mode-label {
+  letter-spacing: 0;
+}
+
+html[lang="ar"] .app-header h1,
+html[lang="ar"] .onboarding-card h2,
+html[lang="ar"] .farm-header h2,
+html[lang="ar"] .timer-head h2,
+html[lang="ar"] .songs-head h2 {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .stage-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .duration-field input,
+html[dir="rtl"] .timer-display {
+  direction: ltr;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 1120px) {
   .layout {
@@ -1309,12 +1434,14 @@ body {
 }
 
 :root[data-theme="dark"] .theme-btn:hover,
+:root[data-theme="dark"] .lang-btn:hover,
 :root[data-theme="dark"] .filter:hover {
   background: #232840;
   color: var(--ink);
 }
 
 :root[data-theme="dark"] .theme-btn.is-active,
+:root[data-theme="dark"] .lang-btn.is-active,
 :root[data-theme="dark"] .filter.is-active {
   background: #2e2a5c;
   color: var(--accent-strong);
@@ -1563,4 +1690,20 @@ body {
 
 :root[data-theme="dark"] .stage-arrow {
   color: #4e7a5c;
+}
+
+:root[data-theme="dark"] .lang-option {
+  background: #171c30;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .lang-option:hover {
+  background: #1d2340;
+  border-color: var(--accent);
+}
+
+:root[data-theme="dark"] .lang-option-code {
+  background: #2e2a5c;
+  color: var(--accent-strong);
 }

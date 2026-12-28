@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lazy List — To-Do</title>
   <script>
-    // Set the theme before the page paints so night visitors don't see a white flash.
-    // Same rule as app.js: day = 06:00–18:00 local time, night = the rest.
+    // Set theme + language before the page paints so night visitors don't see a
+    // white flash and Arabic visitors don't see the layout flip after loading.
+    // Same rules as app.js: day = 06:00–18:00 local time, night = the rest.
     (function () {
       try {
         var saved = JSON.parse(localStorage.getItem("lazy-list-settings") || "{}");
         var mode = ["auto", "day", "night"].indexOf(saved.themeMode) !== -1 ? saved.themeMode : "auto";
         var hour = new Date().getHours();
         var light = mode === "day" || (mode === "auto" && hour >= 6 && hour < 18);
-        document.documentElement.dataset.theme = light ? "light" : "dark";
+        var lang = saved.lang === "ar" ? "ar" : "en";
+        var root = document.documentElement;
+        root.dataset.theme = light ? "light" : "dark";
+        root.lang = lang;
+        root.dir = lang === "ar" ? "rtl" : "ltr";
       } catch (e) {
         var h = new Date().getHours();
         document.documentElement.dataset.theme = h >= 6 && h < 18 ? "light" : "dark";
@@ -23,21 +28,28 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- ===== Top bar: real local time + appearance choice ===== -->
+  <!-- ===== Top bar: real local time + appearance + language ===== -->
   <header class="topbar">
     <div
       class="sky-status"
       id="sky-status"
+      data-i18n-title="topbar.skyTitle"
       title="Auto follows your real local time: day 6:00–18:00, night after that"
     >
       <span id="sky-icon" class="sky-icon" aria-hidden="true">☀️</span>
       <span id="sky-label" class="sky-label">Auto · Day</span>
       <span id="sky-clock" class="sky-clock">--:--</span>
     </div>
-    <div class="theme-switch" role="group" aria-label="Appearance">
-      <button type="button" class="theme-btn is-active" data-theme-mode="auto" aria-pressed="true">Auto</button>
-      <button type="button" class="theme-btn" data-theme-mode="day" aria-pressed="false">☀️ Day</button>
-      <button type="button" class="theme-btn" data-theme-mode="night" aria-pressed="false">🌙 Night</button>
+    <div class="topbar-controls">
+      <div class="theme-switch" role="group" data-i18n-aria-label="topbar.appearance" aria-label="Appearance">
+        <button type="button" class="theme-btn is-active" data-theme-mode="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
+        <button type="button" class="theme-btn" data-theme-mode="day" aria-pressed="false" data-i18n="theme.day">☀️ Day</button>
+        <button type="button" class="theme-btn" data-theme-mode="night" aria-pressed="false" data-i18n="theme.night">🌙 Night</button>
+      </div>
+      <div class="lang-switch" role="group" data-i18n-aria-label="lang.label" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+      </div>
     </div>
   </header>
 
@@ -46,33 +58,42 @@
     <section class="tasks-panel" aria-labelledby="app-title">
       <header class="app-header">
         <h1 id="app-title">Lazy List</h1>
-        <p class="subtitle">Get it out of your head.</p>
+        <p class="subtitle" data-i18n="app.subtitle">Get it out of your head.</p>
       </header>
 
       <form id="task-form" autocomplete="off">
         <input
           id="task-input"
           type="text"
+          data-i18n-placeholder="tasks.placeholder"
           placeholder="What needs doing?"
           maxlength="120"
+          data-i18n-aria-label="tasks.newLabel"
           aria-label="New task"
         />
-        <input id="due-input" type="date" aria-label="Due date" title="Due date (optional)" />
-        <button type="submit" class="add-btn">Add</button>
+        <input
+          id="due-input"
+          type="date"
+          data-i18n-aria-label="tasks.dueLabel"
+          aria-label="Due date"
+          data-i18n-title="tasks.dueTitle"
+          title="Due date (optional)"
+        />
+        <button type="submit" class="add-btn" data-i18n="tasks.add">Add</button>
       </form>
 
-      <nav class="filters" aria-label="Filter tasks">
-        <button type="button" class="filter is-active" data-filter="all">All</button>
-        <button type="button" class="filter" data-filter="active">Active</button>
-        <button type="button" class="filter" data-filter="done">Done</button>
+      <nav class="filters" data-i18n-aria-label="tasks.filtersLabel" aria-label="Filter tasks">
+        <button type="button" class="filter is-active" data-filter="all" data-i18n="filter.all">All</button>
+        <button type="button" class="filter" data-filter="active" data-i18n="filter.active">Active</button>
+        <button type="button" class="filter" data-filter="done" data-i18n="filter.done">Done</button>
       </nav>
 
       <ul id="task-list" class="task-list"></ul>
-      <p id="empty-message" class="empty">Nothing here yet — add your first task above.</p>
+      <p id="empty-message" class="empty" data-i18n="empty.initial">Nothing here yet — add your first task above.</p>
 
       <footer class="app-footer">
         <span id="task-count">0 of 0 done</span>
-        <button type="button" id="clear-completed" class="clear-btn" hidden>Clear completed</button>
+        <button type="button" id="clear-completed" class="clear-btn" hidden data-i18n="tasks.clear">Clear completed</button>
       </footer>
     </section>
 
@@ -92,7 +113,7 @@
         <div id="farm-plots" class="farm-plots" aria-hidden="true"></div>
       </div>
       <div class="farm-footer">
-        <p class="farm-hint">Check off a task to help your farm grow — every 3 growth blooms a plot.</p>
+        <p class="farm-hint" data-i18n="farm.hint">Check off a task to help your farm grow — every 3 growth blooms a plot.</p>
       </div>
     </section>
 
@@ -100,8 +121,8 @@
     <aside class="side-panel">
       <section class="timer-panel" id="timer-panel" aria-labelledby="timer-title">
         <div class="timer-head">
-          <h2 id="timer-title">Study Timer</h2>
-          <div class="study-modes" role="group" aria-label="Timer mode">
+          <h2 id="timer-title" data-i18n="timer.title">Study Timer</h2>
+          <div class="study-modes" role="group" data-i18n-aria-label="timer.modesLabel" aria-label="Timer mode">
             <button type="button" class="mode-btn is-active" data-mode="focus" id="focus-mode-btn">Focus 25</button>
             <button type="button" class="mode-btn" data-mode="break" id="break-mode-btn">Break 5</button>
           </div>
@@ -120,119 +141,142 @@
 
         <div class="timer-actions">
           <button type="button" id="timer-toggle" class="timer-btn timer-btn--primary">Start</button>
-          <button type="button" id="timer-reset" class="timer-btn">Reset</button>
+          <button type="button" id="timer-reset" class="timer-btn" data-i18n="timer.reset">Reset</button>
         </div>
 
-        <div class="timer-duration" aria-label="Timer length in minutes">
+        <div class="timer-duration" data-i18n-aria-label="timer.durationLabel" aria-label="Timer length in minutes">
           <label class="duration-field">
-            <span>Focus</span>
-            <input id="focus-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="25" aria-label="Focus minutes" />
-            <span>min</span>
+            <span data-i18n="timer.focus">Focus</span>
+            <input id="focus-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="25" data-i18n-aria-label="timer.focusMinutesAria" aria-label="Focus minutes" />
+            <span data-i18n="timer.minutes">min</span>
           </label>
           <label class="duration-field">
-            <span>Break</span>
-            <input id="break-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="Break minutes" />
-            <span>min</span>
+            <span data-i18n="timer.break">Break</span>
+            <input id="break-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" data-i18n-aria-label="timer.breakMinutesAria" aria-label="Break minutes" />
+            <span data-i18n="timer.minutes">min</span>
           </label>
         </div>
       </section>
 
       <section class="songs-panel" aria-labelledby="songs-title">
         <div class="songs-head">
-          <h2 id="songs-title">Calm Sounds</h2>
+          <h2 id="songs-title" data-i18n="songs.title">Calm Sounds</h2>
           <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false">🔊 Sound on</button>
         </div>
         <div class="song-choices" id="song-choices">
           <button type="button" class="song-btn" data-sound="rain">
-            <span class="song-emoji">🌧️</span><span>Rain</span>
+            <span class="song-emoji">🌧️</span><span data-i18n="sound.rain">Rain</span>
           </button>
           <button type="button" class="song-btn" data-sound="ocean">
-            <span class="song-emoji">🌊</span><span>Ocean</span>
+            <span class="song-emoji">🌊</span><span data-i18n="sound.ocean">Ocean</span>
           </button>
           <button type="button" class="song-btn" data-sound="chimes">
-            <span class="song-emoji">🎐</span><span>Chimes</span>
+            <span class="song-emoji">🎐</span><span data-i18n="sound.chimes">Chimes</span>
           </button>
           <button type="button" class="song-btn" data-sound="forest">
-            <span class="song-emoji">🌲</span><span>Forest</span>
+            <span class="song-emoji">🌲</span><span data-i18n="sound.forest">Forest</span>
           </button>
           <button type="button" class="song-btn" data-sound="stream">
-            <span class="song-emoji">🏞️</span><span>Stream</span>
+            <span class="song-emoji">🏞️</span><span data-i18n="sound.stream">Stream</span>
           </button>
           <button type="button" class="song-btn" data-sound="fire">
-            <span class="song-emoji">🔥</span><span>Campfire</span>
+            <span class="song-emoji">🔥</span><span data-i18n="sound.fire">Campfire</span>
           </button>
           <button type="button" class="song-btn" data-sound="night">
-            <span class="song-emoji">🦗</span><span>Night</span>
+            <span class="song-emoji">🦗</span><span data-i18n="sound.night">Night</span>
           </button>
         </div>
-        <p class="songs-hint" id="songs-hint">Tap a sound to study with.</p>
+        <p class="songs-hint" id="songs-hint" data-i18n="songs.hint">Tap a sound to study with.</p>
       </section>
     </aside>
   </main>
 
   <!-- First-visit setup -->
   <div id="onboarding" class="onboarding" hidden>
-    <div class="onboarding-card" role="dialog" aria-modal="true" aria-label="Farm setup">
+    <div class="onboarding-card" role="dialog" aria-modal="true" data-i18n-aria-label="onboarding.label" aria-label="Farm setup">
       <section class="onboarding-step" data-step="1">
-        <p class="onboarding-kicker">Step 1 of 3</p>
-        <h2>Name your farm</h2>
-        <p class="onboarding-copy">Welcome to Lazy List! Every task you finish helps your farm grow. What should we call it?</p>
+        <p class="onboarding-kicker" data-i18n="onboarding.step1">Step 1 of 3</p>
+        <h2 data-i18n="step1.title">Name your farm</h2>
+        <p class="onboarding-copy" data-i18n="step1.copy">Welcome to Lazy List! Every task you finish helps your farm grow. What should we call it?</p>
         <form id="farm-name-form" autocomplete="off">
           <input
             id="farm-name-input"
             type="text"
             maxlength="24"
+            data-i18n-placeholder="farmName.placeholder"
             placeholder="e.g. Cedar Grove"
+            data-i18n-aria-label="farmName.aria"
             aria-label="Farm name"
           />
-          <button type="submit" class="onboarding-btn">Continue</button>
+          <button type="submit" class="onboarding-btn" data-i18n="general.continue">Continue</button>
         </form>
       </section>
 
       <section class="onboarding-step" data-step="2" hidden>
-        <p class="onboarding-kicker">Step 2 of 3</p>
-        <h2>Pick a calm sound</h2>
-        <p class="onboarding-copy">Choose a gentle background sound to study with. You can change it anytime.</p>
+        <p class="onboarding-kicker" data-i18n="onboarding.step2">Step 2 of 3</p>
+        <h2 data-i18n="step2.title">Pick a calm sound</h2>
+        <p class="onboarding-copy" data-i18n="step2.copy">Choose a gentle background sound to study with. You can change it anytime.</p>
         <div class="sound-choices" id="sound-choices">
           <button type="button" class="sound-choice" data-sound="rain">
-            <span class="sound-emoji">🌧️</span><span>Rain</span>
+            <span class="sound-emoji">🌧️</span><span data-i18n="sound.rain">Rain</span>
           </button>
           <button type="button" class="sound-choice" data-sound="ocean">
-            <span class="sound-emoji">🌊</span><span>Ocean</span>
+            <span class="sound-emoji">🌊</span><span data-i18n="sound.ocean">Ocean</span>
           </button>
           <button type="button" class="sound-choice" data-sound="chimes">
-            <span class="sound-emoji">🎐</span><span>Chimes</span>
+            <span class="sound-emoji">🎐</span><span data-i18n="sound.chimes">Chimes</span>
           </button>
           <button type="button" class="sound-choice" data-sound="forest">
-            <span class="sound-emoji">🌲</span><span>Forest</span>
+            <span class="sound-emoji">🌲</span><span data-i18n="sound.forest">Forest</span>
           </button>
           <button type="button" class="sound-choice" data-sound="stream">
-            <span class="sound-emoji">🏞️</span><span>Stream</span>
+            <span class="sound-emoji">🏞️</span><span data-i18n="sound.stream">Stream</span>
           </button>
           <button type="button" class="sound-choice" data-sound="fire">
-            <span class="sound-emoji">🔥</span><span>Campfire</span>
+            <span class="sound-emoji">🔥</span><span data-i18n="sound.fire">Campfire</span>
           </button>
           <button type="button" class="sound-choice" data-sound="night">
-            <span class="sound-emoji">🦗</span><span>Night</span>
+            <span class="sound-emoji">🦗</span><span data-i18n="sound.night">Night</span>
           </button>
         </div>
-        <button type="button" id="sound-continue" class="onboarding-btn" hidden>Continue</button>
+        <button type="button" id="sound-continue" class="onboarding-btn" hidden data-i18n="general.continue">Continue</button>
       </section>
 
       <section class="onboarding-step" data-step="3" hidden>
-        <p class="onboarding-kicker">Step 3 of 3</p>
+        <p class="onboarding-kicker" data-i18n="onboarding.step3">Step 3 of 3</p>
         <h2 id="intro-farm-name">Your farm</h2>
-        <p class="onboarding-copy">Check off a task to earn 1 growth point. Every plot grows in three steps:</p>
+        <p class="onboarding-copy" data-i18n="step3.copy">Check off a task to earn 1 growth point. Every plot grows in three steps:</p>
         <div class="plant-stages">
-          <div class="stage"><span class="stage-icon">🌱</span><span>Sprout</span></div>
+          <div class="stage"><span class="stage-icon">🌱</span><span data-i18n="stage.sprout">Sprout</span></div>
           <span class="stage-arrow" aria-hidden="true">→</span>
-          <div class="stage"><span class="stage-icon">🌿</span><span>Leafy</span></div>
+          <div class="stage"><span class="stage-icon">🌿</span><span data-i18n="stage.leafy">Leafy</span></div>
           <span class="stage-arrow" aria-hidden="true">→</span>
-          <div class="stage"><span class="stage-icon">🌷</span><span>Bloom</span></div>
+          <div class="stage"><span class="stage-icon">🌷</span><span data-i18n="stage.bloom">Bloom</span></div>
         </div>
-        <p class="onboarding-copy">On the right there is a big study timer with your own minutes, seven calm sounds, and an Auto day/night theme.</p>
-        <button type="button" id="intro-done" class="onboarding-btn">Visit my farm</button>
+        <p class="onboarding-copy" data-i18n="step3.extra">On the right there is a big study timer with your own minutes, seven calm sounds, and an Auto day/night theme.</p>
+        <button type="button" id="intro-done" class="onboarding-btn" data-i18n="intro.done">Visit my farm</button>
       </section>
+    </div>
+  </div>
+
+  <!-- Mandatory first choice: language (bilingual on purpose) -->
+  <div id="language-gate" class="onboarding language-gate" hidden>
+    <div class="onboarding-card lang-card" role="dialog" aria-modal="true" aria-label="Choose your language · اختر لغتك">
+      <div class="lang-globe" aria-hidden="true">🌐</div>
+      <h2 class="lang-title-en" lang="en" dir="ltr">Choose your language</h2>
+      <p class="lang-title-ar" lang="ar" dir="rtl">اختر لغتك</p>
+      <p class="onboarding-copy lang-copy">
+        <span lang="en" dir="ltr">You can change it later from the top bar.</span><br />
+        <span lang="ar" dir="rtl">يمكنك تغييره لاحقًا من الشريط العلوي.</span>
+      </p>
+      <div class="lang-options">
+        <button type="button" class="lang-option" data-gate-lang="en" lang="en" dir="ltr">
+          <span class="lang-option-code">EN</span><span>English</span>
+        </button>
+        <button type="button" class="lang-option" data-gate-lang="ar" lang="ar" dir="rtl">
+          <span class="lang-option-code">ع</span><span>العربية</span>
+        </button>
+      </div>
     </div>
   </div>
 

@@ -3,7 +3,188 @@
 // Every change updates the data, saves it, then calls render() / renderFarm().
 // render() rebuilds the list from the array, so the screen always matches the data.
 
-const APP_TITLE = "Lazy List — To-Do";
+// ---- Languages ----
+// Every visible text lives in this dictionary. English is the fallback, Arabic
+// is the second language. `t("key")` returns the text for the active language.
+
+const TRANSLATIONS = {
+  en: {
+    "app.title": "Lazy List — To-Do",
+    "app.subtitle": "Get it out of your head.",
+    "topbar.skyTitle": "Auto follows your real local time: day 6:00–18:00, night after that",
+    "topbar.appearance": "Appearance",
+    "lang.label": "Language",
+    "theme.auto": "Auto",
+    "theme.day": "☀️ Day",
+    "theme.night": "🌙 Night",
+    "tasks.newLabel": "New task",
+    "tasks.placeholder": "What needs doing?",
+    "tasks.dueLabel": "Due date",
+    "tasks.dueTitle": "Due date (optional)",
+    "tasks.add": "Add",
+    "tasks.filtersLabel": "Filter tasks",
+    "tasks.clear": "Clear completed",
+    "filter.all": "All",
+    "filter.active": "Active",
+    "filter.done": "Done",
+    "task.edit": "edit",
+    "empty.initial": "Nothing here yet — add your first task above.",
+    "empty.active": "No active tasks. Nice work!",
+    "empty.done": "Nothing completed yet.",
+    "count.done": "{done} of {total} done",
+    "farm.defaultName": "My Farm",
+    "farm.hint": "Check off a task to help your farm grow — every 3 growth blooms a plot.",
+    "farm.growth": "{n} growth",
+    "timer.title": "Study Timer",
+    "timer.modesLabel": "Timer mode",
+    "timer.focus": "Focus",
+    "timer.break": "Break",
+    "timer.focusBtn": "Focus {n}",
+    "timer.breakBtn": "Break {n}",
+    "timer.start": "Start",
+    "timer.pause": "Pause",
+    "timer.reset": "Reset",
+    "timer.durationLabel": "Timer length in minutes",
+    "timer.focusMinutesAria": "Focus minutes",
+    "timer.breakMinutesAria": "Break minutes",
+    "timer.minutes": "min",
+    "songs.title": "Calm Sounds",
+    "songs.toggleOn": "🔊 Sound on",
+    "songs.toggleOff": "🔇 Sound off",
+    "songs.hint": "Tap a sound to study with.",
+    "songs.playing": "Now playing: {name}",
+    "sound.rain": "Rain",
+    "sound.ocean": "Ocean",
+    "sound.chimes": "Chimes",
+    "sound.forest": "Forest",
+    "sound.stream": "Stream",
+    "sound.fire": "Campfire",
+    "sound.night": "Night",
+    "onboarding.label": "Farm setup",
+    "onboarding.step1": "Step 1 of 3",
+    "onboarding.step2": "Step 2 of 3",
+    "onboarding.step3": "Step 3 of 3",
+    "step1.title": "Name your farm",
+    "step1.copy": "Welcome to Lazy List! Every task you finish helps your farm grow. What should we call it?",
+    "farmName.placeholder": "e.g. Cedar Grove",
+    "farmName.aria": "Farm name",
+    "general.continue": "Continue",
+    "step2.title": "Pick a calm sound",
+    "step2.copy": "Choose a gentle background sound to study with. You can change it anytime.",
+    "step3.copy": "Check off a task to earn 1 growth point. Every plot grows in three steps:",
+    "stage.sprout": "Sprout",
+    "stage.leafy": "Leafy",
+    "stage.bloom": "Bloom",
+    "step3.extra": "On the right there is a big study timer with your own minutes, seven calm sounds, and an Auto day/night theme.",
+    "intro.done": "Visit my farm",
+    "section.delayed": "Delayed",
+    "section.today": "Today",
+    "section.upcoming": "Upcoming",
+    "meta.overdue": "Overdue · {date}",
+    "meta.dueToday": "Due today",
+    "meta.due": "Due {date}",
+    "sky.autoDay": "Auto · Day",
+    "sky.autoNight": "Auto · Night",
+    "sky.dayMode": "Day mode",
+    "sky.nightMode": "Night mode",
+    "a11y.markDone": "Mark task as done",
+    "a11y.deleteTask": "Delete task",
+    "a11y.editTask": "Edit task",
+  },
+  ar: {
+    "app.title": "Lazy List — المهام",
+    "app.subtitle": "أفرِغ ما في رأسك.",
+    "topbar.skyTitle": "تلقائي يتبع وقت جهازك الحقيقي: النهار من 6:00 إلى 18:00، ثم يبدأ الليل",
+    "topbar.appearance": "المظهر",
+    "lang.label": "اللغة",
+    "theme.auto": "تلقائي",
+    "theme.day": "☀️ نهاري",
+    "theme.night": "🌙 ليلي",
+    "tasks.newLabel": "مهمة جديدة",
+    "tasks.placeholder": "ما الذي تريد إنجازه؟",
+    "tasks.dueLabel": "تاريخ الاستحقاق",
+    "tasks.dueTitle": "تاريخ الاستحقاق (اختياري)",
+    "tasks.add": "إضافة",
+    "tasks.filtersLabel": "تصفية المهام",
+    "tasks.clear": "حذف المنجزة",
+    "filter.all": "الكل",
+    "filter.active": "النشطة",
+    "filter.done": "المنجزة",
+    "task.edit": "تعديل",
+    "empty.initial": "لا توجد مهام بعد — أضف أول مهمة بالأعلى.",
+    "empty.active": "لا توجد مهام نشطة. عمل رائع!",
+    "empty.done": "لم تنجز أي مهمة بعد.",
+    "count.done": "{done} من {total} منجزة",
+    "farm.defaultName": "مزرعتي",
+    "farm.hint": "أنجز مهمة لتساعد مزرعتك على النمو — كل 3 نقاط نموّ تُزهر حوضًا.",
+    "farm.growth": "{n} نموّ",
+    "timer.title": "مؤقّت الدراسة",
+    "timer.modesLabel": "وضع المؤقّت",
+    "timer.focus": "تركيز",
+    "timer.break": "استراحة",
+    "timer.focusBtn": "تركيز {n}",
+    "timer.breakBtn": "استراحة {n}",
+    "timer.start": "ابدأ",
+    "timer.pause": "إيقاف",
+    "timer.reset": "إعادة ضبط",
+    "timer.durationLabel": "مدة المؤقّت بالدقائق",
+    "timer.focusMinutesAria": "دقائق التركيز",
+    "timer.breakMinutesAria": "دقائق الاستراحة",
+    "timer.minutes": "دقيقة",
+    "songs.title": "أصوات هادئة",
+    "songs.toggleOn": "🔊 تشغيل الصوت",
+    "songs.toggleOff": "🔇 إيقاف الصوت",
+    "songs.hint": "اضغط على صوت للدراسة معه.",
+    "songs.playing": "يُشغَّل الآن: {name}",
+    "sound.rain": "مطر",
+    "sound.ocean": "محيط",
+    "sound.chimes": "أجراس",
+    "sound.forest": "غابة",
+    "sound.stream": "جدول",
+    "sound.fire": "نار المخيّم",
+    "sound.night": "ليل",
+    "onboarding.label": "إعداد المزرعة",
+    "onboarding.step1": "الخطوة 1 من 3",
+    "onboarding.step2": "الخطوة 2 من 3",
+    "onboarding.step3": "الخطوة 3 من 3",
+    "step1.title": "سمِّ مزرعتك",
+    "step1.copy": "مرحبًا بك في Lazy List! كل مهمة تنجزها تساعد مزرعتك على النمو. ماذا نسميها؟",
+    "farmName.placeholder": "مثال: حديقة الأرز",
+    "farmName.aria": "اسم المزرعة",
+    "general.continue": "متابعة",
+    "step2.title": "اختر صوتًا هادئًا",
+    "step2.copy": "اختر صوتًا هادئًا للمذاكرة. يمكنك تغييره في أي وقت.",
+    "step3.copy": "أنجز مهمة لتحصل على نقطة نمو واحدة. كل حوض ينمو على ثلاث مراحل:",
+    "stage.sprout": "برعم",
+    "stage.leafy": "أوراق",
+    "stage.bloom": "إزهار",
+    "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وسبعة أصوات هادئة، ومظهر تلقائي للنهار والليل.",
+    "intro.done": "زيارة مزرعتي",
+    "section.delayed": "متأخرة",
+    "section.today": "اليوم",
+    "section.upcoming": "قادمة",
+    "meta.overdue": "متأخرة · {date}",
+    "meta.dueToday": "مستحقة اليوم",
+    "meta.due": "الاستحقاق {date}",
+    "sky.autoDay": "تلقائي · نهار",
+    "sky.autoNight": "تلقائي · ليل",
+    "sky.dayMode": "الوضع النهاري",
+    "sky.nightMode": "الوضع الليلي",
+    "a11y.markDone": "تحديد المهمة كمنجزة",
+    "a11y.deleteTask": "حذف المهمة",
+    "a11y.editTask": "تعديل المهمة",
+  },
+};
+
+let currentLang = "en";
+
+function t(key, vars = {}) {
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  let text = key in dict ? dict[key] : key;
+  for (const name in vars) text = text.replaceAll(`{${name}}`, String(vars[name]));
+  return text;
+}
+
 const STORAGE_KEY = "lazy-list-tasks";
 const FARM_KEY = "lazy-list-farm";
 const FARM_PLOTS = 6; // number of plots on the farm
@@ -12,19 +193,20 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 
 const SETTINGS_KEY = "lazy-list-settings";
 const THEME_MODES = ["auto", "day", "night"];
+const LANGUAGES = ["en", "ar"];
 const DAY_START_HOUR = 6; // 06:00 local time = day starts (same rule in index.html)
 const DAY_END_HOUR = 18; // 18:00 local time = sunset, night starts
 const MIN_MINUTES = 1;
 const MAX_MINUTES = 180;
 
 const SOUND_TRACKS = {
-  rain: { label: "Rain", emoji: "🌧️" },
-  ocean: { label: "Ocean", emoji: "🌊" },
-  chimes: { label: "Chimes", emoji: "🎐" },
-  forest: { label: "Forest", emoji: "🌲" },
-  stream: { label: "Stream", emoji: "🏞️" },
-  fire: { label: "Campfire", emoji: "🔥" },
-  night: { label: "Night", emoji: "🦗" },
+  rain: { key: "sound.rain", emoji: "🌧️" },
+  ocean: { key: "sound.ocean", emoji: "🌊" },
+  chimes: { key: "sound.chimes", emoji: "🎐" },
+  forest: { key: "sound.forest", emoji: "🌲" },
+  stream: { key: "sound.stream", emoji: "🏞️" },
+  fire: { key: "sound.fire", emoji: "🔥" },
+  night: { key: "sound.night", emoji: "🦗" },
 };
 
 const FLOWERS = ["🌷", "🌻", "🌼", "🌺", "🌸", "🪷"];
@@ -73,6 +255,10 @@ const skyIcon = document.getElementById("sky-icon");
 const skyLabel = document.getElementById("sky-label");
 const skyClock = document.getElementById("sky-clock");
 
+const langButtons = document.querySelectorAll(".lang-btn");
+const languageGate = document.getElementById("language-gate");
+const gateButtons = document.querySelectorAll("[data-gate-lang]");
+
 // ---- State ----
 // Each task looks like: { id: "abc123", text: "Buy milk", done: false, due: "2026-12-31" | null }
 let tasks = loadTasks();
@@ -97,7 +283,8 @@ function clampSettingMinutes(value, fallback) {
 }
 
 function loadSettings() {
-  const defaults = { themeMode: "auto", focus: 25, break: 5 };
+  // lang is null until the visitor picks one in the language gate
+  const defaults = { themeMode: "auto", focus: 25, break: 5, lang: null };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
@@ -105,6 +292,7 @@ function loadSettings() {
       themeMode: THEME_MODES.includes(parsed.themeMode) ? parsed.themeMode : defaults.themeMode,
       focus: clampSettingMinutes(parsed.focus, defaults.focus),
       break: clampSettingMinutes(parsed.break, defaults.break),
+      lang: LANGUAGES.includes(parsed.lang) ? parsed.lang : null,
     };
   } catch {
     return defaults;
@@ -227,7 +415,7 @@ function formatDue(due) {
   // new Date("2026-12-28") is read as UTC midnight, which can show the wrong
   // day in some time zones — so we build the date from its parts in local time.
   const [y, m, d] = due.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+  return new Date(y, m - 1, d).toLocaleDateString(currentLang === "ar" ? "ar" : "en-US", {
     month: "short",
     day: "numeric",
   });
@@ -605,7 +793,7 @@ function stopAmbient() {
 
 function updateSoundUI() {
   const on = Boolean(ambient);
-  soundToggle.textContent = on ? "🔇 Sound off" : "🔊 Sound on";
+  soundToggle.textContent = on ? t("songs.toggleOff") : t("songs.toggleOn");
   soundToggle.setAttribute("aria-pressed", String(on));
 
   songBtns.forEach((btn) => {
@@ -615,8 +803,8 @@ function updateSoundUI() {
 
   songsHint.textContent =
     on && ambient
-      ? `Now playing: ${SOUND_TRACKS[ambient.track].label}`
-      : "Tap a sound to study with.";
+      ? t("songs.playing", { name: t(SOUND_TRACKS[ambient.track].key) })
+      : t("songs.hint");
 }
 
 // ---- Farm ----
@@ -661,7 +849,7 @@ function growFarm(taskId) {
 }
 
 function renderFarm(animatedPlot = -1) {
-  farmTitleEl.textContent = farm.name || "My Farm";
+  farmTitleEl.textContent = farm.name || t("farm.defaultName");
 
   const plots = [];
   for (let i = 0; i < FARM_PLOTS; i++) {
@@ -685,7 +873,7 @@ function renderFarm(animatedPlot = -1) {
   }
 
   farmPlotsEl.replaceChildren(...plots);
-  farmCountEl.textContent = `${farm.growth} growth`;
+  farmCountEl.textContent = t("farm.growth", { n: farm.growth });
 }
 
 // ---- Onboarding ----
@@ -696,7 +884,7 @@ function showOnboardingStep(step) {
     el.hidden = Number(el.dataset.step) !== step;
   });
   if (step === 1) farmNameInput.focus();
-  if (step === 3) introFarmName.textContent = farm.name || "My Farm";
+  if (step === 3) introFarmName.textContent = farm.name || t("farm.defaultName");
 }
 
 // ---- Study timer ----
@@ -708,9 +896,10 @@ function formatClock(totalSeconds) {
 }
 
 function renderTimer() {
+  const modeName = t(timerMode === "focus" ? "timer.focus" : "timer.break");
   timerDisplay.textContent = formatClock(remainingSeconds);
-  timerToggle.textContent = timerId ? "Pause" : "Start";
-  timerModeLabel.textContent = timerMode === "focus" ? "Focus" : "Break";
+  timerToggle.textContent = timerId ? t("timer.pause") : t("timer.start");
+  timerModeLabel.textContent = modeName;
 
   // Drain the ring as time passes: full circle at the start, empty at 0.
   const total = getTimerMinutes(timerMode) * 60;
@@ -719,9 +908,7 @@ function renderTimer() {
 
   timerPanel.classList.toggle("is-running", Boolean(timerId));
 
-  document.title = timerId
-    ? `${formatClock(remainingSeconds)} · ${timerMode === "focus" ? "Focus" : "Break"}`
-    : APP_TITLE;
+  document.title = timerId ? `${formatClock(remainingSeconds)} · ${modeName}` : t("app.title");
 }
 
 function stopTimer() {
@@ -777,8 +964,8 @@ function timerTick() {
 function renderDurationInputs() {
   focusMinutesInput.value = String(settings.focus);
   breakMinutesInput.value = String(settings.break);
-  focusModeBtn.textContent = `Focus ${settings.focus}`;
-  breakModeBtn.textContent = `Break ${settings.break}`;
+  focusModeBtn.textContent = t("timer.focusBtn", { n: settings.focus });
+  breakModeBtn.textContent = t("timer.breakBtn", { n: settings.break });
 }
 
 function handleDurationChange(mode) {
@@ -813,17 +1000,61 @@ function applyTheme() {
 
   skyIcon.textContent = theme === "dark" ? "🌙" : "☀️";
   if (settings.themeMode === "auto") {
-    skyLabel.textContent = theme === "dark" ? "Auto · Night" : "Auto · Day";
+    skyLabel.textContent = t(theme === "dark" ? "sky.autoNight" : "sky.autoDay");
   } else {
-    skyLabel.textContent = settings.themeMode === "day" ? "Day mode" : "Night mode";
+    skyLabel.textContent = t(settings.themeMode === "day" ? "sky.dayMode" : "sky.nightMode");
   }
-  skyClock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  skyClock.textContent = new Date().toLocaleTimeString(currentLang === "ar" ? "ar-u-nu-latn" : "en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
   themeButtons.forEach((btn) => {
     const active = btn.dataset.themeMode === settings.themeMode;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
+}
+
+// ---- Language ----
+// 1) Copy text from the dictionary onto every element that has a data-i18n* attribute.
+// 2) Switch <html lang dir> so the layout flips for Arabic (RTL).
+// 3) Redraw the parts built in JavaScript (tasks, farm, timer, sounds, theme bar).
+
+function applyStaticText() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.dataset.i18nPlaceholder));
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.setAttribute("title", t(el.dataset.i18nTitle));
+  });
+
+  langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === currentLang;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === "ar" ? "ar" : "en";
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+  applyStaticText();
+  introFarmName.textContent = farm.name || t("farm.defaultName");
+  render();
+  renderFarm();
+  renderTimer();
+  renderDurationInputs();
+  updateSoundUI();
+  applyTheme();
 }
 
 // ---- Rendering: tasks ----
@@ -857,12 +1088,12 @@ function createTaskElement(task) {
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.checked = task.done;
-  checkbox.setAttribute("aria-label", "Mark task as done");
+  checkbox.setAttribute("aria-label", t("a11y.markDone"));
 
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
   deleteBtn.className = "delete-btn";
-  deleteBtn.setAttribute("aria-label", "Delete task");
+  deleteBtn.setAttribute("aria-label", t("a11y.deleteTask"));
   deleteBtn.textContent = "×";
 
   // Edit mode: show a text field instead of the task text
@@ -872,7 +1103,7 @@ function createTaskElement(task) {
     editInput.className = "edit-input";
     editInput.value = task.text;
     editInput.maxLength = 120;
-    editInput.setAttribute("aria-label", "Edit task");
+    editInput.setAttribute("aria-label", t("a11y.editTask"));
 
     editInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -905,12 +1136,12 @@ function createTaskElement(task) {
 
     if (!task.done && task.due < today) {
       meta.classList.add("is-overdue");
-      meta.textContent = `Overdue · ${formatDue(task.due)}`;
+      meta.textContent = t("meta.overdue", { date: formatDue(task.due) });
     } else if (!task.done && task.due === today) {
       meta.classList.add("is-today");
-      meta.textContent = "Due today";
+      meta.textContent = t("meta.dueToday");
     } else {
-      meta.textContent = `Due ${formatDue(task.due)}`;
+      meta.textContent = t("meta.due", { date: formatDue(task.due) });
     }
     body.append(meta);
   }
@@ -918,8 +1149,8 @@ function createTaskElement(task) {
   const editBtn = document.createElement("button");
   editBtn.type = "button";
   editBtn.className = "edit-btn";
-  editBtn.setAttribute("aria-label", "Edit task");
-  editBtn.textContent = "edit";
+  editBtn.setAttribute("aria-label", t("a11y.editTask"));
+  editBtn.textContent = t("task.edit");
 
   li.append(checkbox, body, editBtn, deleteBtn);
   return li;
@@ -944,15 +1175,15 @@ function render() {
 
   const items = [];
   if (delayedTasks.length > 0) {
-    items.push(createSectionTitle("Delayed", "section-title--delayed"));
+    items.push(createSectionTitle(t("section.delayed"), "section-title--delayed"));
     items.push(...delayedTasks.map(createTaskElement));
   }
   if (todaysTasks.length > 0) {
-    items.push(createSectionTitle("Today"));
+    items.push(createSectionTitle(t("section.today")));
     items.push(...todaysTasks.map(createTaskElement));
   }
   if (upcomingTasks.length > 0) {
-    items.push(createSectionTitle("Upcoming"));
+    items.push(createSectionTitle(t("section.upcoming")));
     items.push(...upcomingTasks.map(createTaskElement));
   }
 
@@ -963,11 +1194,11 @@ function render() {
   if (visible.length === 0) {
     emptyMessage.classList.remove("is-hidden");
     if (tasks.length === 0) {
-      emptyMessage.textContent = "Nothing here yet — add your first task above.";
+      emptyMessage.textContent = t("empty.initial");
     } else if (currentFilter === "active") {
-      emptyMessage.textContent = "No active tasks. Nice work!";
+      emptyMessage.textContent = t("empty.active");
     } else if (currentFilter === "done") {
-      emptyMessage.textContent = "Nothing completed yet.";
+      emptyMessage.textContent = t("empty.done");
     }
   } else {
     emptyMessage.classList.add("is-hidden");
@@ -975,7 +1206,7 @@ function render() {
 
   // Footer counter
   const doneCount = tasks.filter((t) => t.done).length;
-  countEl.textContent = `${doneCount} of ${tasks.length} done`;
+  countEl.textContent = t("count.done", { done: doneCount, total: tasks.length });
 
   // "Clear completed" only makes sense when something is completed
   clearBtn.hidden = doneCount === 0;
@@ -1056,7 +1287,7 @@ clearBtn.addEventListener("click", clearCompleted);
 farmNameForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = farmNameInput.value.trim();
-  farm.name = name || "My Farm";
+  farm.name = name || t("farm.defaultName");
   saveFarm();
   showOnboardingStep(2);
 });
@@ -1142,14 +1373,33 @@ themeButtons.forEach((btn) => {
   });
 });
 
+// ---- Events: language ----
+
+// Top-bar switch: changes the language at any time and saves the choice
+langButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.lang === settings.lang) return;
+    settings.lang = btn.dataset.lang;
+    saveSettings();
+    applyLanguage(settings.lang);
+  });
+});
+
+// First-visit gate: the page waits until the visitor picks a language
+gateButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    settings.lang = btn.dataset.gateLang;
+    saveSettings();
+    applyLanguage(settings.lang);
+    languageGate.hidden = true;
+    if (!farm.onboarded) farmNameInput.focus();
+    else input.focus();
+  });
+});
+
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-render();
-renderFarm();
-renderTimer();
-updateSoundUI();
-applyTheme();
-renderDurationInputs();
+applyLanguage(settings.lang || "en");
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset)
 setInterval(applyTheme, 10000);
@@ -1159,7 +1409,13 @@ document.addEventListener("visibilitychange", () => {
 
 if (!farm.onboarded) {
   showOnboardingStep(1);
-} else if (farm.sound && farm.soundOn) {
+}
+if (!settings.lang) {
+  // No saved choice yet: block the page with the language gate
+  languageGate.hidden = false;
+}
+
+if (farm.onboarded && farm.sound && farm.soundOn) {
   // Browsers block audio until the first user gesture, so start the chosen
   // soundscape on the first click or key press after loading the page.
   const startOnFirstGesture = (event) => {
