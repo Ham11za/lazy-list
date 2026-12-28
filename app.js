@@ -202,9 +202,9 @@ const MIN_MINUTES = 1;
 const MAX_MINUTES = 180;
 
 const SOUND_TRACKS = {
-  rain: { key: "sound.rain", emoji: "🌧️", file: "sounds/rain.mp3" },
+  rain: { key: "sound.rain", emoji: "🌧️", file: "sounds/rain.mp3?v=2" },
   ocean: { key: "sound.ocean", emoji: "🌊", file: "sounds/ocean.mp3" },
-  fire: { key: "sound.fire", emoji: "🔥", file: "sounds/fire.mp3" },
+  fire: { key: "sound.fire", emoji: "🔥", file: "sounds/fire.mp3?v=2" },
   "8hz": { key: "sound.8hz", emoji: "🎧", file: "sounds/8hz.mp3" },
   night: { key: "sound.night", emoji: "🌙", file: "sounds/night.mp3" },
 };
