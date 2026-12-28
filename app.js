@@ -48,6 +48,11 @@ const TRANSLATIONS = {
     "timer.focusMinutesAria": "Focus minutes",
     "timer.breakMinutesAria": "Break minutes",
     "timer.minutes": "min",
+    "timer.focusDoneTitle": "Focus session complete!",
+    "timer.breakStarted": "Break time started automatically — {minutes} min. Stretch and relax.",
+    "timer.breakDoneTitle": "Break is over!",
+    "timer.focusStarted": "Focus time started automatically — {minutes} min. Let's go!",
+    "timer.noticeDismiss": "Dismiss notification",
     "songs.title": "Calm Sounds",
     "songs.toggleOn": "🔊 Sound on",
     "songs.toggleOff": "🔇 Sound off",
@@ -131,6 +136,11 @@ const TRANSLATIONS = {
     "timer.focusMinutesAria": "دقائق التركيز",
     "timer.breakMinutesAria": "دقائق الاستراحة",
     "timer.minutes": "دقيقة",
+    "timer.focusDoneTitle": "انتهى وقت التركيز!",
+    "timer.breakStarted": "بدأ وقت الاستراحة تلقائيًا — {minutes} دقيقة. خد نفسك وارتاح.",
+    "timer.breakDoneTitle": "انتهى وقت الاستراحة!",
+    "timer.focusStarted": "بدأ وقت التركيز تلقائيًا — {minutes} دقيقة. يلا نكمّل!",
+    "timer.noticeDismiss": "إغلاق الإشعار",
     "songs.title": "أصوات هادئة",
     "songs.toggleOn": "🔊 تشغيل الصوت",
     "songs.toggleOff": "🔇 إيقاف الصوت",
@@ -249,6 +259,12 @@ const breakModeBtn = document.getElementById("break-mode-btn");
 const focusMinutesInput = document.getElementById("focus-minutes");
 const breakMinutesInput = document.getElementById("break-minutes");
 
+const timerNotice = document.getElementById("timer-notice");
+const timerNoticeIcon = document.getElementById("timer-notice-icon");
+const timerNoticeTitle = document.getElementById("timer-notice-title");
+const timerNoticeText = document.getElementById("timer-notice-text");
+const timerNoticeClose = document.getElementById("timer-notice-close");
+
 const themeButtons = document.querySelectorAll(".theme-btn");
 const skyStatus = document.getElementById("sky-status");
 const skyIcon = document.getElementById("sky-icon");
@@ -271,6 +287,8 @@ let timerMode = "focus"; // "focus" | "break"
 let remainingSeconds = getTimerMinutes("focus") * 60;
 let timerId = null;
 let timerEndAt = null; // real timestamp (ms) when the running timer reaches 0
+let noticeFinishedMode = null; // "focus" | "break" while the finish notice is visible
+let noticeTimeoutId = null;
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -465,8 +483,10 @@ function playFinishSound() {
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
-  [659.25, 783.99, 1046.5].forEach((freq, i) => {
-    playTone(ctx, freq, now + i * 0.14, 0.6, 0.2); // E5, G5, C6
+  // Louder and a little longer than before so the end of a session is heard
+  // clearly over the background sound.
+  [659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+    playTone(ctx, freq, now + i * 0.16, 0.7, 0.36); // E5, G5, C6, E6
   });
 }
 
@@ -748,6 +768,56 @@ function applyTimerModeUI() {
   modeButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.mode === timerMode));
 }
 
+// ---- Finish notification + automatic focus/break cycle ----
+
+function renderTimerNotice() {
+  if (!noticeFinishedMode || !timerNotice) return;
+  const nextMode = noticeFinishedMode === "focus" ? "break" : "focus";
+  timerNotice.dataset.kind = nextMode;
+  timerNoticeIcon.textContent = nextMode === "break" ? "🎉" : "⚡";
+  timerNoticeTitle.textContent = t(nextMode === "break" ? "timer.focusDoneTitle" : "timer.breakDoneTitle");
+  timerNoticeText.textContent = t(nextMode === "break" ? "timer.breakStarted" : "timer.focusStarted", {
+    minutes: getTimerMinutes(nextMode),
+  });
+}
+
+function showTimerNotice(finishedMode) {
+  noticeFinishedMode = finishedMode;
+  // The notice is optional markup: if an older cached index.html is missing
+  // it, the timer cycle should still work.
+  if (!timerNotice) return;
+  renderTimerNotice();
+  timerNotice.hidden = false;
+  // Restart the pop animation even if a notice is already on screen
+  timerNotice.classList.remove("is-popping");
+  void timerNotice.offsetWidth;
+  timerNotice.classList.add("is-popping");
+  if (noticeTimeoutId) clearTimeout(noticeTimeoutId);
+  noticeTimeoutId = setTimeout(hideTimerNotice, 10000);
+}
+
+function hideTimerNotice() {
+  if (noticeTimeoutId) {
+    clearTimeout(noticeTimeoutId);
+    noticeTimeoutId = null;
+  }
+  noticeFinishedMode = null;
+  if (!timerNotice) return;
+  timerNotice.hidden = true;
+  timerNotice.classList.remove("is-popping");
+}
+
+// Called when a period reaches 0: switch to the other mode and start it right
+// away, so focus -> break -> focus keeps cycling until the user pauses/resets.
+function startNextTimerCycle(finishedMode) {
+  stopTimer();
+  timerMode = finishedMode === "focus" ? "break" : "focus";
+  remainingSeconds = getTimerMinutes(timerMode) * 60;
+  applyTimerModeUI();
+  startTimer(); // starts counting automatically, saves state and redraws
+  showTimerNotice(finishedMode);
+}
+
 function restoreTimer() {
   const saved = loadTimerState();
   if (!saved) {
@@ -767,11 +837,11 @@ function restoreTimer() {
       renderTimer();
       return;
     }
-    // It reached 0 while the page was closed: finish it silently and move to
-    // the next mode, paused at its full length.
+    // It reached 0 while the page was closed: start the next period right away
+    // and tell the user what happened.
     stopTimer();
     remainingSeconds = 0;
-    setTimerMode(saved.mode === "focus" ? "break" : "focus");
+    startNextTimerCycle(saved.mode);
     return;
   }
 
@@ -812,6 +882,7 @@ function pauseTimer() {
 
 function setTimerMode(mode) {
   stopTimer();
+  hideTimerNotice();
   timerMode = mode;
   remainingSeconds = getTimerMinutes(mode) * 60;
   applyTimerModeUI();
@@ -826,8 +897,9 @@ function timerTick() {
     const finishedMode = timerMode;
     stopTimer();
     playFinishSound();
-    // Focus finished -> switch to a break; break finished -> back to focus
-    setTimerMode(finishedMode === "focus" ? "break" : "focus");
+    // Focus finished -> start a break; break finished -> start focus again.
+    // The new period starts counting automatically and shows a notice.
+    startNextTimerCycle(finishedMode);
     return;
   }
   renderTimer();
@@ -930,6 +1002,7 @@ function applyLanguage(lang) {
   renderTimer();
   renderDurationInputs();
   updateSoundUI();
+  if (noticeFinishedMode) renderTimerNotice();
   applyTheme();
 }
 
@@ -1221,6 +1294,7 @@ soundToggle.addEventListener("click", () => {
 // ---- Events: study timer ----
 
 timerToggle.addEventListener("click", () => {
+  hideTimerNotice();
   if (timerId) pauseTimer();
   else startTimer();
 });
@@ -1228,6 +1302,8 @@ timerToggle.addEventListener("click", () => {
 timerReset.addEventListener("click", () => {
   setTimerMode(timerMode);
 });
+
+if (timerNoticeClose) timerNoticeClose.addEventListener("click", hideTimerNotice);
 
 modeButtons.forEach((btn) => {
   btn.addEventListener("click", () => {

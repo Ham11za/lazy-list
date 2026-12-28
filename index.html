@@ -53,6 +53,24 @@
     </div>
   </header>
 
+  <!-- Visible alert shown when a focus/break period finishes -->
+  <div id="timer-notice" class="timer-notice" role="alert" aria-live="assertive" hidden>
+    <span class="timer-notice-icon" id="timer-notice-icon" aria-hidden="true">⏰</span>
+    <div class="timer-notice-body">
+      <strong id="timer-notice-title"></strong>
+      <p id="timer-notice-text"></p>
+    </div>
+    <button
+      type="button"
+      id="timer-notice-close"
+      class="timer-notice-close"
+      data-i18n-aria-label="timer.noticeDismiss"
+      aria-label="Dismiss notification"
+    >
+      ×
+    </button>
+  </div>
+
   <main class="layout">
     <!-- ===== Middle: tasks ===== -->
     <section class="tasks-panel" aria-labelledby="app-title">
