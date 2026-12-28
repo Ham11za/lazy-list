@@ -1,12 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lazy List — To-Do</title>
+  <script>
+    // Set the theme before the page paints so night visitors don't see a white flash.
+    // Same rule as app.js: day = 06:00–18:00 local time, night = the rest.
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem("lazy-list-settings") || "{}");
+        var mode = ["auto", "day", "night"].indexOf(saved.themeMode) !== -1 ? saved.themeMode : "auto";
+        var hour = new Date().getHours();
+        var light = mode === "day" || (mode === "auto" && hour >= 6 && hour < 18);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+      } catch (e) {
+        var h = new Date().getHours();
+        document.documentElement.dataset.theme = h >= 6 && h < 18 ? "light" : "dark";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- ===== Top bar: real local time + appearance choice ===== -->
+  <header class="topbar">
+    <div
+      class="sky-status"
+      id="sky-status"
+      title="Auto follows your real local time: day 6:00–18:00, night after that"
+    >
+      <span id="sky-icon" class="sky-icon" aria-hidden="true">☀️</span>
+      <span id="sky-label" class="sky-label">Auto · Day</span>
+      <span id="sky-clock" class="sky-clock">--:--</span>
+    </div>
+    <div class="theme-switch" role="group" aria-label="Appearance">
+      <button type="button" class="theme-btn is-active" data-theme-mode="auto" aria-pressed="true">Auto</button>
+      <button type="button" class="theme-btn" data-theme-mode="day" aria-pressed="false">☀️ Day</button>
+      <button type="button" class="theme-btn" data-theme-mode="night" aria-pressed="false">🌙 Night</button>
+    </div>
+  </header>
+
   <main class="layout">
     <!-- ===== Middle: tasks ===== -->
     <section class="tasks-panel" aria-labelledby="app-title">
@@ -68,8 +102,8 @@
         <div class="timer-head">
           <h2 id="timer-title">Study Timer</h2>
           <div class="study-modes" role="group" aria-label="Timer mode">
-            <button type="button" class="mode-btn is-active" data-mode="focus">Focus 25</button>
-            <button type="button" class="mode-btn" data-mode="break">Break 5</button>
+            <button type="button" class="mode-btn is-active" data-mode="focus" id="focus-mode-btn">Focus 25</button>
+            <button type="button" class="mode-btn" data-mode="break" id="break-mode-btn">Break 5</button>
           </div>
         </div>
 
@@ -88,6 +122,19 @@
           <button type="button" id="timer-toggle" class="timer-btn timer-btn--primary">Start</button>
           <button type="button" id="timer-reset" class="timer-btn">Reset</button>
         </div>
+
+        <div class="timer-duration" aria-label="Timer length in minutes">
+          <label class="duration-field">
+            <span>Focus</span>
+            <input id="focus-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="25" aria-label="Focus minutes" />
+            <span>min</span>
+          </label>
+          <label class="duration-field">
+            <span>Break</span>
+            <input id="break-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="Break minutes" />
+            <span>min</span>
+          </label>
+        </div>
       </section>
 
       <section class="songs-panel" aria-labelledby="songs-title">
@@ -104,6 +151,18 @@
           </button>
           <button type="button" class="song-btn" data-sound="chimes">
             <span class="song-emoji">🎐</span><span>Chimes</span>
+          </button>
+          <button type="button" class="song-btn" data-sound="forest">
+            <span class="song-emoji">🌲</span><span>Forest</span>
+          </button>
+          <button type="button" class="song-btn" data-sound="stream">
+            <span class="song-emoji">🏞️</span><span>Stream</span>
+          </button>
+          <button type="button" class="song-btn" data-sound="fire">
+            <span class="song-emoji">🔥</span><span>Campfire</span>
+          </button>
+          <button type="button" class="song-btn" data-sound="night">
+            <span class="song-emoji">🦗</span><span>Night</span>
           </button>
         </div>
         <p class="songs-hint" id="songs-hint">Tap a sound to study with.</p>
@@ -144,6 +203,18 @@
           <button type="button" class="sound-choice" data-sound="chimes">
             <span class="sound-emoji">🎐</span><span>Chimes</span>
           </button>
+          <button type="button" class="sound-choice" data-sound="forest">
+            <span class="sound-emoji">🌲</span><span>Forest</span>
+          </button>
+          <button type="button" class="sound-choice" data-sound="stream">
+            <span class="sound-emoji">🏞️</span><span>Stream</span>
+          </button>
+          <button type="button" class="sound-choice" data-sound="fire">
+            <span class="sound-emoji">🔥</span><span>Campfire</span>
+          </button>
+          <button type="button" class="sound-choice" data-sound="night">
+            <span class="sound-emoji">🦗</span><span>Night</span>
+          </button>
         </div>
         <button type="button" id="sound-continue" class="onboarding-btn" hidden>Continue</button>
       </section>
@@ -159,7 +230,7 @@
           <span class="stage-arrow" aria-hidden="true">→</span>
           <div class="stage"><span class="stage-icon">🌷</span><span>Bloom</span></div>
         </div>
-        <p class="onboarding-copy">There is also a big study timer and three calm sounds on the right side of the page.</p>
+        <p class="onboarding-copy">On the right there is a big study timer with your own minutes, seven calm sounds, and an Auto day/night theme.</p>
         <button type="button" id="intro-done" class="onboarding-btn">Visit my farm</button>
       </section>
     </div>

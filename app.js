@@ -8,13 +8,23 @@ const STORAGE_KEY = "lazy-list-tasks";
 const FARM_KEY = "lazy-list-farm";
 const FARM_PLOTS = 6; // number of plots on the farm
 const GROWTH_PER_PLOT = 3; // check-offs needed to fully grow one plot
-const TIMER_MINUTES = { focus: 25, break: 5 };
 const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
+
+const SETTINGS_KEY = "lazy-list-settings";
+const THEME_MODES = ["auto", "day", "night"];
+const DAY_START_HOUR = 6; // 06:00 local time = day starts (same rule in index.html)
+const DAY_END_HOUR = 18; // 18:00 local time = sunset, night starts
+const MIN_MINUTES = 1;
+const MAX_MINUTES = 180;
 
 const SOUND_TRACKS = {
   rain: { label: "Rain", emoji: "🌧️" },
   ocean: { label: "Ocean", emoji: "🌊" },
   chimes: { label: "Chimes", emoji: "🎐" },
+  forest: { label: "Forest", emoji: "🌲" },
+  stream: { label: "Stream", emoji: "🏞️" },
+  fire: { label: "Campfire", emoji: "🔥" },
+  night: { label: "Night", emoji: "🦗" },
 };
 
 const FLOWERS = ["🌷", "🌻", "🌼", "🌺", "🌸", "🪷"];
@@ -52,6 +62,16 @@ const timerReset = document.getElementById("timer-reset");
 const timerProgress = document.getElementById("timer-progress");
 const timerModeLabel = document.getElementById("timer-mode-label");
 const modeButtons = document.querySelectorAll(".mode-btn");
+const focusModeBtn = document.getElementById("focus-mode-btn");
+const breakModeBtn = document.getElementById("break-mode-btn");
+const focusMinutesInput = document.getElementById("focus-minutes");
+const breakMinutesInput = document.getElementById("break-minutes");
+
+const themeButtons = document.querySelectorAll(".theme-btn");
+const skyStatus = document.getElementById("sky-status");
+const skyIcon = document.getElementById("sky-icon");
+const skyLabel = document.getElementById("sky-label");
+const skyClock = document.getElementById("sky-clock");
 
 // ---- State ----
 // Each task looks like: { id: "abc123", text: "Buy milk", done: false, due: "2026-12-31" | null }
@@ -59,10 +79,49 @@ let tasks = loadTasks();
 let currentFilter = "all"; // "all" | "active" | "done"
 let editingId = null; // id of the task being edited right now, or null
 let farm = loadFarm(); // { name, sound, soundOn, onboarded, growth, rewarded }
+let settings = loadSettings(); // { themeMode: "auto" | "day" | "night", focus, break }
 
 let timerMode = "focus"; // "focus" | "break"
-let remainingSeconds = TIMER_MINUTES.focus * 60;
+let remainingSeconds = getTimerMinutes("focus") * 60;
 let timerId = null;
+let timerEndAt = null; // real timestamp (ms) when the running timer reaches 0
+
+// ---- Settings (theme choice + timer minutes) ----
+// Saved separately from the farm so both stay simple to read in localStorage.
+
+function clampSettingMinutes(value, fallback) {
+  if (value === "" || value === null || value === undefined) return fallback;
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, n));
+}
+
+function loadSettings() {
+  const defaults = { themeMode: "auto", focus: 25, break: 5 };
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      themeMode: THEME_MODES.includes(parsed.themeMode) ? parsed.themeMode : defaults.themeMode,
+      focus: clampSettingMinutes(parsed.focus, defaults.focus),
+      break: clampSettingMinutes(parsed.break, defaults.break),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getTimerMinutes(mode) {
+  return mode === "focus" ? settings.focus : settings.break;
+}
 
 // ---- Persistence: tasks ----
 
@@ -315,7 +374,186 @@ function buildChimes(ctx) {
   return { input: out, sources: [], timers: [timer] };
 }
 
-const SOUND_BUILDERS = { rain: buildRain, ocean: buildOcean, chimes: buildChimes };
+// ---- Four more natural soundscapes ----
+
+function buildForest(ctx) {
+  const out = ctx.createGain();
+  out.gain.value = 1;
+
+  // Low wind through the trees
+  const wind = ctx.createBufferSource();
+  wind.buffer = makeNoiseBuffer(ctx, 4);
+  wind.loop = true;
+  const windFilter = ctx.createBiquadFilter();
+  windFilter.type = "lowpass";
+  windFilter.frequency.value = 520;
+  const windGain = ctx.createGain();
+  windGain.gain.value = 0.16;
+  const sway = ctx.createOscillator();
+  sway.frequency.value = 0.08;
+  const swayGain = ctx.createGain();
+  swayGain.gain.value = 0.07;
+  sway.connect(swayGain).connect(windGain.gain);
+  wind.connect(windFilter).connect(windGain).connect(out);
+
+  // Dry leaf rustle on top
+  const leaves = ctx.createBufferSource();
+  leaves.buffer = makeNoiseBuffer(ctx, 2);
+  leaves.loop = true;
+  const leafFilter = ctx.createBiquadFilter();
+  leafFilter.type = "bandpass";
+  leafFilter.frequency.value = 2200;
+  leafFilter.Q.value = 0.6;
+  const leafGain = ctx.createGain();
+  leafGain.gain.value = 0.035;
+  const rustle = ctx.createOscillator();
+  rustle.frequency.value = 0.31;
+  const rustleGain = ctx.createGain();
+  rustleGain.gain.value = 0.022;
+  rustle.connect(rustleGain).connect(leafGain.gain);
+  leaves.connect(leafFilter).connect(leafGain).connect(out);
+
+  return { input: out, sources: [wind, leaves, sway, rustle], timers: [] };
+}
+
+function buildStream(ctx) {
+  const out = ctx.createGain();
+  out.gain.value = 1;
+
+  const src = ctx.createBufferSource();
+  src.buffer = makeNoiseBuffer(ctx, 3);
+  src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = 950;
+  filter.Q.value = 0.9;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.16;
+  src.connect(filter).connect(gain).connect(out);
+
+  // Two slow wobbles make the water "gurgle" instead of hiss
+  const gurgle = ctx.createOscillator();
+  gurgle.frequency.value = 0.7;
+  const gurgleGain = ctx.createGain();
+  gurgleGain.gain.value = 0.05;
+  gurgle.connect(gurgleGain).connect(gain.gain);
+
+  const wobble = ctx.createOscillator();
+  wobble.frequency.value = 0.45;
+  const wobbleGain = ctx.createGain();
+  wobbleGain.gain.value = 260;
+  wobble.connect(wobbleGain).connect(filter.frequency);
+
+  // Little rising "bloop" bubbles
+  const bubble = () => {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const base = 500 + Math.random() * 500;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.8, t + 0.09);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    osc.connect(g).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.16);
+  };
+  const timer = setInterval(bubble, 650);
+
+  return { input: out, sources: [src, gurgle, wobble], timers: [timer] };
+}
+
+function buildCampfire(ctx) {
+  const out = ctx.createGain();
+  out.gain.value = 1;
+
+  // Low warm rumble
+  const rumble = ctx.createBufferSource();
+  rumble.buffer = makeNoiseBuffer(ctx, 4);
+  rumble.loop = true;
+  const rumbleFilter = ctx.createBiquadFilter();
+  rumbleFilter.type = "lowpass";
+  rumbleFilter.frequency.value = 280;
+  const rumbleGain = ctx.createGain();
+  rumbleGain.gain.value = 0.2;
+  const flicker = ctx.createOscillator();
+  flicker.frequency.value = 1.6;
+  const flickerGain = ctx.createGain();
+  flickerGain.gain.value = 0.06;
+  flicker.connect(flickerGain).connect(rumbleGain.gain);
+  rumble.connect(rumbleFilter).connect(rumbleGain).connect(out);
+
+  // Random sharp crackles
+  const crackleBuffer = makeNoiseBuffer(ctx, 0.08);
+  const crackle = () => {
+    if (Math.random() < 0.35) return; // leave little silences between pops
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = crackleBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 1200 + Math.random() * 1800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.07 + Math.random() * 0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05 + Math.random() * 0.06);
+    src.connect(filter).connect(g).connect(out);
+    src.start(t);
+  };
+  const timer = setInterval(crackle, 260);
+
+  return { input: out, sources: [rumble, flicker], timers: [timer] };
+}
+
+function buildNight(ctx) {
+  const out = ctx.createGain();
+  out.gain.value = 1;
+
+  // Soft night air
+  const air = ctx.createBufferSource();
+  air.buffer = makeNoiseBuffer(ctx, 4);
+  air.loop = true;
+  const airFilter = ctx.createBiquadFilter();
+  airFilter.type = "lowpass";
+  airFilter.frequency.value = 360;
+  const airGain = ctx.createGain();
+  airGain.gain.value = 0.09;
+  air.connect(airFilter).connect(airGain).connect(out);
+
+  // Crickets: a short run of high pulses every couple of seconds
+  const chirp = () => {
+    const t0 = ctx.currentTime;
+    const base = 3900 + Math.random() * 500;
+    const pulses = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < pulses; i++) {
+      const t = t0 + i * 0.075;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = base;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.03, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      osc.connect(g).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.07);
+    }
+  };
+  const timer = setInterval(chirp, 1700);
+
+  return { input: out, sources: [air], timers: [timer] };
+}
+
+const SOUND_BUILDERS = {
+  rain: buildRain,
+  ocean: buildOcean,
+  chimes: buildChimes,
+  forest: buildForest,
+  stream: buildStream,
+  fire: buildCampfire,
+  night: buildNight,
+};
 
 function startAmbient(track) {
   const ctx = getAudioContext();
@@ -475,7 +713,7 @@ function renderTimer() {
   timerModeLabel.textContent = timerMode === "focus" ? "Focus" : "Break";
 
   // Drain the ring as time passes: full circle at the start, empty at 0.
-  const total = TIMER_MINUTES[timerMode] * 60;
+  const total = getTimerMinutes(timerMode) * 60;
   const elapsedFraction = 1 - remainingSeconds / total;
   timerProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * elapsedFraction);
 
@@ -489,20 +727,41 @@ function renderTimer() {
 function stopTimer() {
   if (timerId) clearInterval(timerId);
   timerId = null;
+  timerEndAt = null;
+}
+
+function startTimer() {
+  if (remainingSeconds <= 0) remainingSeconds = getTimerMinutes(timerMode) * 60;
+  // Count against a real clock time, so the timer stays exact even if the
+  // browser slows down timers in a background tab.
+  timerEndAt = Date.now() + remainingSeconds * 1000;
+  timerId = setInterval(timerTick, 250);
+  renderTimer();
+}
+
+function pauseTimer() {
+  if (!timerId) return;
+  const leftMs = Math.max(0, timerEndAt - Date.now());
+  clearInterval(timerId);
+  timerId = null;
+  timerEndAt = null;
+  remainingSeconds = Math.ceil(leftMs / 1000);
+  renderTimer();
 }
 
 function setTimerMode(mode) {
   stopTimer();
   timerMode = mode;
-  remainingSeconds = TIMER_MINUTES[mode] * 60;
+  remainingSeconds = getTimerMinutes(mode) * 60;
   timerPanel.classList.toggle("is-break", mode === "break");
   modeButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.mode === mode));
   renderTimer();
 }
 
 function timerTick() {
-  remainingSeconds -= 1;
-  if (remainingSeconds <= 0) {
+  const leftMs = timerEndAt - Date.now();
+  remainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
+  if (leftMs <= 0) {
     const finishedMode = timerMode;
     stopTimer();
     playFinishSound();
@@ -511,6 +770,60 @@ function timerTick() {
     return;
   }
   renderTimer();
+}
+
+// ---- Timer duration inputs + day/night theme ----
+
+function renderDurationInputs() {
+  focusMinutesInput.value = String(settings.focus);
+  breakMinutesInput.value = String(settings.break);
+  focusModeBtn.textContent = `Focus ${settings.focus}`;
+  breakModeBtn.textContent = `Break ${settings.break}`;
+}
+
+function handleDurationChange(mode) {
+  const field = mode === "focus" ? focusMinutesInput : breakMinutesInput;
+  const previous = settings[mode];
+  const next = clampSettingMinutes(field.value, previous);
+  field.value = String(next); // always show the clean, clamped value
+
+  if (next === previous) return;
+  settings[mode] = next;
+  saveSettings();
+  renderDurationInputs();
+
+  // If we just changed the length of the active mode, reset it to show the new time
+  if (mode === timerMode) setTimerMode(timerMode);
+}
+
+function isDaytime(date = new Date()) {
+  const hour = date.getHours();
+  return hour >= DAY_START_HOUR && hour < DAY_END_HOUR;
+}
+
+function resolvedTheme() {
+  if (settings.themeMode === "day") return "light";
+  if (settings.themeMode === "night") return "dark";
+  return isDaytime() ? "light" : "dark";
+}
+
+function applyTheme() {
+  const theme = resolvedTheme();
+  document.documentElement.dataset.theme = theme;
+
+  skyIcon.textContent = theme === "dark" ? "🌙" : "☀️";
+  if (settings.themeMode === "auto") {
+    skyLabel.textContent = theme === "dark" ? "Auto · Night" : "Auto · Day";
+  } else {
+    skyLabel.textContent = settings.themeMode === "day" ? "Day mode" : "Night mode";
+  }
+  skyClock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  themeButtons.forEach((btn) => {
+    const active = btn.dataset.themeMode === settings.themeMode;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
 }
 
 // ---- Rendering: tasks ----
@@ -801,13 +1114,8 @@ soundToggle.addEventListener("click", () => {
 // ---- Events: study timer ----
 
 timerToggle.addEventListener("click", () => {
-  if (timerId) {
-    stopTimer();
-    renderTimer();
-  } else {
-    timerId = setInterval(timerTick, 1000);
-    renderTimer();
-  }
+  if (timerId) pauseTimer();
+  else startTimer();
 });
 
 timerReset.addEventListener("click", () => {
@@ -820,12 +1128,34 @@ modeButtons.forEach((btn) => {
   });
 });
 
+// Custom timer lengths ("change" fires on Enter, blur, or spinner arrows)
+focusMinutesInput.addEventListener("change", () => handleDurationChange("focus"));
+breakMinutesInput.addEventListener("change", () => handleDurationChange("break"));
+
+// ---- Events: day / night appearance ----
+
+themeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    settings.themeMode = btn.dataset.themeMode;
+    saveSettings();
+    applyTheme();
+  });
+});
+
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
 render();
 renderFarm();
 renderTimer();
 updateSoundUI();
+applyTheme();
+renderDurationInputs();
+
+// In Auto mode the theme and clock refresh by themselves (e.g. at sunset)
+setInterval(applyTheme, 10000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) applyTheme();
+});
 
 if (!farm.onboarded) {
   showOnboardingStep(1);
