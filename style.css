@@ -184,25 +184,36 @@ body {
   text-decoration-color: #b7b2c2;
 }
 
-.delete-btn {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: #b3aebe;
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+.delete-btn,
+.edit-btn {
+  width: auto;
+  padding: 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .delete-btn:hover {
   background: #fdecec;
   color: var(--danger);
+}
+
+.edit-btn:hover {
+  background: #ece8ff;
+  color: var(--accent-strong);
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.14);
 }
 
 /* ---- Empty state + footer ---- */

@@ -16,6 +16,7 @@ const filterButtons = document.querySelectorAll(".filter");
 // Each task looks like: { id: "abc123", text: "Buy milk", done: false }
 let tasks = loadTasks();
 let currentFilter = "all"; // "all" | "active" | "done"
+let editingId = null; // id of the task being edited right now, or null
 
 // ---- Persistence ----
 
@@ -59,7 +60,34 @@ function toggleTask(id) {
 
 function deleteTask(id) {
   tasks = tasks.filter((t) => t.id !== id);
+  if (editingId === id) editingId = null;
   saveTasks();
+  render();
+}
+
+function startEdit(id) {
+  editingId = id;
+  render();
+  // render() has just put the input in the page, so we can focus it now
+  const editInput = list.querySelector(".edit-input");
+  if (editInput) {
+    editInput.focus();
+    editInput.select();
+  }
+}
+
+function commitEdit(id, value) {
+  if (editingId !== id) return; // already finished (e.g. Enter, then blur fires too)
+  const text = value.trim();
+  const task = tasks.find((t) => t.id === id);
+  if (task && text) task.text = text; // empty text = cancel, keep the old text
+  editingId = null;
+  saveTasks();
+  render();
+}
+
+function cancelEdit() {
+  editingId = null;
   render();
 }
 
@@ -87,17 +115,47 @@ function createTaskElement(task) {
   checkbox.checked = task.done;
   checkbox.setAttribute("aria-label", "Mark task as done");
 
-  const span = document.createElement("span");
-  span.className = "task-text";
-  span.textContent = task.text; // textContent keeps user input safe (no HTML injection)
-
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
   deleteBtn.className = "delete-btn";
   deleteBtn.setAttribute("aria-label", "Delete task");
   deleteBtn.textContent = "×";
 
-  li.append(checkbox, span, deleteBtn);
+  // Edit mode: show a text field instead of the task text
+  if (task.id === editingId) {
+    const editInput = document.createElement("input");
+    editInput.type = "text";
+    editInput.className = "edit-input";
+    editInput.value = task.text;
+    editInput.maxLength = 120;
+    editInput.setAttribute("aria-label", "Edit task");
+
+    editInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        commitEdit(task.id, editInput.value);
+      } else if (event.key === "Escape") {
+        cancelEdit();
+      }
+    });
+    // Clicking outside the field also saves
+    editInput.addEventListener("blur", () => commitEdit(task.id, editInput.value));
+
+    li.append(checkbox, editInput, deleteBtn);
+    return li;
+  }
+
+  const span = document.createElement("span");
+  span.className = "task-text";
+  span.textContent = task.text; // textContent keeps user input safe (no HTML injection)
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "edit-btn";
+  editBtn.setAttribute("aria-label", "Edit task");
+  editBtn.textContent = "edit";
+
+  li.append(checkbox, span, editBtn, deleteBtn);
   return li;
 }
 
@@ -161,6 +219,11 @@ list.addEventListener("click", (event) => {
   const deleteBtn = event.target.closest(".delete-btn");
   if (deleteBtn) {
     deleteTask(deleteBtn.closest(".task-item").dataset.id);
+    return;
+  }
+  const editBtn = event.target.closest(".edit-btn");
+  if (editBtn) {
+    startEdit(editBtn.closest(".task-item").dataset.id);
   }
 });
 
@@ -169,6 +232,14 @@ list.addEventListener("click", (event) => {
   const textEl = event.target.closest(".task-text");
   if (textEl) {
     toggleTask(textEl.closest(".task-item").dataset.id);
+  }
+});
+
+// Double-clicking the task text edits it
+list.addEventListener("dblclick", (event) => {
+  const textEl = event.target.closest(".task-text");
+  if (textEl) {
+    startEdit(textEl.closest(".task-item").dataset.id);
   }
 });
 
