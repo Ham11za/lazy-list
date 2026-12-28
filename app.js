@@ -233,6 +233,10 @@ const filterButtons = document.querySelectorAll(".filter");
 
 const farmTitleEl = document.getElementById("farm-title");
 const farmPlotsEl = document.getElementById("farm-plots");
+const farmScene = document.getElementById("farm-scene");
+const farmSun = document.getElementById("farm-sun");
+const farmMoon = document.getElementById("farm-moon");
+const farmGlow = document.getElementById("farm-glow");
 const farmCountEl = document.getElementById("farm-count");
 const soundToggle = document.getElementById("sound-toggle");
 const songBtns = document.querySelectorAll(".song-btn");
@@ -942,9 +946,104 @@ function resolvedTheme() {
   return isDaytime() ? "light" : "dark";
 }
 
+// The sun and moon cross the farm sky along an arc based on the real clock:
+// sunrise at 06:00 on the left, noon at the top, sunset at 18:00 on the right,
+// then the moon rises on the left at 18:00 and sets on the right at 06:00.
+const SKY_START_X = 8; // percent from the left edge
+const SKY_TRAVEL_X = 84; // percent travelled from left to right
+const SKY_HORIZON_Y = 27; // percent from the top: behind the hills
+const SKY_PEAK_LIFT = 19; // percent the arc rises at mid-session
+let farmSkyReady = false;
+
+function placeCelestialBody(el, progress) {
+  const clamped = Math.min(1, Math.max(0, progress));
+  const x = SKY_START_X + clamped * SKY_TRAVEL_X;
+  const y = SKY_HORIZON_Y - Math.sin(clamped * Math.PI) * SKY_PEAK_LIFT;
+  el.style.left = `${x.toFixed(2)}%`;
+  el.style.top = `${y.toFixed(2)}%`;
+}
+
+function updateFarmSky(date = new Date()) {
+  if (!farmScene || !farmSun || !farmMoon) return;
+
+  // The first placement must be instant (no 10s slide from the CSS defaults).
+  // Force a style flush with transitions off, then re-enable them for later
+  // updates so the bodies drift smoothly as time passes.
+  if (!farmSkyReady) {
+    farmSun.style.transition = "none";
+    farmMoon.style.transition = "none";
+    if (farmGlow) farmGlow.style.transition = "none";
+  }
+
+  let showSun = false;
+  let showMoon = false;
+  let sunProgress = 0.5;
+  let moonProgress = 0.5;
+
+  if (settings.themeMode === "day") {
+    // Forced Day: a bright high sun, no moon.
+    showSun = true;
+    sunProgress = 0.55;
+  } else if (settings.themeMode === "night") {
+    // Forced Night: a high moon at midnight.
+    showMoon = true;
+    moonProgress = 0.5;
+  } else {
+    // Auto: follow the real local time.
+    const minutes = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+    const dayStart = DAY_START_HOUR * 60;
+    const dayEnd = DAY_END_HOUR * 60;
+    const nightEnd = (24 + DAY_START_HOUR) * 60;
+    if (minutes >= dayStart && minutes < dayEnd) {
+      showSun = true;
+      sunProgress = (minutes - dayStart) / (dayEnd - dayStart);
+    } else {
+      showMoon = true;
+      const nightMinutes = minutes >= dayEnd ? minutes : minutes + 24 * 60;
+      moonProgress = (nightMinutes - dayEnd) / (nightEnd - dayEnd);
+    }
+  }
+
+  if (showSun) {
+    placeCelestialBody(farmSun, sunProgress);
+    farmSun.style.opacity = "1";
+  } else {
+    farmSun.style.opacity = "0";
+  }
+
+  if (showMoon) {
+    placeCelestialBody(farmMoon, moonProgress);
+    farmMoon.style.opacity = "1";
+  } else {
+    farmMoon.style.opacity = "0";
+  }
+
+  if (farmGlow) {
+    if (showSun) {
+      // Warm horizon glow that peaks while the sun is low (sunrise / sunset).
+      const low = Math.max(0, 1 - Math.sin(sunProgress * Math.PI));
+      const glow = Math.pow(low, 2) * 0.85;
+      const x = SKY_START_X + sunProgress * SKY_TRAVEL_X;
+      farmGlow.style.setProperty("--glow-x", `${x.toFixed(2)}%`);
+      farmGlow.style.opacity = glow > 0.02 ? glow.toFixed(2) : "0";
+    } else {
+      farmGlow.style.opacity = "0";
+    }
+  }
+
+  if (!farmSkyReady) {
+    void farmScene.offsetWidth; // commit the initial positions without animating
+    farmSun.style.transition = "";
+    farmMoon.style.transition = "";
+    if (farmGlow) farmGlow.style.transition = "";
+    farmSkyReady = true;
+  }
+}
+
 function applyTheme() {
   const theme = resolvedTheme();
   document.documentElement.dataset.theme = theme;
+  updateFarmSky(new Date());
 
   skyIcon.textContent = theme === "dark" ? "🌙" : "☀️";
   if (settings.themeMode === "auto") {

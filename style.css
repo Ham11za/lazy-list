@@ -556,15 +556,52 @@ body {
     radial-gradient(circle at 18px 100%, #6fbd5e 0 8px, transparent 9px) 0 0 / 34px 46px repeat-x;
 }
 
-.farm-sun {
+.farm-glow {
   position: absolute;
-  top: 22px;
-  right: 28px;
+  left: 0;
+  right: 0;
+  top: 6%;
+  height: 34%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    58% 100% at var(--glow-x, 50%) 100%,
+    rgba(255, 170, 90, 0.62) 0%,
+    rgba(255, 198, 126, 0.28) 42%,
+    transparent 76%
+  );
+  transition: opacity 10s linear;
+}
+
+/* Sun and moon travel across the scene sky following the real clock */
+.farm-sun,
+.farm-moon {
+  position: absolute;
+  left: 50%;
+  top: 10%;
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff6c4, #ffd45c 70%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: left 10s linear, top 10s linear, opacity 1.4s ease;
+}
+
+.farm-sun {
+  background: radial-gradient(circle at 35% 35%, #fffbe0 0%, #ffe27a 55%, #ffc43d 100%);
   box-shadow: 0 0 0 10px rgba(255, 222, 130, 0.32), 0 0 44px rgba(255, 205, 80, 0.85);
+}
+
+.farm-moon {
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 30% 38%, rgba(146, 158, 205, 0.42) 0 9%, transparent 10%),
+    radial-gradient(circle at 62% 30%, rgba(146, 158, 205, 0.34) 0 7%, transparent 8%),
+    radial-gradient(circle at 58% 66%, rgba(146, 158, 205, 0.4) 0 11%, transparent 12%),
+    radial-gradient(circle at 35% 32%, #ffffff 0%, #e6ebff 48%, #c3ccf5 100%);
+  box-shadow: 0 0 0 8px rgba(160, 180, 255, 0.14), 0 0 38px rgba(170, 190, 255, 0.65);
 }
 
 .farm-hill {
@@ -1534,7 +1571,6 @@ html[dir="rtl"] .timer-display {
 .farm,
 .farm-scene,
 .farm-footer,
-.farm-sun,
 .farm-cloud,
 .farm-hill,
 .timer-panel,
@@ -1660,11 +1696,6 @@ html[dir="rtl"] .timer-display {
   background:
     radial-gradient(circle at 10px 100%, #1e4a35 0 6px, transparent 7px) 0 0 / 26px 46px repeat-x,
     radial-gradient(circle at 18px 100%, #255842 0 8px, transparent 9px) 0 0 / 34px 46px repeat-x;
-}
-
-:root[data-theme="dark"] .farm-sun {
-  background: radial-gradient(circle at 35% 35%, #ffffff, #cfd8ff 70%);
-  box-shadow: 0 0 0 10px rgba(160, 180, 255, 0.16), 0 0 44px rgba(170, 190, 255, 0.65);
 }
 
 :root[data-theme="dark"] .farm-hill--one {
