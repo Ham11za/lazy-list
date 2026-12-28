@@ -192,6 +192,8 @@ const GROWTH_PER_PLOT = 3; // check-offs needed to fully grow one plot
 const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 
 const SETTINGS_KEY = "lazy-list-settings";
+const TIMER_KEY = "lazy-list-timer";
+const TIMER_MODES = ["focus", "break"];
 const THEME_MODES = ["auto", "day", "night"];
 const LANGUAGES = ["en", "ar"];
 const DAY_START_HOUR = 6; // 06:00 local time = day starts (same rule in index.html)
@@ -903,12 +905,89 @@ function renderTimer() {
 
   // Drain the ring as time passes: full circle at the start, empty at 0.
   const total = getTimerMinutes(timerMode) * 60;
-  const elapsedFraction = 1 - remainingSeconds / total;
+  const elapsedFraction = Math.min(1, Math.max(0, 1 - remainingSeconds / total));
   timerProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * elapsedFraction);
 
   timerPanel.classList.toggle("is-running", Boolean(timerId));
 
   document.title = timerId ? `${formatClock(remainingSeconds)} · ${modeName}` : t("app.title");
+}
+
+// The timer is saved after every change, so a refresh, a closed tab or a phone
+// switching apps never sends it back to the starting time. A running timer
+// stores its real end time (Date.now() ms), so time spent away is counted.
+function saveTimerState() {
+  try {
+    localStorage.setItem(
+      TIMER_KEY,
+      JSON.stringify({
+        mode: timerMode,
+        running: Boolean(timerId),
+        endAt: timerId ? timerEndAt : null,
+        remainingSeconds,
+      })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadTimerState() {
+  try {
+    const raw = localStorage.getItem(TIMER_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== "object") return null;
+    const mode = TIMER_MODES.includes(parsed.mode) ? parsed.mode : "focus";
+    const maxSeconds = getTimerMinutes(mode) * 60;
+    const savedRemaining = Number(parsed.remainingSeconds);
+    const remaining = Number.isFinite(savedRemaining)
+      ? Math.min(maxSeconds, Math.max(0, Math.round(savedRemaining)))
+      : maxSeconds;
+    const endAt = Number.isFinite(Number(parsed.endAt)) ? Number(parsed.endAt) : null;
+    return { mode, running: parsed.running === true && endAt !== null, endAt, remainingSeconds: remaining };
+  } catch {
+    return null;
+  }
+}
+
+function applyTimerModeUI() {
+  timerPanel.classList.toggle("is-break", timerMode === "break");
+  modeButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.mode === timerMode));
+}
+
+function restoreTimer() {
+  const saved = loadTimerState();
+  if (!saved) {
+    applyTimerModeUI();
+    return;
+  }
+  timerMode = saved.mode;
+  applyTimerModeUI();
+
+  if (saved.running) {
+    const leftMs = saved.endAt - Date.now();
+    if (leftMs > 0) {
+      // Still running: keep counting against the same real end time
+      remainingSeconds = Math.ceil(leftMs / 1000);
+      timerEndAt = saved.endAt;
+      timerId = setInterval(timerTick, 250);
+      renderTimer();
+      return;
+    }
+    // It reached 0 while the page was closed: finish it silently and move to
+    // the next mode, paused at its full length.
+    stopTimer();
+    remainingSeconds = 0;
+    setTimerMode(saved.mode === "focus" ? "break" : "focus");
+    return;
+  }
+
+  // Paused: keep the partial countdown; 0 means "fresh start"
+  const maxSeconds = getTimerMinutes(timerMode) * 60;
+  remainingSeconds = saved.remainingSeconds > 0 ? saved.remainingSeconds : maxSeconds;
+  timerId = null;
+  timerEndAt = null;
+  renderTimer();
 }
 
 function stopTimer() {
@@ -923,6 +1002,7 @@ function startTimer() {
   // browser slows down timers in a background tab.
   timerEndAt = Date.now() + remainingSeconds * 1000;
   timerId = setInterval(timerTick, 250);
+  saveTimerState();
   renderTimer();
 }
 
@@ -933,6 +1013,7 @@ function pauseTimer() {
   timerId = null;
   timerEndAt = null;
   remainingSeconds = Math.ceil(leftMs / 1000);
+  saveTimerState();
   renderTimer();
 }
 
@@ -940,8 +1021,8 @@ function setTimerMode(mode) {
   stopTimer();
   timerMode = mode;
   remainingSeconds = getTimerMinutes(mode) * 60;
-  timerPanel.classList.toggle("is-break", mode === "break");
-  modeButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.mode === mode));
+  applyTimerModeUI();
+  saveTimerState();
   renderTimer();
 }
 
@@ -979,8 +1060,10 @@ function handleDurationChange(mode) {
   saveSettings();
   renderDurationInputs();
 
-  // If we just changed the length of the active mode, reset it to show the new time
-  if (mode === timerMode) setTimerMode(timerMode);
+  // If we just changed the length of the active mode AND the timer is not
+  // running, reset it to show the new time. A running timer keeps counting —
+  // editing a number must never wipe out study progress.
+  if (mode === timerMode && !timerId) setTimerMode(timerMode);
 }
 
 function isDaytime(date = new Date()) {
@@ -1355,6 +1438,8 @@ timerReset.addEventListener("click", () => {
 
 modeButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
+    // Clicking the mode that is already active must not stop or reset the timer
+    if (btn.dataset.mode === timerMode) return;
     setTimerMode(btn.dataset.mode);
   });
 });
@@ -1362,6 +1447,21 @@ modeButtons.forEach((btn) => {
 // Custom timer lengths ("change" fires on Enter, blur, or spinner arrows)
 focusMinutesInput.addEventListener("change", () => handleDurationChange("focus"));
 breakMinutesInput.addEventListener("change", () => handleDurationChange("break"));
+
+// Scrolling the page while the mouse is over a number field can change its
+// value by accident (and then reset the timer). Blur the field instead.
+[focusMinutesInput, breakMinutesInput].forEach((field) => {
+  field.addEventListener(
+    "wheel",
+    (event) => {
+      if (document.activeElement === field) {
+        event.preventDefault();
+        field.blur();
+      }
+    },
+    { passive: false }
+  );
+});
 
 // ---- Events: day / night appearance ----
 
@@ -1399,6 +1499,7 @@ gateButtons.forEach((btn) => {
 
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset)
