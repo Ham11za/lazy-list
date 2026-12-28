@@ -1017,27 +1017,33 @@ body {
 
 .song-choices {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .song-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 4px;
-  padding: 9px 4px 8px;
+  padding: 9px 3px 8px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: #fbfaf7;
   color: var(--ink);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.15;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
+}
+
+.song-btn > span:last-child,
+.sound-choice > span:last-child {
+  overflow-wrap: anywhere;
 }
 
 .song-btn:hover {
@@ -1069,6 +1075,21 @@ body {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.songs-credits {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+}
+
+.songs-credits a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+.songs-credits a:hover {
+  color: var(--accent-strong);
 }
 
 /* ---- Onboarding ---- */
@@ -1164,8 +1185,8 @@ body {
 
 .sound-choices {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
   margin-bottom: 14px;
 }
 
@@ -1173,14 +1194,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 5px;
-  padding: 11px 4px 9px;
+  padding: 11px 3px 9px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: #fbfaf7;
   color: var(--ink);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.15;
   text-align: center;
@@ -1705,5 +1727,9 @@ html[dir="rtl"] .timer-display {
 
 :root[data-theme="dark"] .lang-option-code {
   background: #2e2a5c;
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .songs-credits a:hover {
   color: var(--accent-strong);
 }

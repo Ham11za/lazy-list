@@ -53,12 +53,12 @@ const TRANSLATIONS = {
     "songs.toggleOff": "🔇 Sound off",
     "songs.hint": "Tap a sound to study with.",
     "songs.playing": "Now playing: {name}",
+    "songs.credits": "Real recordings · Sound credits",
     "sound.rain": "Rain",
     "sound.ocean": "Ocean",
-    "sound.chimes": "Chimes",
-    "sound.forest": "Forest",
-    "sound.stream": "Stream",
-    "sound.fire": "Campfire",
+    "sound.fire": "Flaming Woods",
+    "sound.8hz": "8 Hz",
+    "sound.8hzHint": "8 Hz binaural theta wave — best with headphones",
     "sound.night": "Night",
     "onboarding.label": "Farm setup",
     "onboarding.step1": "Step 1 of 3",
@@ -70,12 +70,12 @@ const TRANSLATIONS = {
     "farmName.aria": "Farm name",
     "general.continue": "Continue",
     "step2.title": "Pick a calm sound",
-    "step2.copy": "Choose a gentle background sound to study with. You can change it anytime.",
+    "step2.copy": "Pick a real sound to study with. You can change it anytime.",
     "step3.copy": "Check off a task to earn 1 growth point. Every plot grows in three steps:",
     "stage.sprout": "Sprout",
     "stage.leafy": "Leafy",
     "stage.bloom": "Bloom",
-    "step3.extra": "On the right there is a big study timer with your own minutes, seven calm sounds, and an Auto day/night theme.",
+    "step3.extra": "On the right there is a big study timer with your own minutes, five real sounds, and an Auto day/night theme.",
     "intro.done": "Visit my farm",
     "section.delayed": "Delayed",
     "section.today": "Today",
@@ -136,12 +136,12 @@ const TRANSLATIONS = {
     "songs.toggleOff": "🔇 إيقاف الصوت",
     "songs.hint": "اضغط على صوت للدراسة معه.",
     "songs.playing": "يُشغَّل الآن: {name}",
+    "songs.credits": "تسجيلات حقيقية · مصادر الأصوات",
     "sound.rain": "مطر",
     "sound.ocean": "محيط",
-    "sound.chimes": "أجراس",
-    "sound.forest": "غابة",
-    "sound.stream": "جدول",
-    "sound.fire": "نار المخيّم",
+    "sound.fire": "حطب مشتعل",
+    "sound.8hz": "8 هرتز",
+    "sound.8hzHint": "موجة ثيتا ثنائية الأذن بتردد 8 هرتز — الأفضل مع سماعات",
     "sound.night": "ليل",
     "onboarding.label": "إعداد المزرعة",
     "onboarding.step1": "الخطوة 1 من 3",
@@ -153,12 +153,12 @@ const TRANSLATIONS = {
     "farmName.aria": "اسم المزرعة",
     "general.continue": "متابعة",
     "step2.title": "اختر صوتًا هادئًا",
-    "step2.copy": "اختر صوتًا هادئًا للمذاكرة. يمكنك تغييره في أي وقت.",
+    "step2.copy": "اختر صوتًا حقيقيًا للدراسة معه. يمكنك تغييره في أي وقت.",
     "step3.copy": "أنجز مهمة لتحصل على نقطة نمو واحدة. كل حوض ينمو على ثلاث مراحل:",
     "stage.sprout": "برعم",
     "stage.leafy": "أوراق",
     "stage.bloom": "إزهار",
-    "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وسبعة أصوات هادئة، ومظهر تلقائي للنهار والليل.",
+    "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وخمسة أصوات حقيقية، ومظهر تلقائي للنهار والليل.",
     "intro.done": "زيارة مزرعتي",
     "section.delayed": "متأخرة",
     "section.today": "اليوم",
@@ -202,13 +202,11 @@ const MIN_MINUTES = 1;
 const MAX_MINUTES = 180;
 
 const SOUND_TRACKS = {
-  rain: { key: "sound.rain", emoji: "🌧️" },
-  ocean: { key: "sound.ocean", emoji: "🌊" },
-  chimes: { key: "sound.chimes", emoji: "🎐" },
-  forest: { key: "sound.forest", emoji: "🌲" },
-  stream: { key: "sound.stream", emoji: "🏞️" },
-  fire: { key: "sound.fire", emoji: "🔥" },
-  night: { key: "sound.night", emoji: "🦗" },
+  rain: { key: "sound.rain", emoji: "🌧️", file: "sounds/rain.mp3" },
+  ocean: { key: "sound.ocean", emoji: "🌊", file: "sounds/ocean.mp3" },
+  fire: { key: "sound.fire", emoji: "🔥", file: "sounds/fire.mp3" },
+  "8hz": { key: "sound.8hz", emoji: "🎧", file: "sounds/8hz.mp3" },
+  night: { key: "sound.night", emoji: "🌙", file: "sounds/night.mp3" },
 };
 
 const FLOWERS = ["🌷", "🌻", "🌼", "🌺", "🌸", "🪷"];
@@ -472,325 +470,120 @@ function playFinishSound() {
   });
 }
 
-// ---- Calm background soundscapes ----
-// All three are generated live with the Web Audio API, so there is nothing to
-// download and no copyright to worry about. Master volume fades in/out gently.
+// ---- Calm background sounds (real recordings) ----
+// Five real recordings live in sounds/ and play through one looping <audio>
+// element. Starting a sound fades the previous one out and fades the new one
+// in, so switching between sounds feels smooth.
 
-let ambient = null; // { master, sources, timers, track }
+const AMBIENT_VOLUME = 0.7;
+const FADE_STEP_MS = 35;
 
-function makeNoiseBuffer(ctx, seconds) {
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  return buffer;
+let ambient = null; // { track, audio, timer }
+
+function clearAmbientFade(entry) {
+  if (entry.timer) {
+    clearInterval(entry.timer);
+    entry.timer = null;
+  }
 }
 
-function buildRain(ctx) {
-  const src = ctx.createBufferSource();
-  src.buffer = makeNoiseBuffer(ctx, 3);
-  src.loop = true;
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 1400;
-
-  const gain = ctx.createGain();
-  gain.gain.value = 0.2;
-
-  // Slow sway so the rain doesn't sound static
-  const lfo = ctx.createOscillator();
-  lfo.frequency.value = 0.2;
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 0.04;
-  lfo.connect(lfoGain).connect(gain.gain);
-
-  src.connect(filter).connect(gain);
-  return { input: gain, sources: [src, lfo], timers: [] };
-}
-
-function buildOcean(ctx) {
-  const src = ctx.createBufferSource();
-  src.buffer = makeNoiseBuffer(ctx, 4);
-  src.loop = true;
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = 500;
-
-  const gain = ctx.createGain();
-  gain.gain.value = 0.13;
-
-  // One slow wave every ~11 seconds: volume rises and falls
-  const lfo = ctx.createOscillator();
-  lfo.frequency.value = 0.09;
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 0.1;
-  lfo.connect(lfoGain).connect(gain.gain);
-
-  // ...and the tone opens up a little with each wave
-  const filterLfo = ctx.createOscillator();
-  filterLfo.frequency.value = 0.09;
-  const filterLfoGain = ctx.createGain();
-  filterLfoGain.gain.value = 180;
-  filterLfo.connect(filterLfoGain).connect(filter.frequency);
-
-  src.connect(filter).connect(gain);
-  return { input: gain, sources: [src, lfo, filterLfo], timers: [] };
-}
-
-const CHIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; // C D E G A C
-
-function buildChimes(ctx) {
-  const out = ctx.createGain();
-  out.gain.value = 1;
-
-  const playNote = () => {
-    const freq = CHIME_NOTES[Math.floor(Math.random() * CHIME_NOTES.length)];
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = freq * (Math.random() < 0.3 ? 0.5 : 1); // occasional lower octave
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.11, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
-    osc.connect(g).connect(out);
-    osc.start(t);
-    osc.stop(t + 1.9);
-  };
-
-  playNote();
-  const timer = setInterval(playNote, 2400);
-  return { input: out, sources: [], timers: [timer] };
-}
-
-// ---- Four more natural soundscapes ----
-
-function buildForest(ctx) {
-  const out = ctx.createGain();
-  out.gain.value = 1;
-
-  // Low wind through the trees
-  const wind = ctx.createBufferSource();
-  wind.buffer = makeNoiseBuffer(ctx, 4);
-  wind.loop = true;
-  const windFilter = ctx.createBiquadFilter();
-  windFilter.type = "lowpass";
-  windFilter.frequency.value = 520;
-  const windGain = ctx.createGain();
-  windGain.gain.value = 0.16;
-  const sway = ctx.createOscillator();
-  sway.frequency.value = 0.08;
-  const swayGain = ctx.createGain();
-  swayGain.gain.value = 0.07;
-  sway.connect(swayGain).connect(windGain.gain);
-  wind.connect(windFilter).connect(windGain).connect(out);
-
-  // Dry leaf rustle on top
-  const leaves = ctx.createBufferSource();
-  leaves.buffer = makeNoiseBuffer(ctx, 2);
-  leaves.loop = true;
-  const leafFilter = ctx.createBiquadFilter();
-  leafFilter.type = "bandpass";
-  leafFilter.frequency.value = 2200;
-  leafFilter.Q.value = 0.6;
-  const leafGain = ctx.createGain();
-  leafGain.gain.value = 0.035;
-  const rustle = ctx.createOscillator();
-  rustle.frequency.value = 0.31;
-  const rustleGain = ctx.createGain();
-  rustleGain.gain.value = 0.022;
-  rustle.connect(rustleGain).connect(leafGain.gain);
-  leaves.connect(leafFilter).connect(leafGain).connect(out);
-
-  return { input: out, sources: [wind, leaves, sway, rustle], timers: [] };
-}
-
-function buildStream(ctx) {
-  const out = ctx.createGain();
-  out.gain.value = 1;
-
-  const src = ctx.createBufferSource();
-  src.buffer = makeNoiseBuffer(ctx, 3);
-  src.loop = true;
-  const filter = ctx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = 950;
-  filter.Q.value = 0.9;
-  const gain = ctx.createGain();
-  gain.gain.value = 0.16;
-  src.connect(filter).connect(gain).connect(out);
-
-  // Two slow wobbles make the water "gurgle" instead of hiss
-  const gurgle = ctx.createOscillator();
-  gurgle.frequency.value = 0.7;
-  const gurgleGain = ctx.createGain();
-  gurgleGain.gain.value = 0.05;
-  gurgle.connect(gurgleGain).connect(gain.gain);
-
-  const wobble = ctx.createOscillator();
-  wobble.frequency.value = 0.45;
-  const wobbleGain = ctx.createGain();
-  wobbleGain.gain.value = 260;
-  wobble.connect(wobbleGain).connect(filter.frequency);
-
-  // Little rising "bloop" bubbles
-  const bubble = () => {
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    const base = 500 + Math.random() * 500;
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(base, t);
-    osc.frequency.exponentialRampToValueAtTime(base * 1.8, t + 0.09);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-    osc.connect(g).connect(out);
-    osc.start(t);
-    osc.stop(t + 0.16);
-  };
-  const timer = setInterval(bubble, 650);
-
-  return { input: out, sources: [src, gurgle, wobble], timers: [timer] };
-}
-
-function buildCampfire(ctx) {
-  const out = ctx.createGain();
-  out.gain.value = 1;
-
-  // Low warm rumble
-  const rumble = ctx.createBufferSource();
-  rumble.buffer = makeNoiseBuffer(ctx, 4);
-  rumble.loop = true;
-  const rumbleFilter = ctx.createBiquadFilter();
-  rumbleFilter.type = "lowpass";
-  rumbleFilter.frequency.value = 280;
-  const rumbleGain = ctx.createGain();
-  rumbleGain.gain.value = 0.2;
-  const flicker = ctx.createOscillator();
-  flicker.frequency.value = 1.6;
-  const flickerGain = ctx.createGain();
-  flickerGain.gain.value = 0.06;
-  flicker.connect(flickerGain).connect(rumbleGain.gain);
-  rumble.connect(rumbleFilter).connect(rumbleGain).connect(out);
-
-  // Random sharp crackles
-  const crackleBuffer = makeNoiseBuffer(ctx, 0.08);
-  const crackle = () => {
-    if (Math.random() < 0.35) return; // leave little silences between pops
-    const t = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = crackleBuffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "highpass";
-    filter.frequency.value = 1200 + Math.random() * 1800;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.07 + Math.random() * 0.1, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05 + Math.random() * 0.06);
-    src.connect(filter).connect(g).connect(out);
-    src.start(t);
-  };
-  const timer = setInterval(crackle, 260);
-
-  return { input: out, sources: [rumble, flicker], timers: [timer] };
-}
-
-function buildNight(ctx) {
-  const out = ctx.createGain();
-  out.gain.value = 1;
-
-  // Soft night air
-  const air = ctx.createBufferSource();
-  air.buffer = makeNoiseBuffer(ctx, 4);
-  air.loop = true;
-  const airFilter = ctx.createBiquadFilter();
-  airFilter.type = "lowpass";
-  airFilter.frequency.value = 360;
-  const airGain = ctx.createGain();
-  airGain.gain.value = 0.09;
-  air.connect(airFilter).connect(airGain).connect(out);
-
-  // Crickets: a short run of high pulses every couple of seconds
-  const chirp = () => {
-    const t0 = ctx.currentTime;
-    const base = 3900 + Math.random() * 500;
-    const pulses = 3 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < pulses; i++) {
-      const t = t0 + i * 0.075;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = base;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.03, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-      osc.connect(g).connect(out);
-      osc.start(t);
-      osc.stop(t + 0.07);
+function fadeInAmbient(entry) {
+  clearAmbientFade(entry);
+  let step = 0;
+  const steps = 20; // ~0.7s fade-in
+  entry.timer = setInterval(() => {
+    if (ambient !== entry) {
+      clearAmbientFade(entry);
+      return;
     }
-  };
-  const timer = setInterval(chirp, 1700);
-
-  return { input: out, sources: [air], timers: [timer] };
+    step++;
+    try {
+      entry.audio.volume = Math.min(1, (AMBIENT_VOLUME * step) / steps);
+    } catch {
+      // Some browsers (e.g. iOS) do not allow changing the volume
+    }
+    if (step >= steps) clearAmbientFade(entry);
+  }, FADE_STEP_MS);
 }
 
-const SOUND_BUILDERS = {
-  rain: buildRain,
-  ocean: buildOcean,
-  chimes: buildChimes,
-  forest: buildForest,
-  stream: buildStream,
-  fire: buildCampfire,
-  night: buildNight,
-};
+function fadeOutAmbient(entry) {
+  clearAmbientFade(entry);
+  let from = 0;
+  try {
+    from = entry.audio.volume;
+  } catch {
+    from = 0;
+  }
+  let step = 0;
+  const steps = 12; // ~0.4s fade-out
+  entry.timer = setInterval(() => {
+    step++;
+    try {
+      entry.audio.volume = Math.max(0, from * (1 - step / steps));
+    } catch {
+      // ignore volume errors
+    }
+    if (step >= steps) {
+      clearAmbientFade(entry);
+      entry.audio.pause();
+      entry.audio.removeAttribute("src");
+      try {
+        entry.audio.load();
+      } catch {
+        // ignore
+      }
+    }
+  }, FADE_STEP_MS);
+}
 
 function startAmbient(track) {
-  const ctx = getAudioContext();
-  if (!ctx || !SOUND_BUILDERS[track]) return;
+  const info = SOUND_TRACKS[track];
+  if (!info) return;
 
   stopAmbient();
 
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(0, ctx.currentTime);
-  master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.5);
-  master.connect(ctx.destination);
+  const audio = new Audio(info.file);
+  audio.loop = true;
+  audio.preload = "auto";
+  try {
+    audio.volume = 0;
+  } catch {
+    // ignore volume errors
+  }
 
-  const sound = SOUND_BUILDERS[track](ctx);
-  sound.input.connect(master);
-  sound.sources.forEach((node) => node.start());
+  const entry = { track, audio, timer: null };
+  ambient = entry;
 
-  ambient = { master, sources: sound.sources, timers: sound.timers, track };
+  // If the file is missing or cannot be decoded, fall back to "not playing"
+  audio.addEventListener("error", () => {
+    if (ambient === entry) {
+      clearAmbientFade(entry);
+      ambient = null;
+      updateSoundUI();
+    }
+  });
+
+  const playing = audio.play();
+  if (playing && typeof playing.catch === "function") {
+    playing.catch(() => {
+      if (ambient === entry) {
+        clearAmbientFade(entry);
+        ambient = null;
+        updateSoundUI();
+      }
+    });
+  }
+
+  fadeInAmbient(entry);
   updateSoundUI();
 }
 
 function stopAmbient() {
   if (!ambient) return;
-  const { master, sources, timers } = ambient;
-  const ctx = master.context;
-
-  timers.forEach(clearInterval);
-  const t = ctx.currentTime;
-  master.gain.cancelScheduledValues(t);
-  master.gain.setValueAtTime(master.gain.value, t);
-  master.gain.linearRampToValueAtTime(0, t + 0.25);
-  sources.forEach((node) => {
-    try {
-      node.stop(t + 0.3);
-    } catch {
-      // already stopped
-    }
-  });
-  setTimeout(() => {
-    try {
-      master.disconnect();
-    } catch {
-      // already disconnected
-    }
-  }, 400);
-
+  const entry = ambient;
   ambient = null;
   updateSoundUI();
+  fadeOutAmbient(entry);
 }
 
 function updateSoundUI() {
