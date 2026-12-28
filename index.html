@@ -59,6 +59,7 @@
     <div class="timer-notice-body">
       <strong id="timer-notice-title"></strong>
       <p id="timer-notice-text"></p>
+      <p id="timer-notice-farm" class="timer-notice-farm" hidden></p>
     </div>
     <button
       type="button"
@@ -119,7 +120,7 @@
     <section class="farm" aria-labelledby="farm-title">
       <div class="farm-header">
         <h2 id="farm-title">My Farm</h2>
-        <span id="farm-count" class="farm-count">0 growth</span>
+        <span id="farm-count" class="farm-count">Fruits: 0</span>
       </div>
       <div class="farm-scene" id="farm-scene">
         <span class="farm-glow" id="farm-glow" aria-hidden="true"></span>
@@ -132,8 +133,19 @@
         <span class="farm-cloud farm-cloud--three" aria-hidden="true"></span>
         <div id="farm-plots" class="farm-plots" aria-hidden="true"></div>
       </div>
+      <div class="farm-board" aria-labelledby="farm-board-title">
+        <div class="farm-board-head">
+          <h3 id="farm-board-title" data-i18n="farm.boardTitle">Plant development</h3>
+          <span id="farm-next" class="farm-next"></span>
+        </div>
+        <div id="plant-cards" class="plant-cards"></div>
+        <div class="fruit-basket-row">
+          <span class="fruit-basket-label" data-i18n="farm.basket">Fruits kept on your farm</span>
+          <div id="fruit-basket" class="fruit-basket"></div>
+        </div>
+      </div>
       <div class="farm-footer">
-        <p class="farm-hint" data-i18n="farm.hint">Check off a task to help your farm grow — every 3 growth blooms a plot.</p>
+        <p class="farm-hint" data-i18n="farm.hint">Finish a focus timer to grow a plant: under 20 min → 🍎 apple, 20–39 min → 🍌 banana, 40+ min → 🍊 orange. 10 sessions = fruit!</p>
       </div>
     </section>
 
@@ -220,7 +232,7 @@
       <section class="onboarding-step" data-step="1">
         <p class="onboarding-kicker" data-i18n="onboarding.step1">Step 1 of 3</p>
         <h2 data-i18n="step1.title">Name your farm</h2>
-        <p class="onboarding-copy" data-i18n="step1.copy">Welcome to Lazy List! Every task you finish helps your farm grow. What should we call it?</p>
+        <p class="onboarding-copy" data-i18n="step1.copy">Welcome to Lazy List! Finish focus timers to grow your farm. What should we call it?</p>
         <form id="farm-name-form" autocomplete="off">
           <input
             id="farm-name-input"
@@ -268,14 +280,25 @@
       <section class="onboarding-step" data-step="3" hidden>
         <p class="onboarding-kicker" data-i18n="onboarding.step3">Step 3 of 3</p>
         <h2 id="intro-farm-name">Your farm</h2>
-        <p class="onboarding-copy" data-i18n="step3.copy">Check off a task to earn 1 growth point. Every plot grows in three steps:</p>
-        <div class="plant-stages">
-          <div class="stage"><span class="stage-icon">🌱</span><span data-i18n="stage.sprout">Sprout</span></div>
-          <span class="stage-arrow" aria-hidden="true">→</span>
-          <div class="stage"><span class="stage-icon">🌿</span><span data-i18n="stage.leafy">Leafy</span></div>
-          <span class="stage-arrow" aria-hidden="true">→</span>
-          <div class="stage"><span class="stage-icon">🌷</span><span data-i18n="stage.bloom">Bloom</span></div>
+        <p class="onboarding-copy" data-i18n="step3.copy">Finish a focus timer to grow your garden. The focus length decides which plant grows:</p>
+        <div class="plant-guide">
+          <div class="guide-row">
+            <span class="guide-rule" data-i18n="plant.rule.apple">Focus under 20 min</span>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <span class="guide-plant"><span class="guide-emoji" aria-hidden="true">🍎</span><span data-i18n="plant.apple">Apple plant</span></span>
+          </div>
+          <div class="guide-row">
+            <span class="guide-rule" data-i18n="plant.rule.banana">Focus 20–39 min</span>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <span class="guide-plant"><span class="guide-emoji" aria-hidden="true">🍌</span><span data-i18n="plant.banana">Banana plant</span></span>
+          </div>
+          <div class="guide-row">
+            <span class="guide-rule" data-i18n="plant.rule.orange">Focus 40+ min</span>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <span class="guide-plant"><span class="guide-emoji" aria-hidden="true">🍊</span><span data-i18n="plant.orange">Orange plant</span></span>
+          </div>
         </div>
+        <p class="onboarding-copy" data-i18n="step3.grow">Each finished focus session grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!</p>
         <p class="onboarding-copy" data-i18n="step3.extra">On the right there is a big study timer with your own minutes, five real sounds, and an Auto day/night theme.</p>
         <button type="button" id="intro-done" class="onboarding-btn" data-i18n="intro.done">Visit my farm</button>
       </section>

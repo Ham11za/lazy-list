@@ -33,8 +33,27 @@ const TRANSLATIONS = {
     "empty.done": "Nothing completed yet.",
     "count.done": "{done} of {total} done",
     "farm.defaultName": "My Farm",
-    "farm.hint": "Check off a task to help your farm grow — every 3 growth blooms a plot.",
-    "farm.growth": "{n} growth",
+    "farm.hint": "Finish a focus timer to grow a plant: under 20 min → 🍎 apple, 20–39 min → 🍌 banana, 40+ min → 🍊 orange. 10 sessions = fruit!",
+    "farm.harvestCount": "Fruits: {n}",
+    "farm.boardTitle": "Plant development",
+    "farm.next": "Focus {minutes} min → {plant}",
+    "farm.basket": "Fruits kept on your farm",
+    "farm.basketItem": "{fruit}: {n}",
+    "plant.apple": "Apple plant",
+    "plant.banana": "Banana plant",
+    "plant.orange": "Orange plant",
+    "plant.rule.apple": "Focus under 20 min",
+    "plant.rule.banana": "Focus 20–39 min",
+    "plant.rule.orange": "Focus 40+ min",
+    "plant.empty": "Empty plot",
+    "plant.level1": "Level 1 · Sprout",
+    "plant.level2": "Level 2 · Growing",
+    "plant.level3": "Level 3 · Almost ripe",
+    "plant.reward": "At 10/10 → {fruit}",
+    "plant.progress": "{plant} growth",
+    "fruit.apple": "apple",
+    "fruit.banana": "banana",
+    "fruit.orange": "orange",
     "timer.title": "Study Timer",
     "timer.modesLabel": "Timer mode",
     "timer.focus": "Focus",
@@ -53,6 +72,8 @@ const TRANSLATIONS = {
     "timer.breakDoneTitle": "Break is over!",
     "timer.focusStarted": "Focus time started automatically — {minutes} min. Let's go!",
     "timer.noticeDismiss": "Dismiss notification",
+    "timer.farmGrow": "{icon} {plant} +1 — now {n}/10",
+    "timer.farmHarvest": "🎉 Harvested! {icon} kept on your farm.",
     "songs.title": "Calm Sounds",
     "songs.toggleOn": "🔊 Sound on",
     "songs.toggleOff": "🔇 Sound off",
@@ -70,16 +91,14 @@ const TRANSLATIONS = {
     "onboarding.step2": "Step 2 of 3",
     "onboarding.step3": "Step 3 of 3",
     "step1.title": "Name your farm",
-    "step1.copy": "Welcome to Lazy List! Every task you finish helps your farm grow. What should we call it?",
+    "step1.copy": "Welcome to Lazy List! Finish focus timers to grow your farm. What should we call it?",
     "farmName.placeholder": "e.g. Cedar Grove",
     "farmName.aria": "Farm name",
     "general.continue": "Continue",
     "step2.title": "Pick a calm sound",
     "step2.copy": "Pick a real sound to study with. You can change it anytime.",
-    "step3.copy": "Check off a task to earn 1 growth point. Every plot grows in three steps:",
-    "stage.sprout": "Sprout",
-    "stage.leafy": "Leafy",
-    "stage.bloom": "Bloom",
+    "step3.copy": "Finish a focus timer to grow your garden. The focus length decides which plant grows:",
+    "step3.grow": "Each finished focus session grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!",
     "step3.extra": "On the right there is a big study timer with your own minutes, five real sounds, and an Auto day/night theme.",
     "intro.done": "Visit my farm",
     "section.delayed": "Delayed",
@@ -121,8 +140,27 @@ const TRANSLATIONS = {
     "empty.done": "لم تنجز أي مهمة بعد.",
     "count.done": "{done} من {total} منجزة",
     "farm.defaultName": "مزرعتي",
-    "farm.hint": "أنجز مهمة لتساعد مزرعتك على النمو — كل 3 نقاط نموّ تُزهر حوضًا.",
-    "farm.growth": "{n} نموّ",
+    "farm.hint": "أنهِ مؤقّت تركيز لتنمو نبتة: أقل من 20 دقيقة → 🍎 تفاح، 20–39 دقيقة → 🍌 موز، 40 دقيقة أو أكثر → 🍊 برتقال. 10 مرات = فاكهة!",
+    "farm.harvestCount": "الفواكه: {n}",
+    "farm.boardTitle": "تطوّر النباتات",
+    "farm.next": "تركيز {minutes} دقيقة → {plant}",
+    "farm.basket": "الفواكه المحفوظة في مزرعتك",
+    "farm.basketItem": "{fruit}: {n}",
+    "plant.apple": "نبتة تفاح",
+    "plant.banana": "نبتة موز",
+    "plant.orange": "نبتة برتقال",
+    "plant.rule.apple": "تركيز أقل من 20 دقيقة",
+    "plant.rule.banana": "تركيز 20–39 دقيقة",
+    "plant.rule.orange": "تركيز 40 دقيقة أو أكثر",
+    "plant.empty": "حوض فارغ",
+    "plant.level1": "المستوى 1 · برعم",
+    "plant.level2": "المستوى 2 · تنمو",
+    "plant.level3": "المستوى 3 · شبه ناضجة",
+    "plant.reward": "عند 10/10 → {fruit}",
+    "plant.progress": "نمو {plant}",
+    "fruit.apple": "تفاحة",
+    "fruit.banana": "موزة",
+    "fruit.orange": "برتقالة",
     "timer.title": "مؤقّت الدراسة",
     "timer.modesLabel": "وضع المؤقّت",
     "timer.focus": "تركيز",
@@ -141,6 +179,8 @@ const TRANSLATIONS = {
     "timer.breakDoneTitle": "انتهى وقت الاستراحة!",
     "timer.focusStarted": "بدأ وقت التركيز تلقائيًا — {minutes} دقيقة. يلا نكمّل!",
     "timer.noticeDismiss": "إغلاق الإشعار",
+    "timer.farmGrow": "{icon} {plant} +1 — الآن {n}/10",
+    "timer.farmHarvest": "🎉 حصاد! {icon} محفوظة في مزرعتك.",
     "songs.title": "أصوات هادئة",
     "songs.toggleOn": "🔊 تشغيل الصوت",
     "songs.toggleOff": "🔇 إيقاف الصوت",
@@ -158,16 +198,14 @@ const TRANSLATIONS = {
     "onboarding.step2": "الخطوة 2 من 3",
     "onboarding.step3": "الخطوة 3 من 3",
     "step1.title": "سمِّ مزرعتك",
-    "step1.copy": "مرحبًا بك في Lazy List! كل مهمة تنجزها تساعد مزرعتك على النمو. ماذا نسميها؟",
+    "step1.copy": "مرحبًا بك في Lazy List! أنهِ مؤقّتات التركيز لتنمو مزرعتك. ماذا نسميها؟",
     "farmName.placeholder": "مثال: حديقة الأرز",
     "farmName.aria": "اسم المزرعة",
     "general.continue": "متابعة",
     "step2.title": "اختر صوتًا هادئًا",
     "step2.copy": "اختر صوتًا حقيقيًا للدراسة معه. يمكنك تغييره في أي وقت.",
-    "step3.copy": "أنجز مهمة لتحصل على نقطة نمو واحدة. كل حوض ينمو على ثلاث مراحل:",
-    "stage.sprout": "برعم",
-    "stage.leafy": "أوراق",
-    "stage.bloom": "إزهار",
+    "step3.copy": "أنهِ مؤقّت تركيز لتنمو حديقتك. مدة التركيز هي التي تحدد أي نبتة ستنمو:",
+    "step3.grow": "كل جلسة تركيز منتهية تزيد النبتة +1. أكملها إلى 10/10 فتتحوّل إلى فاكهة تبقى في مزرعتك!",
     "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وخمسة أصوات حقيقية، ومظهر تلقائي للنهار والليل.",
     "intro.done": "زيارة مزرعتي",
     "section.delayed": "متأخرة",
@@ -197,8 +235,6 @@ function t(key, vars = {}) {
 
 const STORAGE_KEY = "lazy-list-tasks";
 const FARM_KEY = "lazy-list-farm";
-const FARM_PLOTS = 6; // number of plots on the farm
-const GROWTH_PER_PLOT = 3; // check-offs needed to fully grow one plot
 const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 
 const SETTINGS_KEY = "lazy-list-settings";
@@ -219,7 +255,38 @@ const SOUND_TRACKS = {
   night: { key: "sound.night", emoji: "🌙", file: "sounds/night.mp3" },
 };
 
-const FLOWERS = ["🌷", "🌻", "🌼", "🌺", "🌸", "🪷"];
+// ---- Plants and fruits ----
+// Finishing a focus timer grows one of three plants, chosen by the focus length:
+//   under 20 min -> apple plant, 20-39 min -> banana plant, 40+ min -> orange plant.
+// Each finished focus session upgrades that plant by 1. The plant has 3 visible
+// growth levels (sprout, growing, almost ripe) and at 10/10 it turns into its
+// fruit, which is kept forever in the farm basket. The plant then starts over.
+const PLANT_TYPES = ["apple", "banana", "orange"];
+const PLANT_MAX_UPGRADES = 10;
+const FRUITS = { apple: "🍎", banana: "🍌", orange: "🍊" };
+// Index 0 = empty plot, then the three plant levels.
+const PLANT_ICONS = {
+  apple: ["", "🌱", "🌿", "🌳"],
+  banana: ["", "🌱", "🌿", "🌴"],
+  orange: ["", "🌱", "🌿", "🌳"],
+};
+
+function plantTypeForMinutes(minutes) {
+  if (minutes < 20) return "apple";
+  if (minutes < 40) return "banana";
+  return "orange";
+}
+
+function plantLevelFor(upgrades) {
+  if (upgrades >= 7) return 3;
+  if (upgrades >= 4) return 2;
+  if (upgrades >= 1) return 1;
+  return 0;
+}
+
+function freshCounts() {
+  return { apple: 0, banana: 0, orange: 0 };
+}
 
 // ---- DOM references ----
 const form = document.getElementById("task-form");
@@ -238,6 +305,9 @@ const farmSun = document.getElementById("farm-sun");
 const farmMoon = document.getElementById("farm-moon");
 const farmGlow = document.getElementById("farm-glow");
 const farmCountEl = document.getElementById("farm-count");
+const farmNextEl = document.getElementById("farm-next");
+const plantCardsEl = document.getElementById("plant-cards");
+const fruitBasketEl = document.getElementById("fruit-basket");
 const soundToggle = document.getElementById("sound-toggle");
 const songBtns = document.querySelectorAll(".song-btn");
 const songsHint = document.getElementById("songs-hint");
@@ -267,6 +337,7 @@ const timerNotice = document.getElementById("timer-notice");
 const timerNoticeIcon = document.getElementById("timer-notice-icon");
 const timerNoticeTitle = document.getElementById("timer-notice-title");
 const timerNoticeText = document.getElementById("timer-notice-text");
+const timerNoticeFarm = document.getElementById("timer-notice-farm");
 const timerNoticeClose = document.getElementById("timer-notice-close");
 
 const themeButtons = document.querySelectorAll(".theme-btn");
@@ -284,14 +355,16 @@ const gateButtons = document.querySelectorAll("[data-gate-lang]");
 let tasks = loadTasks();
 let currentFilter = "all"; // "all" | "active" | "done"
 let editingId = null; // id of the task being edited right now, or null
-let farm = loadFarm(); // { name, sound, soundOn, onboarded, growth, rewarded }
+let farm = loadFarm(); // { name, sound, soundOn, onboarded, plants: { apple, banana, orange }, fruits: { apple, banana, orange } }
 let settings = loadSettings(); // { themeMode: "auto" | "day" | "night", focus, break }
 
 let timerMode = "focus"; // "focus" | "break"
 let remainingSeconds = getTimerMinutes("focus") * 60;
 let timerId = null;
 let timerEndAt = null; // real timestamp (ms) when the running timer reaches 0
+let focusSessionMinutes = null; // planned minutes of the current focus session (null outside focus)
 let noticeFinishedMode = null; // "focus" | "break" while the finish notice is visible
+let noticeHarvest = null; // { type, harvested, upgrades } for the farm line in the notice
 let noticeTimeoutId = null;
 
 // ---- Settings (theme choice + timer minutes) ----
@@ -372,14 +445,10 @@ function toggleTask(id) {
   task.done = !task.done;
   saveTasks();
   if (task.done) {
+    // Tasks only give a happy chime; the garden grows from focus sessions.
     playCheckSound();
-    const grownPlot = growFarm(id);
-    render();
-    renderFarm(grownPlot);
-  } else {
-    // Unticking does not take growth away — the farm only moves forward
-    render();
   }
+  render();
 }
 
 function deleteTask(id) {
@@ -627,9 +696,28 @@ function updateSoundUI() {
 }
 
 // ---- Farm ----
-// Checking a task gives 1 growth point. Each plot needs 3 points to bloom:
-// 1 = sprout, 2 = leafy plant, 3 = flower. A task only rewards once (we remember
-// its id in `farm.rewarded`), so unticking and re-ticking cannot farm points.
+// Focus timer sessions grow the garden. Each focus length maps to one plant:
+// under 20 min -> apple, 20-39 min -> banana, 40+ min -> orange.
+// Every finished focus session adds 1 upgrade to its plant. The plant shows
+// three visual levels (sprout, growing, almost ripe). The 10th upgrade turns
+// it into its fruit, which is saved in farm.fruits; that plant then restarts
+// from 0. Checking off tasks no longer changes the farm (it only plays a chime).
+
+function toSafeCount(value, max) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return max === undefined ? n : Math.min(max, n);
+}
+
+function readCounts(raw, max) {
+  const counts = freshCounts();
+  if (raw && typeof raw === "object") {
+    PLANT_TYPES.forEach((type) => {
+      counts[type] = toSafeCount(raw[type], max);
+    });
+  }
+  return counts;
+}
 
 function loadFarm() {
   try {
@@ -641,14 +729,15 @@ function loadFarm() {
         sound: typeof parsed.sound === "string" && parsed.sound in SOUND_TRACKS ? parsed.sound : null,
         soundOn: parsed.soundOn !== false, // sound is on by default once chosen
         onboarded: Boolean(parsed.onboarded),
-        growth: typeof parsed.growth === "number" ? parsed.growth : 0,
-        rewarded: Array.isArray(parsed.rewarded) ? parsed.rewarded : [],
+        // Old farms (growth/rewarded) simply start with empty plants and fruits.
+        plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
+        fruits: readCounts(parsed.fruits),
       };
     }
   } catch {
     // fall through to a fresh farm
   }
-  return { name: "", sound: null, soundOn: true, onboarded: false, growth: 0, rewarded: [] };
+  return { name: "", sound: null, soundOn: true, onboarded: false, plants: freshCounts(), fruits: freshCounts() };
 }
 
 function saveFarm() {
@@ -659,40 +748,151 @@ function saveFarm() {
   }
 }
 
-function growFarm(taskId) {
-  if (farm.rewarded.includes(taskId)) return -1; // this task already helped once
-  farm.rewarded.push(taskId);
-  farm.growth += 1;
-  saveFarm();
-  return Math.floor((farm.growth - 1) / GROWTH_PER_PLOT); // index of the plot that grew
-}
+// Give one finished focus session to the matching plant (minutes = the focus
+// length that was chosen when that session started). Returns what happened so
+// the finish notice can tell the user.
+function awardFocusSession(minutes) {
+  const type = plantTypeForMinutes(minutes);
+  const result = { type, minutes, upgrades: farm.plants[type] + 1, harvested: false };
 
-function renderFarm(animatedPlot = -1) {
-  farmTitleEl.textContent = farm.name || t("farm.defaultName");
-
-  const plots = [];
-  for (let i = 0; i < FARM_PLOTS; i++) {
-    const growth = Math.max(0, Math.min(GROWTH_PER_PLOT, farm.growth - i * GROWTH_PER_PLOT));
-
-    let icon = "";
-    if (growth === 1) icon = "🌱";
-    else if (growth === 2) icon = "🌿";
-    else if (growth >= 3) icon = FLOWERS[i % FLOWERS.length];
-
-    const plot = document.createElement("div");
-    plot.className = `plot stage-${growth}` + (growth >= 3 ? " is-bloomed" : "");
-    if (i === animatedPlot) plot.classList.add("is-new");
-
-    const plantEl = document.createElement("span");
-    plantEl.className = "plant";
-    plantEl.textContent = icon; // empty = bare soil (seed hole drawn by CSS)
-    plot.append(plantEl);
-
-    plots.push(plot);
+  if (result.upgrades >= PLANT_MAX_UPGRADES) {
+    farm.plants[type] = 0;
+    farm.fruits[type] = toSafeCount(farm.fruits[type]) + 1;
+    result.harvested = true;
+    result.upgrades = 0;
+  } else {
+    farm.plants[type] = result.upgrades;
   }
 
-  farmPlotsEl.replaceChildren(...plots);
-  farmCountEl.textContent = t("farm.growth", { n: farm.growth });
+  saveFarm();
+  renderFarm({ type, harvested: result.harvested });
+  return result;
+}
+
+function createPlantCard(type, nextType, animation = {}) {
+  const upgrades = toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1);
+  const level = plantLevelFor(upgrades);
+
+  const card = document.createElement("div");
+  card.className = "plant-card" + (type === nextType ? " is-next" : "");
+  card.dataset.plant = type;
+  if (animation.type === type) card.classList.add(animation.harvested ? "is-harvested" : "is-growing");
+
+  const head = document.createElement("div");
+  head.className = "plant-card-head";
+
+  const stage = document.createElement("span");
+  stage.className = "plant-card-stage" + (level === 0 ? " is-empty" : "");
+  stage.setAttribute("aria-hidden", "true");
+  stage.textContent = PLANT_ICONS[type][level] || FRUITS[type];
+
+  const title = document.createElement("div");
+  title.className = "plant-card-title";
+  const nameEl = document.createElement("strong");
+  nameEl.textContent = t(`plant.${type}`);
+  const ruleEl = document.createElement("span");
+  ruleEl.className = "plant-card-rule";
+  ruleEl.textContent = t(`plant.rule.${type}`);
+  title.append(nameEl, ruleEl);
+
+  const upgradeEl = document.createElement("span");
+  upgradeEl.className = "plant-card-count";
+  upgradeEl.textContent = `${upgrades}/${PLANT_MAX_UPGRADES}`;
+
+  head.append(stage, title, upgradeEl);
+
+  const pips = document.createElement("div");
+  pips.className = "plant-pips";
+  pips.setAttribute("role", "progressbar");
+  pips.setAttribute("aria-valuemin", "0");
+  pips.setAttribute("aria-valuemax", String(PLANT_MAX_UPGRADES));
+  pips.setAttribute("aria-valuenow", String(upgrades));
+  pips.setAttribute("aria-label", t("plant.progress", { plant: t(`plant.${type}`) }));
+  for (let i = 0; i < PLANT_MAX_UPGRADES; i++) {
+    const pip = document.createElement("span");
+    pip.className = "pip" + (i < upgrades ? " is-filled" : "");
+    pips.append(pip);
+  }
+
+  const foot = document.createElement("div");
+  foot.className = "plant-card-foot";
+  const levelEl = document.createElement("span");
+  levelEl.className = "plant-card-level";
+  levelEl.textContent = t(level === 0 ? "plant.empty" : `plant.level${level}`);
+  const rewardEl = document.createElement("span");
+  rewardEl.className = "plant-card-reward";
+  rewardEl.textContent = t("plant.reward", { fruit: FRUITS[type] });
+  foot.append(levelEl, rewardEl);
+
+  card.append(head, pips, foot);
+  return card;
+}
+
+function renderFarm(animation = {}) {
+  farmTitleEl.textContent = farm.name || t("farm.defaultName");
+
+  // The plant the current (or next) focus timer will grow.
+  const nextMinutes = focusSessionMinutes != null ? focusSessionMinutes : settings.focus;
+  const nextType = plantTypeForMinutes(nextMinutes);
+
+  // Garden: one plot per plant type, showing its current visual level (0-3).
+  if (farmPlotsEl) {
+    const plots = PLANT_TYPES.map((type) => {
+      const upgrades = toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1);
+      const level = plantLevelFor(upgrades);
+      const plot = document.createElement("div");
+      plot.className = `plot plot--${type} stage-${level}` + (level >= 3 ? " is-bloomed" : "");
+      plot.dataset.plant = type;
+      if (animation.type === type && !animation.harvested) plot.classList.add("is-new");
+
+      const plantEl = document.createElement("span");
+      plantEl.className = "plant";
+      plantEl.textContent = PLANT_ICONS[type][level]; // level 0 = bare soil with a seed hole
+
+      const fruitTag = document.createElement("span");
+      fruitTag.className = "plot-fruit";
+      fruitTag.textContent = FRUITS[type]; // tells the three plots apart
+
+      plot.append(plantEl, fruitTag);
+      return plot;
+    });
+    farmPlotsEl.replaceChildren(...plots);
+  }
+
+  if (plantCardsEl) {
+    plantCardsEl.replaceChildren(...PLANT_TYPES.map((type) => createPlantCard(type, nextType, animation)));
+  }
+
+  if (farmNextEl) {
+    farmNextEl.textContent = t("farm.next", { minutes: nextMinutes, plant: t(`plant.${nextType}`) });
+  }
+
+  if (fruitBasketEl) {
+    const chips = PLANT_TYPES.map((type) => {
+      const n = toSafeCount(farm.fruits[type]);
+      const label = t("farm.basketItem", { fruit: t(`fruit.${type}`), n });
+      const chip = document.createElement("span");
+      chip.className = "fruit-chip" + (animation.harvested && animation.type === type ? " is-new" : "");
+      chip.dataset.fruit = type;
+      chip.setAttribute("aria-label", label);
+      chip.title = label;
+
+      const icon = document.createElement("span");
+      icon.className = "fruit-chip-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = FRUITS[type];
+
+      const count = document.createElement("span");
+      count.className = "fruit-chip-count";
+      count.textContent = String(n);
+      chip.append(icon, count);
+      return chip;
+    });
+    fruitBasketEl.replaceChildren(...chips);
+  }
+
+  const totalFruits = PLANT_TYPES.reduce((sum, type) => sum + toSafeCount(farm.fruits[type]), 0);
+  farmCountEl.textContent = t("farm.harvestCount", { n: totalFruits });
 }
 
 // ---- Onboarding ----
@@ -742,6 +942,7 @@ function saveTimerState() {
         running: Boolean(timerId),
         endAt: timerId ? timerEndAt : null,
         remainingSeconds,
+        sessionMinutes: timerMode === "focus" ? focusSessionMinutes : null,
       })
     );
   } catch {
@@ -761,7 +962,9 @@ function loadTimerState() {
       ? Math.min(maxSeconds, Math.max(0, Math.round(savedRemaining)))
       : maxSeconds;
     const endAt = Number.isFinite(Number(parsed.endAt)) ? Number(parsed.endAt) : null;
-    return { mode, running: parsed.running === true && endAt !== null, endAt, remainingSeconds: remaining };
+    const sessionRaw = Number(parsed.sessionMinutes);
+    const sessionMinutes = Number.isFinite(sessionRaw) && sessionRaw > 0 ? Math.round(sessionRaw) : null;
+    return { mode, running: parsed.running === true && endAt !== null, endAt, remainingSeconds: remaining, sessionMinutes };
   } catch {
     return null;
   }
@@ -783,10 +986,31 @@ function renderTimerNotice() {
   timerNoticeText.textContent = t(nextMode === "break" ? "timer.breakStarted" : "timer.focusStarted", {
     minutes: getTimerMinutes(nextMode),
   });
+
+  // Extra line shown when a finished focus session grew or harvested a plant.
+  timerNotice.dataset.harvest = noticeHarvest && noticeHarvest.harvested ? "true" : "false";
+  if (timerNoticeFarm) {
+    if (noticeHarvest) {
+      timerNoticeFarm.hidden = false;
+      timerNoticeFarm.dataset.kind = noticeHarvest.harvested ? "harvest" : "growth";
+      timerNoticeFarm.textContent = noticeHarvest.harvested
+        ? t("timer.farmHarvest", { icon: FRUITS[noticeHarvest.type] })
+        : t("timer.farmGrow", {
+            icon: FRUITS[noticeHarvest.type],
+            plant: t(`plant.${noticeHarvest.type}`),
+            n: noticeHarvest.upgrades,
+          });
+    } else {
+      timerNoticeFarm.hidden = true;
+      timerNoticeFarm.textContent = "";
+      delete timerNoticeFarm.dataset.kind;
+    }
+  }
 }
 
-function showTimerNotice(finishedMode) {
+function showTimerNotice(finishedMode, harvest = null) {
   noticeFinishedMode = finishedMode;
+  noticeHarvest = finishedMode === "focus" ? harvest : null;
   // The notice is optional markup: if an older cached index.html is missing
   // it, the timer cycle should still work.
   if (!timerNotice) return;
@@ -806,6 +1030,7 @@ function hideTimerNotice() {
     noticeTimeoutId = null;
   }
   noticeFinishedMode = null;
+  noticeHarvest = null;
   if (!timerNotice) return;
   timerNotice.hidden = true;
   timerNotice.classList.remove("is-popping");
@@ -813,13 +1038,22 @@ function hideTimerNotice() {
 
 // Called when a period reaches 0: switch to the other mode and start it right
 // away, so focus -> break -> focus keeps cycling until the user pauses/resets.
+// Only a finished FOCUS session grows the garden; breaks never give plants.
 function startNextTimerCycle(finishedMode) {
   stopTimer();
+  let harvest = null;
+  if (finishedMode === "focus") {
+    // Use the focus length chosen when this session started, not a number the
+    // user may have typed while it was counting down.
+    const minutes = focusSessionMinutes != null ? focusSessionMinutes : getTimerMinutes("focus");
+    harvest = awardFocusSession(minutes);
+  }
+  focusSessionMinutes = null;
   timerMode = finishedMode === "focus" ? "break" : "focus";
   remainingSeconds = getTimerMinutes(timerMode) * 60;
   applyTimerModeUI();
   startTimer(); // starts counting automatically, saves state and redraws
-  showTimerNotice(finishedMode);
+  showTimerNotice(finishedMode, harvest);
 }
 
 function restoreTimer() {
@@ -829,6 +1063,9 @@ function restoreTimer() {
     return;
   }
   timerMode = saved.mode;
+  // Restore the planned length of a focus session so a timer that finished
+  // while the page was closed still grows the right plant.
+  focusSessionMinutes = saved.mode === "focus" ? (saved.sessionMinutes != null ? saved.sessionMinutes : getTimerMinutes("focus")) : null;
   applyTimerModeUI();
 
   if (saved.running) {
@@ -865,6 +1102,7 @@ function stopTimer() {
 
 function startTimer() {
   if (remainingSeconds <= 0) remainingSeconds = getTimerMinutes(timerMode) * 60;
+  if (timerMode === "focus" && focusSessionMinutes == null) focusSessionMinutes = getTimerMinutes("focus");
   // Count against a real clock time, so the timer stays exact even if the
   // browser slows down timers in a background tab.
   timerEndAt = Date.now() + remainingSeconds * 1000;
@@ -888,9 +1126,11 @@ function setTimerMode(mode) {
   stopTimer();
   hideTimerNotice();
   timerMode = mode;
+  focusSessionMinutes = null;
   remainingSeconds = getTimerMinutes(mode) * 60;
   applyTimerModeUI();
   saveTimerState();
+  renderFarm(); // refresh the "Focus N min -> plant" hint and highlighted card
   renderTimer();
 }
 
@@ -928,6 +1168,7 @@ function handleDurationChange(mode) {
   settings[mode] = next;
   saveSettings();
   renderDurationInputs();
+  renderFarm(); // the highlighted plant follows the chosen focus length
 
   // If we just changed the length of the active mode AND the timer is not
   // running, reset it to show the new time. A running timer keeps counting —
