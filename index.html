@@ -131,7 +131,75 @@
         <span class="farm-cloud farm-cloud--one" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--two" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--three" aria-hidden="true"></span>
-        <div id="farm-plots" class="farm-plots" aria-hidden="true"></div>
+        <div class="farm-garden" id="farm-garden">
+          <div id="farm-plots" class="farm-plots" aria-hidden="true"></div>
+          <button
+            type="button"
+            id="farm-water"
+            class="farm-water is-locked"
+            data-state="locked"
+            disabled
+            aria-disabled="true"
+          >
+            <svg
+              class="pond-art"
+              viewBox="0 0 360 120"
+              preserveAspectRatio="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <defs>
+                <linearGradient id="water-pond-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8fe0f7" />
+                  <stop offset="0.55" stop-color="#42a9dd" />
+                  <stop offset="1" stop-color="#257eb5" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="180" cy="67" rx="174" ry="50" fill="#d6bb8a" />
+              <ellipse cx="180" cy="69" rx="171" ry="46" fill="#b28c5c" opacity=".55" />
+              <ellipse cx="180" cy="62" rx="166" ry="44" fill="url(#water-pond-grad)" />
+              <path
+                class="pond-wave"
+                d="M52 54 Q72 46 94 54 T138 54 T182 54 T226 54 T270 54 T308 54"
+                fill="none"
+                stroke="rgba(255,255,255,.6)"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <path
+                class="pond-wave pond-wave--two"
+                d="M70 78 Q90 70 112 78 T156 78 T200 78 T244 78 T286 78"
+                fill="none"
+                stroke="rgba(255,255,255,.34)"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+              <ellipse cx="88" cy="78" rx="16" ry="6.5" fill="#4fae5b" />
+              <path d="M88 78 Q98 75 108 79" fill="none" stroke="#337a3e" stroke-width="2" stroke-linecap="round" />
+              <ellipse cx="268" cy="60" rx="14" ry="5.5" fill="#5cbc65" />
+              <circle cx="268" cy="55" r="4.2" fill="#ffd2e2" />
+            </svg>
+            <span class="water-icon" aria-hidden="true">
+              <svg class="water-icon-lock" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+                <path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <rect x="5" y="10" width="14" height="10" rx="2.5" fill="currentColor" />
+                <circle cx="12" cy="15" r="1.4" fill="#fff" />
+              </svg>
+              <svg class="water-icon-drop" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+                <path d="M12 3.2C8.6 8 6 11.2 6 14.7a6 6 0 0 0 12 0c0-3.5-2.6-6.7-6-11.5Z" fill="currentColor" />
+                <path d="M9.4 14.6c.3 1.6 1.4 2.7 3 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75" />
+              </svg>
+              <svg class="water-icon-check" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+                <path d="M5.5 12.5 10 17l8.5-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="water-text">
+              <span class="water-title" data-i18n="water.title">Farm pond</span>
+              <span class="water-status" id="water-status" aria-live="polite">Complete your streak to unlock the water · 0/60 min</span>
+            </span>
+          </button>
+        </div>
       </div>
       <div class="farm-board" aria-labelledby="farm-board-title">
         <div class="farm-board-head">

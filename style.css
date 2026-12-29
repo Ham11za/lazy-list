@@ -684,10 +684,18 @@ body {
   to { translate: 24px 0; }
 }
 
-/* Six dirt plots: two staggered rows of three, two plots per plant type */
-.farm-plots {
+/* Garden: one staggered plot per plant type, with the farm pond underneath */
+.farm-garden {
   position: relative;
   z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.farm-plots {
+  position: relative;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -719,13 +727,10 @@ body {
 .plot:nth-child(3n + 2)::before { transform: rotate(2deg) translateY(2px); }
 .plot:nth-child(3n)::before { transform: rotate(-1deg); }
 
-/* Scatter the plots a little so the two rows feel hand-planted */
+/* Scatter the three plots a little so they feel hand-planted */
 .plot:nth-child(1) { transform: translateY(0); }
 .plot:nth-child(2) { transform: translateY(8px); }
 .plot:nth-child(3) { transform: translateY(-4px); }
-.plot:nth-child(4) { transform: translateY(5px); }
-.plot:nth-child(5) { transform: translateY(-2px); }
-.plot:nth-child(6) { transform: translateY(9px); }
 
 .plot .plant {
   position: absolute;
@@ -816,6 +821,224 @@ body {
 
 .plot.is-new .plant {
   animation: plot-pop 0.55s ease, plant-sway 4s ease-in-out 0.6s infinite alternate;
+}
+
+/* Water droplets + happy little wiggle while the pond waters the plants */
+.plot .plot-drops {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 2%;
+  bottom: 33%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 22% 4%, #8fe0ff 0 2.2px, transparent 2.6px),
+    radial-gradient(circle at 48% 0%, #c5efff 0 1.7px, transparent 2.1px),
+    radial-gradient(circle at 68% 6%, #63c6f2 0 2px, transparent 2.4px),
+    radial-gradient(circle at 34% 16%, #a7e6ff 0 1.5px, transparent 1.9px),
+    radial-gradient(circle at 80% 14%, #7fd8ff 0 1.8px, transparent 2.2px),
+    radial-gradient(circle at 56% 22%, #bfeeff 0 1.4px, transparent 1.8px);
+  background-repeat: no-repeat;
+}
+
+.farm-garden.is-watering .plot .plot-drops {
+  animation: water-fall 1.25s ease-in forwards;
+}
+
+@keyframes water-fall {
+  0% { opacity: 0; transform: translateY(-18px); }
+  18% { opacity: 1; }
+  72% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(58px); }
+}
+
+.farm-garden.is-watering .plot:not(.stage-0) .plant svg {
+  animation: plant-drink 0.9s ease;
+  transform-origin: 50% 100%;
+}
+
+@keyframes plant-drink {
+  0% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.07) rotate(-2deg); }
+  65% { transform: scale(0.98) rotate(1.5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* ---- Farm pond: locked until the focus streak is complete ---- */
+.farm-water {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 42px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease;
+}
+
+.farm-water:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.92);
+  outline-offset: 2px;
+}
+
+.farm-water:disabled {
+  cursor: not-allowed;
+}
+
+.farm-water.is-watered {
+  cursor: default;
+}
+
+.farm-water.is-ready:hover {
+  transform: translateY(-2px);
+}
+
+.pond-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 8px rgba(24, 62, 74, 0.28));
+  transition: filter 0.3s ease;
+}
+
+.farm-water.is-ready:hover .pond-art {
+  filter: brightness(1.07) saturate(1.08) drop-shadow(0 7px 10px rgba(24, 62, 74, 0.32));
+}
+
+.farm-water.is-locked .pond-art {
+  filter: grayscale(0.72) brightness(0.82) saturate(0.55) drop-shadow(0 5px 8px rgba(24, 62, 74, 0.24));
+}
+
+.farm-water.is-watered .pond-art {
+  filter: saturate(0.92) brightness(0.97) drop-shadow(0 5px 8px rgba(24, 62, 74, 0.28));
+}
+
+.pond-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pond-wave 4.2s ease-in-out infinite alternate;
+}
+
+.pond-wave--two {
+  animation-duration: 5.4s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes pond-wave {
+  from { transform: translateX(-5px); opacity: 0.55; }
+  to { transform: translateX(5px); opacity: 0.95; }
+}
+
+.farm-water.is-locked .pond-wave {
+  animation: none;
+  opacity: 0.35;
+}
+
+.water-icon,
+.water-text {
+  position: relative;
+  z-index: 1;
+}
+
+.water-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1c78aa;
+  box-shadow: 0 2px 6px rgba(12, 58, 82, 0.28);
+}
+
+.water-icon svg {
+  display: none;
+  width: 21px;
+  height: 21px;
+}
+
+.farm-water[data-state="locked"] .water-icon {
+  color: #5d6c73;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.farm-water[data-state="locked"] .water-icon-lock {
+  display: block;
+}
+
+.farm-water[data-state="ready"] .water-icon-drop {
+  display: block;
+}
+
+.farm-water[data-state="watered"] .water-icon {
+  color: #2b9a63;
+}
+
+.farm-water[data-state="watered"] .water-icon-check {
+  display: block;
+}
+
+.farm-water.is-ready .water-icon {
+  animation: water-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes water-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.water-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+  text-shadow: 0 1px 3px rgba(10, 54, 78, 0.55);
+}
+
+.water-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.water-status {
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.farm-garden.is-watering .farm-water .pond-art {
+  filter: brightness(1.1) saturate(1.12) drop-shadow(0 6px 12px rgba(24, 62, 74, 0.34));
+}
+
+.farm-garden.is-watering .farm-water .water-icon {
+  animation: water-shake 0.6s ease;
+}
+
+@keyframes water-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-10deg) scale(1.06); }
+  55% { transform: rotate(9deg) scale(1.06); }
+  80% { transform: rotate(-4deg); }
 }
 
 @keyframes plant-sway {
@@ -2188,6 +2411,26 @@ html[dir="rtl"] .timer-display {
   background: linear-gradient(180deg, #58451f 0%, #3e3115 100%);
   color: #ffe19a;
   box-shadow: 0 0 0 3px rgba(185, 138, 46, 0.28), 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="dark"] .farm-water.is-locked .pond-art {
+  filter: grayscale(0.78) brightness(0.64) saturate(0.5) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-theme="dark"] .farm-water.is-ready .pond-art {
+  filter: saturate(0.94) brightness(0.9) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+}
+
+:root[data-theme="dark"] .farm-water.is-watered .pond-art {
+  filter: saturate(0.85) brightness(0.84) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.48));
+}
+
+:root[data-theme="dark"] .water-icon {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .farm-water.is-ready:hover .pond-art {
+  filter: brightness(1.02) saturate(1.02) drop-shadow(0 7px 14px rgba(0, 0, 0, 0.52));
 }
 
 :root[data-theme="dark"] .plant-card-stage.is-ripe {

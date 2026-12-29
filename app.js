@@ -87,6 +87,10 @@ const TRANSLATIONS = {
     "streak.keepTomorrow": "Focus today to keep your streak alive.",
     "streak.broken": "Streak broken — finish a focus session today to start again.",
     "streak.aria": "Focus streak progress",
+    "water.title": "Farm pond",
+    "water.lockedHint": "Complete your streak to unlock the water · {done}/{goal} min",
+    "water.readyHint": "Water your plants",
+    "water.wateredToday": "Plants watered today — come back tomorrow",
     "songs.title": "Calm Sounds",
     "songs.toggleOn": "🔊 Sound on",
     "songs.toggleOff": "🔇 Sound off",
@@ -207,6 +211,10 @@ const TRANSLATIONS = {
     "streak.keepTomorrow": "ركّز اليوم لتبقى سلسلتك مستمرة.",
     "streak.broken": "انقطعت السلسلة — أنهِ جلسة تركيز اليوم لتبدأ من جديد.",
     "streak.aria": "تقدّم سلسلة التركيز",
+    "water.title": "بركة المزرعة",
+    "water.lockedHint": "أكمل سلسلة التركيز لفتح الماء · {done}/{goal} دقيقة",
+    "water.readyHint": "اسقِ نباتاتك",
+    "water.wateredToday": "سقيت النباتات اليوم — عُد غدًا",
     "songs.title": "أصوات هادئة",
     "songs.toggleOn": "🔊 تشغيل الصوت",
     "songs.toggleOff": "🔇 إيقاف الصوت",
@@ -308,8 +316,6 @@ const SOUND_TRACKS = {
 // fruit, which is kept forever in the farm basket. The plant then starts over.
 const PLANT_TYPES = ["apple", "banana", "orange"];
 const PLANT_MAX_UPGRADES = 10;
-// The garden has six dirt plots: two of each plant, so every plot has a name sign.
-const PLOT_TYPES = PLANT_TYPES.concat(PLANT_TYPES);
 
 // Hand-drawn SVG plant art. Stage 0 = bare soil (the seed hole is drawn by CSS),
 // 1 = sprout, 2 = young plant, 3 = full mature plant without any fruit,
@@ -552,6 +558,9 @@ const filterButtons = document.querySelectorAll(".filter");
 
 const farmTitleEl = document.getElementById("farm-title");
 const farmPlotsEl = document.getElementById("farm-plots");
+const farmGardenEl = document.getElementById("farm-garden");
+const farmWaterBtn = document.getElementById("farm-water");
+const waterStatusEl = document.getElementById("water-status");
 const farmScene = document.getElementById("farm-scene");
 const farmSun = document.getElementById("farm-sun");
 const farmMoon = document.getElementById("farm-moon");
@@ -1027,6 +1036,10 @@ function loadFarm() {
         plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
         fruits: readCounts(parsed.fruits),
         streak: readStreak(parsed.streak),
+        wateredOn:
+          typeof parsed.wateredOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.wateredOn)
+            ? parsed.wateredOn
+            : null,
       };
     }
   } catch {
@@ -1040,6 +1053,7 @@ function loadFarm() {
     plants: freshCounts(),
     fruits: freshCounts(),
     streak: freshStreak(),
+    wateredOn: null,
   };
 }
 
@@ -1212,8 +1226,73 @@ function getStreakView(today = localDayKey()) {
   return { unlocked: true, state, days, total, done: goal, goal };
 }
 
+// The pond under the plants opens once the focus streak is complete (the
+// same one-hour total that turns the streak card on). While it is open it can
+// water the plants once per local day; watering is a care action, it never
+// replaces focus sessions for growth.
+function getWaterState(today = localDayKey()) {
+  const streak = getStreakView(today);
+  const unlocked = streak.unlocked;
+  const wateredToday = unlocked && farm.wateredOn === today;
+  return {
+    unlocked,
+    wateredToday,
+    state: !unlocked ? "locked" : wateredToday ? "watered" : "ready",
+    done: Math.min(streak.goal, Math.max(0, streak.done)),
+    goal: streak.goal,
+  };
+}
+
+function renderWater() {
+  if (!farmWaterBtn) return;
+  const water = getWaterState();
+  farmWaterBtn.dataset.state = water.state;
+  farmWaterBtn.classList.toggle("is-locked", water.state === "locked");
+  farmWaterBtn.classList.toggle("is-ready", water.state === "ready");
+  farmWaterBtn.classList.toggle("is-watered", water.state === "watered");
+  const canWater = water.state === "ready";
+  farmWaterBtn.disabled = !canWater;
+  farmWaterBtn.setAttribute("aria-disabled", String(!canWater));
+  if (waterStatusEl) {
+    waterStatusEl.textContent =
+      water.state === "locked"
+        ? t("water.lockedHint", { done: water.done, goal: water.goal })
+        : water.state === "watered"
+          ? t("water.wateredToday")
+          : t("water.readyHint");
+  }
+}
+
+let waterFxTimer = null;
+
+function waterPlants() {
+  if (!farmWaterBtn) return;
+  const water = getWaterState();
+  if (water.state !== "ready") return;
+
+  farm.wateredOn = localDayKey();
+  saveFarm();
+  renderWater();
+
+  if (farmGardenEl) {
+    farmGardenEl.classList.remove("is-watering");
+    void farmGardenEl.offsetWidth; // restart the droplets if triggered again
+    farmGardenEl.classList.add("is-watering");
+  }
+  farmWaterBtn.classList.add("is-watering");
+  if (waterFxTimer) clearTimeout(waterFxTimer);
+  waterFxTimer = setTimeout(() => {
+    waterFxTimer = null;
+    if (farmGardenEl) farmGardenEl.classList.remove("is-watering");
+    if (farmWaterBtn) farmWaterBtn.classList.remove("is-watering");
+  }, 1500);
+}
+
 function renderStreak() {
-  if (!streakCard) return;
+  if (!streakCard) {
+    renderWater();
+    return;
+  }
   const view = getStreakView();
   const on = view.unlocked;
 
@@ -1246,6 +1325,8 @@ function renderStreak() {
     streakProgress.setAttribute("aria-valuetext", hintText);
     if (streakProgressFill) streakProgressFill.style.width = `${(clamped / view.goal) * 100}%`;
   }
+
+  renderWater();
 }
 
 function renderFarm(animation = {}) {
@@ -1255,29 +1336,28 @@ function renderFarm(animation = {}) {
   const nextMinutes = focusSessionMinutes != null ? focusSessionMinutes : settings.focus;
   const nextType = plantTypeForMinutes(nextMinutes);
 
-  // Garden: six dirt plots (two per plant), but only ONE plot of each plant
-  // type grows at a time. The twin plot stays bare soil with its own name sign,
-  // so two apples / bananas / oranges never grow side by side. Fruit only
-  // appears on the growing plot for the harvest moment.
+  // Garden: one dirt plot per plant type, each showing its real growth stage.
+  // Fruit only appears on the plot for the harvest moment. Under the plots is
+  // the farm pond, which stays locked until the focus streak is complete.
   if (farmPlotsEl) {
-    const growingTypes = new Set(); // one growing plot per plant type, ever
-    const plots = PLOT_TYPES.map((type) => {
-      const isGrowingPlot = !growingTypes.has(type);
-      if (isGrowingPlot) growingTypes.add(type);
-      const upgrades = isGrowingPlot ? toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1) : 0;
-      const level = isGrowingPlot ? plantLevelFor(upgrades) : 0;
-      const harvestShow = isGrowingPlot && Boolean(harvestFx && harvestFx.type === type);
+    const plots = PLANT_TYPES.map((type) => {
+      const upgrades = toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1);
+      const level = plantLevelFor(upgrades);
+      const harvestShow = Boolean(harvestFx && harvestFx.type === type);
       const shownStage = harvestShow ? 4 : level;
 
       const plot = document.createElement("div");
       plot.className =
         `plot plot--${type} stage-${shownStage}` +
-        (isGrowingPlot ? "" : " is-idle") +
         (level >= 3 && !harvestShow ? " is-mature" : "") +
         (harvestShow ? " is-harvested" : "");
       plot.dataset.plant = type;
       plot.dataset.stage = String(shownStage);
-      if (isGrowingPlot && animation.type === type && !animation.harvested) plot.classList.add("is-new");
+      if (animation.type === type && !animation.harvested) plot.classList.add("is-new");
+
+      const dropsEl = document.createElement("span");
+      dropsEl.className = "plot-drops";
+      dropsEl.setAttribute("aria-hidden", "true");
 
       const plantEl = document.createElement("span");
       plantEl.className = "plant";
@@ -1287,7 +1367,7 @@ function renderFarm(animation = {}) {
       signEl.className = "plot-sign";
       signEl.textContent = t(`plant.short.${type}`);
 
-      plot.append(plantEl, signEl);
+      plot.append(dropsEl, plantEl, signEl);
       return plot;
     });
     farmPlotsEl.replaceChildren(...plots);
@@ -2141,6 +2221,11 @@ gateButtons.forEach((btn) => {
     else input.focus();
   });
 });
+
+// ---- Events: farm pond ----
+if (farmWaterBtn) {
+  farmWaterBtn.addEventListener("click", waterPlants);
+}
 
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
