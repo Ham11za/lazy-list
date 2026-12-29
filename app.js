@@ -33,7 +33,7 @@ const TRANSLATIONS = {
     "empty.done": "Nothing completed yet.",
     "count.done": "{done} of {total} done",
     "farm.defaultName": "My Farm",
-    "farm.hint": "Finish a focus timer to grow a plant: under 20 min → 🍎 apple, 20–39 min → 🍌 banana, 40+ min → 🍊 orange. 10 sessions = fruit!",
+    "farm.hint": "Finish a focus timer to grow real plants: under 20 min → apple, 20–39 min → banana, 40+ min → orange. 10 sessions = harvest!",
     "farm.harvestCount": "Fruits: {n}",
     "farm.boardTitle": "Plant development",
     "farm.next": "Focus {minutes} min → {plant}",
@@ -42,6 +42,9 @@ const TRANSLATIONS = {
     "plant.apple": "Apple plant",
     "plant.banana": "Banana plant",
     "plant.orange": "Orange plant",
+    "plant.short.apple": "Apple",
+    "plant.short.banana": "Banana",
+    "plant.short.orange": "Orange",
     "plant.rule.apple": "Focus under 20 min",
     "plant.rule.banana": "Focus 20–39 min",
     "plant.rule.orange": "Focus 40+ min",
@@ -50,6 +53,7 @@ const TRANSLATIONS = {
     "plant.level2": "Level 2 · Growing",
     "plant.level3": "Level 3 · Almost ripe",
     "plant.reward": "At 10/10 → {fruit}",
+    "plant.harvested": "Harvested · in your basket",
     "plant.progress": "{plant} growth",
     "fruit.apple": "apple",
     "fruit.banana": "banana",
@@ -72,8 +76,8 @@ const TRANSLATIONS = {
     "timer.breakDoneTitle": "Break is over!",
     "timer.focusStarted": "Focus time started automatically — {minutes} min. Let's go!",
     "timer.noticeDismiss": "Dismiss notification",
-    "timer.farmGrow": "{icon} {plant} +1 — now {n}/10",
-    "timer.farmHarvest": "🎉 Harvested! {icon} kept on your farm.",
+    "timer.farmGrow": "{plant} +1 — now {n}/10",
+    "timer.farmHarvest": "🎉 Harvested! Your {fruit} is saved on the farm.",
     "songs.title": "Calm Sounds",
     "songs.toggleOn": "🔊 Sound on",
     "songs.toggleOff": "🔇 Sound off",
@@ -140,7 +144,7 @@ const TRANSLATIONS = {
     "empty.done": "لم تنجز أي مهمة بعد.",
     "count.done": "{done} من {total} منجزة",
     "farm.defaultName": "مزرعتي",
-    "farm.hint": "أنهِ مؤقّت تركيز لتنمو نبتة: أقل من 20 دقيقة → 🍎 تفاح، 20–39 دقيقة → 🍌 موز، 40 دقيقة أو أكثر → 🍊 برتقال. 10 مرات = فاكهة!",
+    "farm.hint": "أنهِ مؤقّت تركيز لتنمو نباتات حقيقية: أقل من 20 دقيقة → تفاح، 20–39 دقيقة → موز، 40 دقيقة أو أكثر → برتقال. 10 مرات = حصاد!",
     "farm.harvestCount": "الفواكه: {n}",
     "farm.boardTitle": "تطوّر النباتات",
     "farm.next": "تركيز {minutes} دقيقة → {plant}",
@@ -149,6 +153,9 @@ const TRANSLATIONS = {
     "plant.apple": "نبتة تفاح",
     "plant.banana": "نبتة موز",
     "plant.orange": "نبتة برتقال",
+    "plant.short.apple": "تفاح",
+    "plant.short.banana": "موز",
+    "plant.short.orange": "برتقال",
     "plant.rule.apple": "تركيز أقل من 20 دقيقة",
     "plant.rule.banana": "تركيز 20–39 دقيقة",
     "plant.rule.orange": "تركيز 40 دقيقة أو أكثر",
@@ -157,6 +164,7 @@ const TRANSLATIONS = {
     "plant.level2": "المستوى 2 · تنمو",
     "plant.level3": "المستوى 3 · شبه ناضجة",
     "plant.reward": "عند 10/10 → {fruit}",
+    "plant.harvested": "تم الحصاد · في سلّتك",
     "plant.progress": "نمو {plant}",
     "fruit.apple": "تفاحة",
     "fruit.banana": "موزة",
@@ -179,8 +187,8 @@ const TRANSLATIONS = {
     "timer.breakDoneTitle": "انتهى وقت الاستراحة!",
     "timer.focusStarted": "بدأ وقت التركيز تلقائيًا — {minutes} دقيقة. يلا نكمّل!",
     "timer.noticeDismiss": "إغلاق الإشعار",
-    "timer.farmGrow": "{icon} {plant} +1 — الآن {n}/10",
-    "timer.farmHarvest": "🎉 حصاد! {icon} محفوظة في مزرعتك.",
+    "timer.farmGrow": "{plant} +1 — الآن {n}/10",
+    "timer.farmHarvest": "🎉 حصاد! {fruit} محفوظة في مزرعتك.",
     "songs.title": "أصوات هادئة",
     "songs.toggleOn": "🔊 تشغيل الصوت",
     "songs.toggleOff": "🔇 إيقاف الصوت",
@@ -239,6 +247,24 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 
 const SETTINGS_KEY = "lazy-list-settings";
 const TIMER_KEY = "lazy-list-timer";
+const DATA_VERSION_KEY = "lazy-list-data-version";
+const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data once
+
+// A fresh start: older farms, tasks and settings are removed the first time this
+// version loads, so everyone sees the new garden cleanly. The version marker
+// stops it from wiping again later.
+(function wipeOutdatedData() {
+  try {
+    if (localStorage.getItem(DATA_VERSION_KEY) === DATA_VERSION) return;
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("lazy-list-")) localStorage.removeItem(key);
+    });
+    localStorage.setItem(DATA_VERSION_KEY, DATA_VERSION);
+  } catch {
+    // ignore storage errors (the app still works for this session)
+  }
+})();
+
 const TIMER_MODES = ["focus", "break"];
 const THEME_MODES = ["auto", "day", "night"];
 const LANGUAGES = ["en", "ar"];
@@ -263,13 +289,220 @@ const SOUND_TRACKS = {
 // fruit, which is kept forever in the farm basket. The plant then starts over.
 const PLANT_TYPES = ["apple", "banana", "orange"];
 const PLANT_MAX_UPGRADES = 10;
-const FRUITS = { apple: "🍎", banana: "🍌", orange: "🍊" };
-// Index 0 = empty plot, then the three plant levels.
-const PLANT_ICONS = {
-  apple: ["", "🌱", "🌿", "🌳"],
-  banana: ["", "🌱", "🌿", "🌴"],
-  orange: ["", "🌱", "🌿", "🌳"],
-};
+// The garden has six dirt plots: two of each plant, so every plot has a name sign.
+const PLOT_TYPES = PLANT_TYPES.concat(PLANT_TYPES);
+
+// Hand-drawn SVG plant art. Stage 0 = bare soil (the seed hole is drawn by CSS),
+// 1 = sprout, 2 = young plant, 3 = full mature plant without any fruit,
+// 4 = ripe with big fruit (only shown at the harvest moment).
+function svgWrap(viewBox, body, className = "") {
+  return `<svg${className ? ` class="${className}"` : ""} viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+
+function plantArt(type, stage) {
+  if (stage === 1) {
+    if (type === "banana") {
+      return `
+        <path d="M60 112 C61 98 59 86 60 72" fill="none" stroke="#6aa64c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M60 94 C44 96 28 86 20 66 C40 64 55 76 60 94 Z" fill="#55b153"/>
+        <path d="M60 88 C42 84 32 74 26 64 C42 66 54 74 60 88 Z" fill="#86d675" opacity=".55"/>
+        <path d="M60 88 C76 90 92 80 100 60 C80 58 65 70 60 88 Z" fill="#4ca347"/>
+        <path d="M60 80 C58 64 58 48 62 34 C72 48 72 66 60 80 Z" fill="#74c965"/>
+        <path d="M62 78 C64 64 64 52 62 40" fill="none" stroke="#a7e490" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+    }
+    if (type === "orange") {
+      return `
+        <path d="M60 112 C60 100 59 90 60 78" fill="none" stroke="#4f8f3d" stroke-width="5" stroke-linecap="round"/>
+        <path d="M60 91 C48 94 34 88 28 72 C44 68 56 78 60 91 Z" fill="#2f8f4e"/>
+        <path d="M60 85 C46 80 38 70 35 59 C49 61 58 70 60 85 Z" fill="#49ab62"/>
+        <path d="M60 94 C73 95 87 87 93 70 C76 68 62 79 60 94 Z" fill="#277a43"/>
+        <path d="M60 86 C71 82 79 75 83 67 C71 68 62 75 60 86 Z" fill="#5cc077" opacity=".55"/>
+        <path d="M46 79 C50 75 55 75 58 79" fill="none" stroke="#9ee3ad" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+    }
+    return `
+      <path d="M60 112 C61 100 59 90 59 78" fill="none" stroke="#5d9c3c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M59 90 C46 92 32 84 27 68 C44 66 57 75 59 90 Z" fill="#54b34b"/>
+      <path d="M59 84 C44 82 36 74 31 65 C45 65 55 72 59 84 Z" fill="#79cf68" opacity=".55"/>
+      <path d="M59 95 C72 96 86 88 91 72 C74 70 61 79 59 95 Z" fill="#3f9b45"/>
+      <path d="M59 88 C72 85 80 78 85 69 C72 69 62 76 59 88 Z" fill="#70c762" opacity=".5"/>`;
+  }
+
+  if (stage === 2) {
+    if (type === "banana") {
+      return `
+        <path d="M55 112 C57 98 56 86 59 74 L64 74 C65 86 64 98 65 112 Z" fill="#77a84a"/>
+        <path d="M58 111 C59 98 59 88 60 76 L62 76 C63 88 63 98 62 111 Z" fill="#9cc96b" opacity=".7"/>
+        <path d="M60 80 C42 82 24 70 16 48 C38 46 56 58 60 80 Z" fill="#52b14c"/>
+        <path d="M60 72 C44 66 32 52 28 32 C46 38 58 52 60 72 Z" fill="#6dc75f"/>
+        <path d="M61 78 C80 80 97 66 104 44 C82 44 65 56 61 78 Z" fill="#48a344"/>
+        <path d="M61 70 C78 64 90 50 94 30 C76 36 64 50 61 70 Z" fill="#63bd56"/>
+        <path d="M60 78 L16 48 M60 72 L30 36 M61 78 L102 46 M61 70 L92 34" fill="none" stroke="#2f7a3b" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>`;
+    }
+    const trunk = `
+        <path d="M55 112 C56 100 54 90 53 76 L67 76 C66 90 64 100 65 112 Z" fill="#82552f"/>
+        <path d="M58 111 C59 98 58 88 58 78 L62 78 C62 90 63 100 62 111 Z" fill="#a47242" opacity=".7"/>`;
+    if (type === "orange") {
+      return trunk + `
+        <ellipse cx="60" cy="58" rx="27" ry="25" fill="#237a43"/>
+        <circle cx="40" cy="64" r="16" fill="#2f9554"/>
+        <circle cx="80" cy="64" r="16" fill="#1f6d3c"/>
+        <circle cx="60" cy="40" r="17" fill="#3aa85f"/>
+        <ellipse cx="50" cy="52" rx="12" ry="10" fill="#55bd77" opacity=".5"/>
+        <circle cx="72" cy="48" r="8" fill="#48b06c" opacity=".5"/>`;
+    }
+    return trunk + `
+        <circle cx="60" cy="58" r="25" fill="#3f9c46"/>
+        <circle cx="42" cy="64" r="17" fill="#52b653"/>
+        <circle cx="78" cy="64" r="17" fill="#37903f"/>
+        <circle cx="60" cy="42" r="17" fill="#66c65e"/>
+        <circle cx="50" cy="52" r="12" fill="#74d06a" opacity=".55"/>
+        <circle cx="72" cy="48" r="9" fill="#58bd55" opacity=".6"/>`;
+  }
+
+  if (stage === 3 || stage === 4) {
+    const ripe = stage === 4;
+    const glow = ripe ? `<circle cx="60" cy="58" r="56" fill="#ffe27a" opacity=".2"/>` : "";
+
+    if (type === "banana") {
+      const bananaPlant = `
+        <path d="M53 112 C56 96 55 76 58 56 L64 56 C66 76 65 96 68 112 Z" fill="#7aa848"/>
+        <path d="M57 110 C59 94 59 78 60 60 L62 60 C62 78 63 94 64 110 Z" fill="#a4cf72" opacity=".7"/>
+        <path d="M60 74 C38 80 16 70 4 44 C28 42 52 52 60 74 Z" fill="#4ba847"/>
+        <path d="M60 62 C42 54 24 36 18 12 C42 20 58 38 60 62 Z" fill="#66bf58"/>
+        <path d="M62 74 C86 80 108 68 118 42 C94 42 70 52 62 74 Z" fill="#459f42"/>
+        <path d="M62 60 C80 52 98 34 104 10 C80 20 64 38 62 60 Z" fill="#5eb652"/>
+        <path d="M61 56 C54 42 52 24 60 4 C68 24 66 42 61 56 Z" fill="#7fd06c"/>
+        <path d="M60 74 L4 44 M60 62 L18 12 M62 74 L118 42 M62 60 L104 10 M61 56 L60 4" fill="none" stroke="#2b723b" stroke-width="1.6" stroke-linecap="round" opacity=".3"/>
+        <path d="M61 58 C55 64 54 74 60 84 C66 74 66 64 61 58 Z" fill="#8e4a7c"/>
+        <path d="M61 60 C58 66 58 72 60 78" fill="none" stroke="#c17bb0" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+      if (!ripe) return bananaPlant;
+      const bunch = `
+        <g fill="none" stroke-linecap="round">
+          <path d="M50 58 Q48 82 78 82" stroke="#a87800" stroke-width="12"/>
+          <path d="M50 58 Q48 82 78 82" stroke="#ffd83d" stroke-width="9"/>
+          <path d="M62 60 Q64 84 92 80" stroke="#a87800" stroke-width="12"/>
+          <path d="M62 60 Q64 84 92 80" stroke="#ffe45c" stroke-width="9"/>
+          <path d="M40 62 Q36 80 64 90" stroke="#a87800" stroke-width="12"/>
+          <path d="M40 62 Q36 80 64 90" stroke="#ffd233" stroke-width="9"/>
+        </g>
+        <path d="M46 55 C54 54 66 56 74 60" fill="none" stroke="#6d4c1e" stroke-width="5" stroke-linecap="round"/>`;
+      return glow + bananaPlant + bunch;
+    }
+
+    const trunk = `
+        <path d="M51 112 C54 100 54 88 52 74 L68 74 C66 88 66 100 69 112 Z" fill="#7c4f2a"/>
+        <path d="M56 111 C57 98 57 88 57 78 L61 78 C61 90 63 100 62 111 Z" fill="#9e6c3e" opacity=".7"/>
+        <path d="M55 86 C46 82 38 76 32 68" fill="none" stroke="#7c4f2a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M65 84 C74 80 82 74 88 66" fill="none" stroke="#7c4f2a" stroke-width="6" stroke-linecap="round"/>`;
+    const isOrange = type === "orange";
+    const canopy = isOrange
+      ? `
+        <circle cx="60" cy="52" r="31" fill="#1f7640"/>
+        <circle cx="32" cy="62" r="20" fill="#2b8e4f"/>
+        <circle cx="88" cy="62" r="20" fill="#1b6a3a"/>
+        <circle cx="42" cy="37" r="21" fill="#35a15b"/>
+        <circle cx="78" cy="37" r="21" fill="#28874b"/>
+        <circle cx="60" cy="70" r="22" fill="#257f46"/>
+        <ellipse cx="48" cy="44" rx="14" ry="11" fill="#5cbd7b" opacity=".5"/>
+        <circle cx="72" cy="56" r="9" fill="#4ab06b" opacity=".45"/>
+        <circle cx="36" cy="46" r="2" fill="#fff8e6"/>
+        <circle cx="50" cy="31" r="2" fill="#fff8e6"/>
+        <circle cx="66" cy="34" r="1.8" fill="#fff8e6"/>
+        <circle cx="84" cy="48" r="2" fill="#fff8e6"/>
+        <circle cx="44" cy="60" r="1.8" fill="#fff8e6"/>
+        <circle cx="72" cy="68" r="2" fill="#fff8e6"/>
+        <circle cx="57" cy="46" r="1.8" fill="#fff8e6"/>`
+      : `
+        <circle cx="60" cy="54" r="32" fill="#3b9a43"/>
+        <circle cx="32" cy="62" r="20" fill="#4eb454"/>
+        <circle cx="88" cy="62" r="20" fill="#348c3d"/>
+        <circle cx="42" cy="38" r="21" fill="#5bc25c"/>
+        <circle cx="78" cy="38" r="21" fill="#47ad4e"/>
+        <circle cx="60" cy="72" r="22" fill="#43a64a"/>
+        <circle cx="50" cy="46" r="12" fill="#79d370" opacity=".6"/>
+        <circle cx="72" cy="58" r="10" fill="#63c35f" opacity=".55"/>
+        <circle cx="38" cy="42" r="2" fill="#fff7e0"/>
+        <circle cx="52" cy="31" r="2" fill="#ffe6ea"/>
+        <circle cx="66" cy="34" r="1.8" fill="#fff7e0"/>
+        <circle cx="82" cy="46" r="2" fill="#ffe6ea"/>
+        <circle cx="46" cy="58" r="1.8" fill="#fff7e0"/>
+        <circle cx="70" cy="64" r="2" fill="#ffe6ea"/>`;
+    if (!ripe) return trunk + canopy;
+
+    const fruit = isOrange
+      ? `<g>
+          <circle cx="40" cy="50" r="9" fill="#f28c1f"/><circle cx="37.6" cy="47.4" r="2.8" fill="#ffc56b"/>
+          <circle cx="60" cy="39" r="9" fill="#f59a23"/><circle cx="57.6" cy="36.4" r="2.8" fill="#ffc56b"/>
+          <circle cx="79" cy="49" r="9" fill="#f28c1f"/><circle cx="76.6" cy="46.4" r="2.8" fill="#ffc56b"/>
+          <circle cx="36" cy="66" r="9" fill="#f59a23"/><circle cx="33.6" cy="63.4" r="2.8" fill="#ffc56b"/>
+          <circle cx="58" cy="67" r="9" fill="#f28c1f"/><circle cx="55.6" cy="64.4" r="2.8" fill="#ffc56b"/>
+          <circle cx="80" cy="66" r="9" fill="#f59a23"/><circle cx="77.6" cy="63.4" r="2.8" fill="#ffc56b"/>
+          <path d="M60 32 C62 28 66 27 69 28 C67 32 63 33 60 32 Z" fill="#3f9c43"/>
+        </g>`
+      : `<g>
+          <circle cx="40" cy="50" r="9" fill="#e2463f"/><circle cx="37.6" cy="47.4" r="2.8" fill="#ff9a8c"/>
+          <circle cx="60" cy="39" r="9" fill="#ea524a"/><circle cx="57.6" cy="36.4" r="2.8" fill="#ff9a8c"/>
+          <circle cx="79" cy="49" r="9" fill="#e2463f"/><circle cx="76.6" cy="46.4" r="2.8" fill="#ff9a8c"/>
+          <circle cx="36" cy="66" r="9" fill="#ea524a"/><circle cx="33.6" cy="63.4" r="2.8" fill="#ff9a8c"/>
+          <circle cx="58" cy="67" r="9" fill="#e2463f"/><circle cx="55.6" cy="64.4" r="2.8" fill="#ff9a8c"/>
+          <circle cx="80" cy="66" r="9" fill="#ea524a"/><circle cx="77.6" cy="63.4" r="2.8" fill="#ff9a8c"/>
+          <path d="M60 32 C62 28 66 27 69 28 C67 32 63 33 60 32 Z" fill="#3f9c43"/>
+        </g>`;
+    return glow + trunk + canopy + fruit;
+  }
+
+  return "";
+}
+
+function plantSvg(type, stage) {
+  const art = plantArt(type, stage);
+  return art ? svgWrap("0 0 120 120", art) : "";
+}
+
+function soilSvg() {
+  return svgWrap(
+    "0 0 32 24",
+    `<ellipse cx="16" cy="15" rx="13" ry="7" fill="#c9a678"/><ellipse cx="16" cy="13" rx="11" ry="5.5" fill="#e0bf92"/><ellipse cx="16" cy="13" rx="2.8" ry="1.3" fill="#8a6839"/>`
+  );
+}
+
+// Fruit icons for the basket (drawn, not emoji, so they stay crisp and match the garden).
+function fruitSvg(type) {
+  if (type === "banana") {
+    return svgWrap(
+      "0 0 32 32",
+      `<path d="M6 8 C6 19 13 26 26 24 C21 21 15 16 13 8 C11 6 7 6 6 8 Z" fill="#ffd43b"/>
+       <path d="M9 10 C12 18 17 21 24 22" fill="none" stroke="#dfa400" stroke-width="1.8" stroke-linecap="round"/>
+       <path d="M6 8 C7 6 10 6 12 8 L11 10 C9 9 7 9 6 8 Z" fill="#8a5a2b"/>`
+    );
+  }
+  if (type === "orange") {
+    return svgWrap(
+      "0 0 32 32",
+      `<circle cx="16" cy="19" r="11" fill="#f59a23"/>
+       <path d="M9 15 C11 11 15 10 19 11" fill="none" stroke="#ffc56b" stroke-width="2.4" stroke-linecap="round"/>
+       <path d="M16 8 C19 4 24 4 26 6 C23 9 19 9 16 8 Z" fill="#3fa34d"/>
+       <circle cx="16" cy="8" r="1.5" fill="#7a4a21"/>`
+    );
+  }
+  return svgWrap(
+    "0 0 32 32",
+    `<path d="M16 10 C10 6 4 10 4 17 C4 25 10 30 16 28 C22 30 28 25 28 17 C28 10 22 6 16 10 Z" fill="#e8504a"/>
+     <path d="M8 13 C10 10 14 10 16 12" fill="none" stroke="#ff9b86" stroke-width="2" stroke-linecap="round"/>
+     <path d="M16 10 C16 7 17 5 20 4" fill="none" stroke="#7a4a21" stroke-width="2.4" stroke-linecap="round"/>
+     <path d="M18 6 C21 3 25 4 26 5 C24 8 20 8 18 6 Z" fill="#4caf50"/>`
+  );
+}
+
+// Fill small plant icons used in the onboarding guide (static HTML placeholders).
+function paintGuideIcons() {
+  document.querySelectorAll("[data-plant-icon]").forEach((el) => {
+    const type = el.dataset.plantIcon;
+    const stage = Number(el.dataset.plantStage) || 3;
+    if (!PLANT_TYPES.includes(type)) return;
+    el.innerHTML = plantSvg(type, stage);
+  });
+}
 
 function plantTypeForMinutes(minutes) {
   if (minutes < 20) return "apple";
@@ -748,6 +981,26 @@ function saveFarm() {
   }
 }
 
+let harvestFx = null; // { type } while a freshly harvested fruit is celebrated on the farm
+let harvestFxTimer = null;
+
+function clearHarvestFx() {
+  if (harvestFxTimer) clearTimeout(harvestFxTimer);
+  harvestFxTimer = null;
+  harvestFx = null;
+}
+
+// Show the ripe plant with its big fruit for a few seconds after harvesting.
+function showHarvestFx(type) {
+  if (harvestFxTimer) clearTimeout(harvestFxTimer);
+  harvestFx = { type };
+  harvestFxTimer = setTimeout(() => {
+    harvestFxTimer = null;
+    harvestFx = null;
+    renderFarm();
+  }, 5000);
+}
+
 // Give one finished focus session to the matching plant (minutes = the focus
 // length that was chosen when that session started). Returns what happened so
 // the finish notice can tell the user.
@@ -755,6 +1008,7 @@ function awardFocusSession(minutes) {
   const type = plantTypeForMinutes(minutes);
   const result = { type, minutes, upgrades: farm.plants[type] + 1, harvested: false };
 
+  clearHarvestFx();
   if (result.upgrades >= PLANT_MAX_UPGRADES) {
     farm.plants[type] = 0;
     farm.fruits[type] = toSafeCount(farm.fruits[type]) + 1;
@@ -765,6 +1019,7 @@ function awardFocusSession(minutes) {
   }
 
   saveFarm();
+  if (result.harvested) showHarvestFx(type);
   renderFarm({ type, harvested: result.harvested });
   return result;
 }
@@ -772,19 +1027,23 @@ function awardFocusSession(minutes) {
 function createPlantCard(type, nextType, animation = {}) {
   const upgrades = toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1);
   const level = plantLevelFor(upgrades);
+  const harvestShow = Boolean(harvestFx && harvestFx.type === type);
+  const iconStage = harvestShow ? 4 : level;
 
   const card = document.createElement("div");
   card.className = "plant-card" + (type === nextType ? " is-next" : "");
   card.dataset.plant = type;
-  if (animation.type === type) card.classList.add(animation.harvested ? "is-harvested" : "is-growing");
+  if (harvestShow) card.classList.add("is-harvested");
+  else if (animation.type === type) card.classList.add("is-growing");
 
   const head = document.createElement("div");
   head.className = "plant-card-head";
 
   const stage = document.createElement("span");
-  stage.className = "plant-card-stage" + (level === 0 ? " is-empty" : "");
+  stage.className =
+    "plant-card-stage" + (iconStage === 0 ? " is-empty" : "") + (iconStage === 4 ? " is-ripe" : "");
   stage.setAttribute("aria-hidden", "true");
-  stage.textContent = PLANT_ICONS[type][level] || FRUITS[type];
+  stage.innerHTML = iconStage === 0 ? soilSvg() : plantSvg(type, iconStage);
 
   const title = document.createElement("div");
   title.className = "plant-card-title";
@@ -818,10 +1077,10 @@ function createPlantCard(type, nextType, animation = {}) {
   foot.className = "plant-card-foot";
   const levelEl = document.createElement("span");
   levelEl.className = "plant-card-level";
-  levelEl.textContent = t(level === 0 ? "plant.empty" : `plant.level${level}`);
+  levelEl.textContent = harvestShow ? t("plant.harvested") : t(level === 0 ? "plant.empty" : `plant.level${level}`);
   const rewardEl = document.createElement("span");
   rewardEl.className = "plant-card-reward";
-  rewardEl.textContent = t("plant.reward", { fruit: FRUITS[type] });
+  rewardEl.textContent = t("plant.reward", { fruit: t(`fruit.${type}`) });
   foot.append(levelEl, rewardEl);
 
   card.append(head, pips, foot);
@@ -835,25 +1094,33 @@ function renderFarm(animation = {}) {
   const nextMinutes = focusSessionMinutes != null ? focusSessionMinutes : settings.focus;
   const nextType = plantTypeForMinutes(nextMinutes);
 
-  // Garden: one plot per plant type, showing its current visual level (0-3).
+  // Garden: six dirt plots (two per plant). Each plot shows a real plant that
+  // grows through three stages; fruit only appears in the harvest moment.
   if (farmPlotsEl) {
-    const plots = PLANT_TYPES.map((type) => {
+    const plots = PLOT_TYPES.map((type) => {
       const upgrades = toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1);
       const level = plantLevelFor(upgrades);
+      const harvestShow = Boolean(harvestFx && harvestFx.type === type);
+      const shownStage = harvestShow ? 4 : level;
+
       const plot = document.createElement("div");
-      plot.className = `plot plot--${type} stage-${level}` + (level >= 3 ? " is-bloomed" : "");
+      plot.className =
+        `plot plot--${type} stage-${shownStage}` +
+        (level >= 3 && !harvestShow ? " is-mature" : "") +
+        (harvestShow ? " is-harvested" : "");
       plot.dataset.plant = type;
+      plot.dataset.stage = String(shownStage);
       if (animation.type === type && !animation.harvested) plot.classList.add("is-new");
 
       const plantEl = document.createElement("span");
       plantEl.className = "plant";
-      plantEl.textContent = PLANT_ICONS[type][level]; // level 0 = bare soil with a seed hole
+      plantEl.innerHTML = plantSvg(type, shownStage); // stage 0 = bare soil with a seed hole
 
-      const fruitTag = document.createElement("span");
-      fruitTag.className = "plot-fruit";
-      fruitTag.textContent = FRUITS[type]; // tells the three plots apart
+      const signEl = document.createElement("span");
+      signEl.className = "plot-sign";
+      signEl.textContent = t(`plant.short.${type}`);
 
-      plot.append(plantEl, fruitTag);
+      plot.append(plantEl, signEl);
       return plot;
     });
     farmPlotsEl.replaceChildren(...plots);
@@ -871,8 +1138,9 @@ function renderFarm(animation = {}) {
     const chips = PLANT_TYPES.map((type) => {
       const n = toSafeCount(farm.fruits[type]);
       const label = t("farm.basketItem", { fruit: t(`fruit.${type}`), n });
+      const harvestShow = Boolean(harvestFx && harvestFx.type === type);
       const chip = document.createElement("span");
-      chip.className = "fruit-chip" + (animation.harvested && animation.type === type ? " is-new" : "");
+      chip.className = "fruit-chip" + (harvestShow ? " is-new" : "");
       chip.dataset.fruit = type;
       chip.setAttribute("aria-label", label);
       chip.title = label;
@@ -880,7 +1148,7 @@ function renderFarm(animation = {}) {
       const icon = document.createElement("span");
       icon.className = "fruit-chip-icon";
       icon.setAttribute("aria-hidden", "true");
-      icon.textContent = FRUITS[type];
+      icon.innerHTML = fruitSvg(type);
 
       const count = document.createElement("span");
       count.className = "fruit-chip-count";
@@ -994,9 +1262,8 @@ function renderTimerNotice() {
       timerNoticeFarm.hidden = false;
       timerNoticeFarm.dataset.kind = noticeHarvest.harvested ? "harvest" : "growth";
       timerNoticeFarm.textContent = noticeHarvest.harvested
-        ? t("timer.farmHarvest", { icon: FRUITS[noticeHarvest.type] })
+        ? t("timer.farmHarvest", { fruit: t(`fruit.${noticeHarvest.type}`) })
         : t("timer.farmGrow", {
-            icon: FRUITS[noticeHarvest.type],
             plant: t(`plant.${noticeHarvest.type}`),
             n: noticeHarvest.upgrades,
           });
@@ -1708,6 +1975,7 @@ gateButtons.forEach((btn) => {
 
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+paintGuideIcons(); // draw the small plant icons in the onboarding guide
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
 

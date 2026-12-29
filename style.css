@@ -684,23 +684,20 @@ body {
   to { translate: 24px 0; }
 }
 
-/* Plots are scattered in two staggered rows of three, no more boxes */
+/* Six dirt plots: two staggered rows of three, two plots per plant type */
 .farm-plots {
   position: relative;
   z-index: 2;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 14px;
+  gap: 10px 12px;
   align-items: end;
 }
 
 .plot {
   position: relative;
-  aspect-ratio: 1.15;
-  display: grid;
-  place-items: end center;
-  padding-bottom: 15%;
+  aspect-ratio: 0.95;
   isolation: isolate;
 }
 
@@ -708,10 +705,10 @@ body {
 .plot::before {
   content: "";
   position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 4%;
-  height: 36%;
+  left: 6%;
+  right: 6%;
+  bottom: 22%;
+  height: 29%;
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 30%, #ecd5ae 0%, #d2b183 55%, #b08c60 100%);
@@ -722,65 +719,113 @@ body {
 .plot:nth-child(3n + 2)::before { transform: rotate(2deg) translateY(2px); }
 .plot:nth-child(3n)::before { transform: rotate(-1deg); }
 
-/* Stagger the three plots (apple, banana, orange) so they feel hand-planted */
-.plot:nth-child(2) { transform: translateY(12px); }
-.plot:nth-child(3) { transform: translateY(-6px); }
+/* Scatter the plots a little so the two rows feel hand-planted */
+.plot:nth-child(1) { transform: translateY(0); }
+.plot:nth-child(2) { transform: translateY(8px); }
+.plot:nth-child(3) { transform: translateY(-4px); }
+.plot:nth-child(4) { transform: translateY(5px); }
+.plot:nth-child(5) { transform: translateY(-2px); }
+.plot:nth-child(6) { transform: translateY(9px); }
 
 .plot .plant {
-  position: relative;
+  position: absolute;
+  left: 1%;
+  right: 1%;
+  bottom: 29%;
+  height: 66%;
   z-index: 1;
-  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
-  line-height: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   transform-origin: 50% 100%;
+  pointer-events: none;
   filter: drop-shadow(0 4px 3px rgba(40, 70, 30, 0.28));
 }
 
-/* Small fruit icon that tells the three plots apart */
-.plot-fruit {
-  position: absolute;
-  top: 2%;
-  inset-inline-end: 4%;
-  z-index: 2;
-  font-size: 0.95rem;
-  line-height: 1;
-  opacity: 0.9;
-  filter: drop-shadow(0 2px 2px rgba(40, 70, 30, 0.25));
-  pointer-events: none;
+.plot .plant svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 /* Bare soil shows a little seed hole */
 .plot.stage-0 .plant::after {
   content: "";
-  display: block;
-  width: 12px;
-  height: 5px;
-  margin: 0 auto;
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 15px;
+  height: 6px;
+  margin-left: -7.5px;
   border-radius: 50%;
   background: rgba(95, 65, 30, 0.4);
 }
 
+/* Wooden sign under every dirt plot telling which plant lives there */
+.plot-sign {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border: 1.5px solid #b98a52;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fbeccd 0%, #f0d6a8 100%);
+  color: #6b4a25;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(90, 60, 30, 0.22);
+  pointer-events: none;
+}
+
+.plot-sign::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #a9773f;
+}
+
 .plot.stage-1 .plant,
 .plot.stage-2 .plant,
-.plot.stage-3 .plant {
+.plot.stage-3 .plant,
+.plot.stage-4 .plant {
   animation: plant-sway 4s ease-in-out infinite alternate;
 }
 
-.plot.is-bloomed .plant {
-  filter: drop-shadow(0 4px 5px rgba(40, 70, 30, 0.3)) drop-shadow(0 0 10px rgba(255, 235, 140, 0.55));
+.plot.is-harvested .plant {
+  animation: plot-pop 0.6s ease, plant-sway 4s ease-in-out 0.6s infinite alternate;
+  filter: drop-shadow(0 4px 6px rgba(40, 70, 30, 0.3)) drop-shadow(0 0 14px rgba(255, 219, 110, 0.85));
+}
+
+.plot.is-harvested .plot-sign {
+  border-color: #d9a22e;
+  background: linear-gradient(180deg, #fff4c9 0%, #ffd978 100%);
+  color: #6d4700;
+  box-shadow: 0 0 0 3px rgba(255, 216, 105, 0.35), 0 2px 0 rgba(90, 60, 30, 0.22);
 }
 
 .plot.is-new .plant {
-  animation: plot-pop 0.5s ease, plant-sway 4s ease-in-out 0.55s infinite alternate;
+  animation: plot-pop 0.55s ease, plant-sway 4s ease-in-out 0.6s infinite alternate;
 }
 
 @keyframes plant-sway {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
 }
 
 @keyframes plot-pop {
   0% { transform: scale(0.85); }
-  55% { transform: scale(1.18); }
+  55% { transform: scale(1.14); }
   100% { transform: scale(1); }
 }
 
@@ -877,16 +922,28 @@ body {
   flex: none;
   display: grid;
   place-items: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 10px;
   background: var(--plant-soft);
-  font-size: 1.12rem;
   line-height: 1;
 }
 
+.plant-card-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
 .plant-card-stage.is-empty {
-  opacity: 0.55;
+  opacity: 0.8;
+}
+
+.plant-card-stage.is-ripe {
+  background: #fff3cd;
+  box-shadow: 0 0 0 3px rgba(255, 205, 90, 0.35);
 }
 
 .plant-card-title {
@@ -984,6 +1041,19 @@ body {
   font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.fruit-chip-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.fruit-chip-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .fruit-chip.is-new {
@@ -1537,8 +1607,19 @@ body {
 }
 
 .guide-emoji {
-  font-size: 1.25rem;
-  line-height: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.guide-emoji svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .stage-arrow {
@@ -1980,8 +2061,30 @@ html[dir="rtl"] .timer-display {
   box-shadow: inset 0 -5px 7px rgba(0, 0, 0, 0.4), 0 5px 0 rgba(0, 0, 0, 0.25);
 }
 
-:root[data-theme="dark"] .plot.is-bloomed .plant {
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 12px rgba(255, 235, 140, 0.65));
+:root[data-theme="dark"] .plot.is-harvested .plant {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 15px rgba(255, 219, 110, 0.8));
+}
+
+:root[data-theme="dark"] .plot-sign {
+  border-color: #6f5a3d;
+  background: linear-gradient(180deg, #3c3226 0%, #2e261c 100%);
+  color: #f3dfb8;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="dark"] .plot-sign::before {
+  background: #8a6a45;
+}
+
+:root[data-theme="dark"] .plot.is-harvested .plot-sign {
+  border-color: #b98a2e;
+  background: linear-gradient(180deg, #58451f 0%, #3e3115 100%);
+  color: #ffe19a;
+  box-shadow: 0 0 0 3px rgba(185, 138, 46, 0.28), 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="dark"] .plant-card-stage.is-ripe {
+  background: rgba(255, 205, 90, 0.18);
 }
 
 :root[data-theme="dark"] .farm-board {
