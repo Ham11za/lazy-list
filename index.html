@@ -101,22 +101,51 @@
         <input
           id="due-input"
           type="date"
+          hidden
+          aria-describedby="task-error"
           data-i18n-aria-label="tasks.dueLabel"
           aria-label="Due date"
           data-i18n-title="tasks.dueTitle"
-          title="Due date (optional)"
+          title="Pick a date for this upcoming task"
         />
         <button type="submit" class="add-btn" data-i18n="tasks.add">Add</button>
       </form>
+      <p id="task-error" class="task-error" role="alert" hidden></p>
 
-      <nav class="filters" data-i18n-aria-label="tasks.filtersLabel" aria-label="Filter tasks">
-        <button type="button" class="filter is-active" data-filter="all" data-i18n="filter.all">All</button>
-        <button type="button" class="filter" data-filter="active" data-i18n="filter.active">Active</button>
-        <button type="button" class="filter" data-filter="done" data-i18n="filter.done">Done</button>
+      <nav class="topics" data-i18n-aria-label="topics.label" aria-label="Task sections">
+        <button type="button" class="topic is-active" data-topic="today" aria-pressed="true">
+          <span data-i18n="topic.today">Today</span>
+          <span class="topic-count" data-tab-count="today">0</span>
+        </button>
+        <button type="button" class="topic" data-topic="upcoming" aria-pressed="false">
+          <span data-i18n="topic.upcoming">Upcoming</span>
+          <span class="topic-count" data-tab-count="upcoming">0</span>
+        </button>
+        <button type="button" class="topic" data-topic="delayed" aria-pressed="false">
+          <span data-i18n="topic.delayed">Delayed</span>
+          <span class="topic-count" data-tab-count="delayed">0</span>
+        </button>
       </nav>
 
+      <div
+        class="today-tabs"
+        id="today-tabs"
+        role="group"
+        data-i18n-aria-label="todayTabs.label"
+        aria-label="Today tasks"
+      >
+        <button type="button" class="today-tab is-active" data-today-filter="active" aria-pressed="true">
+          <span data-i18n="today.active">Active</span>
+          <span class="tab-count" data-tab-count="today-active">0</span>
+        </button>
+        <button type="button" class="today-tab" data-today-filter="done" aria-pressed="false">
+          <span data-i18n="today.done">Done</span>
+          <span class="tab-count" data-tab-count="today-done">0</span>
+        </button>
+      </div>
+
       <ul id="task-list" class="task-list"></ul>
-      <p id="empty-message" class="empty" data-i18n="empty.initial">Nothing here yet — add your first task above.</p>
+      <p id="empty-message" class="empty">Nothing here yet — add your first task above.</p>
 
       <footer class="app-footer">
         <span id="task-count">0 of 0 done</span>

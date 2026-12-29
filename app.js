@@ -20,17 +20,26 @@ const TRANSLATIONS = {
     "tasks.newLabel": "New task",
     "tasks.placeholder": "What needs doing?",
     "tasks.dueLabel": "Due date",
-    "tasks.dueTitle": "Due date (optional)",
+    "tasks.dueTitle": "Pick a date for this upcoming task",
     "tasks.add": "Add",
-    "tasks.filtersLabel": "Filter tasks",
+    "tasks.placeholderUpcoming": "What's coming up?",
+    "tasks.placeholderDelayed": "Add a task for today…",
+    "tasks.dateRequired": "Pick a date for this upcoming task.",
+    "tasks.dateFuture": "Upcoming tasks need a date after today.",
+    "topics.label": "Task sections",
+    "topic.today": "Today",
+    "topic.upcoming": "Upcoming",
+    "topic.delayed": "Delayed",
+    "todayTabs.label": "Today tasks",
+    "today.active": "Active",
+    "today.done": "Done",
     "tasks.clear": "Clear completed",
-    "filter.all": "All",
-    "filter.active": "Active",
-    "filter.done": "Done",
     "task.edit": "edit",
     "empty.initial": "Nothing here yet — add your first task above.",
-    "empty.active": "No active tasks. Nice work!",
+    "empty.active": "No active tasks for today. Nice work!",
     "empty.done": "Nothing completed yet.",
+    "empty.upcoming": "No upcoming tasks yet — add one with a date above.",
+    "empty.delayed": "Nothing delayed — you're all caught up!",
     "count.done": "{done} of {total} done",
     "farm.defaultName": "My Farm",
     "farm.hint": "Finish a focus timer to grow real plants: 10–19 min → apple, 20–39 min → banana, 40+ min → orange. 10 sessions = harvest!",
@@ -120,9 +129,6 @@ const TRANSLATIONS = {
     "step3.grow": "Each finished focus session of 10+ min grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!",
     "step3.extra": "On the right there is a big study timer with your own minutes, five real sounds, and an Auto day/night theme.",
     "intro.done": "Visit my farm",
-    "section.delayed": "Delayed",
-    "section.today": "Today",
-    "section.upcoming": "Upcoming",
     "meta.overdue": "Overdue · {date}",
     "meta.dueToday": "Due today",
     "meta.due": "Due {date}",
@@ -146,17 +152,26 @@ const TRANSLATIONS = {
     "tasks.newLabel": "مهمة جديدة",
     "tasks.placeholder": "ما الذي تريد إنجازه؟",
     "tasks.dueLabel": "تاريخ الاستحقاق",
-    "tasks.dueTitle": "تاريخ الاستحقاق (اختياري)",
+    "tasks.dueTitle": "اختر تاريخًا لهذه المهمة القادمة",
     "tasks.add": "إضافة",
-    "tasks.filtersLabel": "تصفية المهام",
+    "tasks.placeholderUpcoming": "ما القادم؟",
+    "tasks.placeholderDelayed": "أضف مهمة لليوم…",
+    "tasks.dateRequired": "اختر تاريخًا لهذه المهمة القادمة.",
+    "tasks.dateFuture": "المهام القادمة تحتاج تاريخًا بعد اليوم.",
+    "topics.label": "أقسام المهام",
+    "topic.today": "اليوم",
+    "topic.upcoming": "قادمة",
+    "topic.delayed": "متأخرة",
+    "todayTabs.label": "مهام اليوم",
+    "today.active": "النشطة",
+    "today.done": "المنجزة",
     "tasks.clear": "حذف المنجزة",
-    "filter.all": "الكل",
-    "filter.active": "النشطة",
-    "filter.done": "المنجزة",
     "task.edit": "تعديل",
     "empty.initial": "لا توجد مهام بعد — أضف أول مهمة بالأعلى.",
-    "empty.active": "لا توجد مهام نشطة. عمل رائع!",
+    "empty.active": "لا توجد مهام نشطة لليوم. عمل رائع!",
     "empty.done": "لم تنجز أي مهمة بعد.",
+    "empty.upcoming": "لا توجد مهام قادمة بعد — أضف مهمة بتاريخ أعلاه.",
+    "empty.delayed": "لا توجد مهام متأخرة — أنجزت كل شيء!",
     "count.done": "{done} من {total} منجزة",
     "farm.defaultName": "مزرعتي",
     "farm.hint": "أنهِ مؤقّت تركيز لتنمو نباتات حقيقية: 10–19 دقيقة → تفاح، 20–39 دقيقة → موز، 40 دقيقة أو أكثر → برتقال. 10 مرات = حصاد!",
@@ -246,9 +261,6 @@ const TRANSLATIONS = {
     "step3.grow": "كل جلسة تركيز منتهية مدتها 10 دقائق أو أكثر تزيد النبتة +1. أكملها إلى 10/10 فتتحوّل إلى فاكهة تبقى في مزرعتك!",
     "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وخمسة أصوات حقيقية، ومظهر تلقائي للنهار والليل.",
     "intro.done": "زيارة مزرعتي",
-    "section.delayed": "متأخرة",
-    "section.today": "اليوم",
-    "section.upcoming": "قادمة",
     "meta.overdue": "متأخرة · {date}",
     "meta.dueToday": "مستحقة اليوم",
     "meta.due": "الاستحقاق {date}",
@@ -562,7 +574,11 @@ const list = document.getElementById("task-list");
 const emptyMessage = document.getElementById("empty-message");
 const countEl = document.getElementById("task-count");
 const clearBtn = document.getElementById("clear-completed");
-const filterButtons = document.querySelectorAll(".filter");
+const taskError = document.getElementById("task-error");
+const topicButtons = document.querySelectorAll(".topic");
+const todayTabs = document.getElementById("today-tabs");
+const todayTabButtons = document.querySelectorAll(".today-tab");
+const tabCountEls = document.querySelectorAll("[data-tab-count]");
 
 const farmTitleEl = document.getElementById("farm-title");
 const farmPlotsEl = document.getElementById("farm-plots");
@@ -626,9 +642,15 @@ const languageGate = document.getElementById("language-gate");
 const gateButtons = document.querySelectorAll("[data-gate-lang]");
 
 // ---- State ----
-// Each task looks like: { id: "abc123", text: "Buy milk", done: false, due: "2026-12-31" | null }
+// Each task looks like:
+// { id: "abc123", text: "Buy milk", done: false, due: "2026-12-31" | null, created: "2026-12-29" }
+// `created` is the day the task was added: an unfinished today-task rolls into
+// Delayed the next day, and `due` is only set for tasks added in Upcoming.
 let tasks = loadTasks();
-let currentFilter = "all"; // "all" | "active" | "done"
+let currentTopic = "today"; // "today" | "upcoming" | "delayed"
+let todayFilter = "active"; // "active" | "done" (the two sub-topics inside Today)
+let taskErrorKey = null; // translation key of the visible form error, or null
+let lastRenderedDay = null; // lets the 10s refresh move tasks when the day changes
 let editingId = null; // id of the task being edited right now, or null
 let farm = loadFarm(); // { name, sound, soundOn, onboarded, plants: { apple, banana, orange }, fruits: { apple, banana, orange } }
 let settings = loadSettings(); // { themeMode: "auto" | "day" | "night", focus, break }
@@ -687,7 +709,29 @@ function loadTasks() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    const today = todayString();
+    const isDateKey = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    let changed = false;
+    const loaded = parsed
+      .filter((task) => task && typeof task === "object")
+      .map((task) => {
+        const due = isDateKey(task.due) ? task.due : null;
+        // Older saved tasks have no `created`; treat them as today's so they
+        // are not pulled into Delayed until a full unfinished day has passed.
+        const created = isDateKey(task.created) ? task.created : due || today;
+        if (task.due === due && task.created === created) return task;
+        changed = true;
+        return { ...task, due, created };
+      });
+    if (changed) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
+      } catch {
+        // Saving the migration is best-effort; the tasks still work in memory.
+      }
+    }
+    return loaded;
   } catch {
     return [];
   }
@@ -708,7 +752,8 @@ function addTask(text, due = null) {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     text,
     done: false,
-    due, // "YYYY-MM-DD" or null
+    due, // "YYYY-MM-DD" for upcoming tasks, or null
+    created: todayString(), // the day this task was added
   });
   saveTasks();
   render();
@@ -769,12 +814,27 @@ function clearCompleted() {
 // Due dates are stored as "YYYY-MM-DD" text. That format compares correctly
 // with < (e.g. "2026-12-27" < "2026-12-28"), which makes overdue checks easy.
 
-function todayString() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function todayString() {
+  return dateKey(new Date());
+}
+
+function tomorrowString() {
+  const now = new Date();
+  return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+}
+
+// The day a task belongs to: its due date when it has one, otherwise the day
+// it was created (so a normal Today task that is not finished on its day
+// becomes Delayed the next day).
+function taskDay(task) {
+  return task.due || task.created || todayString();
 }
 
 function formatDue(due) {
@@ -1897,28 +1957,37 @@ function applyLanguage(lang) {
 
 // ---- Rendering: tasks ----
 
-function createSectionTitle(text, extraClass = "") {
-  const li = document.createElement("li");
-  li.className = "section-title" + (extraClass ? ` ${extraClass}` : "");
-  li.textContent = text;
-  return li;
+// Tasks are split into three topics:
+//   Today    = due today (or created today with no date) -> Active / Done sub-topics
+//   Upcoming = not done yet and scheduled for a future day
+//   Delayed  = not done and the day it belonged to has already passed
+// Done tasks (from any day) always live under Today -> Done.
+function getTaskBuckets(today = todayString()) {
+  const delayed = [];
+  const upcoming = [];
+  const todayActive = [];
+  const done = [];
+  for (const task of tasks) {
+    if (task.done) {
+      done.push(task);
+      continue;
+    }
+    const day = taskDay(task);
+    if (day < today) delayed.push(task);
+    else if (day > today) upcoming.push(task);
+    else todayActive.push(task);
+  }
+  // Sort copies (never mutate `tasks`): soonest date first
+  const byDay = (a, b) => taskDay(a).localeCompare(taskDay(b));
+  return {
+    todayActive,
+    done,
+    upcoming: [...upcoming].sort(byDay),
+    delayed: [...delayed].sort(byDay),
+  };
 }
 
-function getVisibleTasks() {
-  let visible = tasks;
-  if (currentFilter === "active") visible = tasks.filter((t) => !t.done);
-  else if (currentFilter === "done") visible = tasks.filter((t) => t.done);
-
-  // Sort a COPY (never mutate `tasks`): soonest due first, tasks with no date last
-  return [...visible].sort((a, b) => {
-    if (!a.due && !b.due) return 0;
-    if (!a.due) return 1;
-    if (!b.due) return -1;
-    return a.due.localeCompare(b.due);
-  });
-}
-
-function createTaskElement(task) {
+function createTaskElement(task, bucket = "today") {
   const li = document.createElement("li");
   li.className = "task-item" + (task.done ? " is-done" : "");
   li.dataset.id = task.id;
@@ -1966,21 +2035,23 @@ function createTaskElement(task) {
   span.textContent = task.text; // textContent keeps user input safe (no HTML injection)
   body.append(span);
 
-  // Due-date badge (only when the task has a date)
-  if (task.due) {
-    const meta = document.createElement("span");
-    meta.className = "task-meta";
-    const today = todayString();
-
-    if (!task.done && task.due < today) {
-      meta.classList.add("is-overdue");
-      meta.textContent = t("meta.overdue", { date: formatDue(task.due) });
-    } else if (!task.done && task.due === today) {
-      meta.classList.add("is-today");
-      meta.textContent = t("meta.dueToday");
-    } else {
-      meta.textContent = t("meta.due", { date: formatDue(task.due) });
-    }
+  // Date badge: every Delayed task shows the day it was meant for, Upcoming
+  // tasks show their chosen date, and Today tasks only show "Due today".
+  const meta = document.createElement("span");
+  meta.className = "task-meta";
+  if (bucket === "delayed") {
+    meta.classList.add("is-overdue");
+    meta.textContent = t("meta.overdue", { date: formatDue(taskDay(task)) });
+    body.append(meta);
+  } else if (bucket === "upcoming") {
+    meta.textContent = t("meta.due", { date: formatDue(taskDay(task)) });
+    body.append(meta);
+  } else if (bucket === "today" && task.due) {
+    meta.classList.add("is-today");
+    meta.textContent = t("meta.dueToday");
+    body.append(meta);
+  } else if (bucket === "done" && task.due) {
+    meta.textContent = t("meta.due", { date: formatDue(task.due) });
     body.append(meta);
   }
 
@@ -1995,67 +2066,106 @@ function createTaskElement(task) {
 }
 
 function render() {
-  const visible = getVisibleTasks();
   const today = todayString();
+  lastRenderedDay = today;
+  const buckets = getTaskBuckets(today);
 
-  // Split into three sections:
-  // Delayed  = due date is in the past
-  // Today    = due today, or no date at all
-  // Upcoming = due date is in the future
-  const delayedTasks = [];
-  const todaysTasks = [];
-  const upcomingTasks = [];
-  for (const task of visible) {
-    if (task.due && task.due < today) delayedTasks.push(task);
-    else if (task.due && task.due > today) upcomingTasks.push(task);
-    else todaysTasks.push(task);
-  }
-
-  const items = [];
-  if (delayedTasks.length > 0) {
-    items.push(createSectionTitle(t("section.delayed"), "section-title--delayed"));
-    items.push(...delayedTasks.map(createTaskElement));
-  }
-  if (todaysTasks.length > 0) {
-    items.push(createSectionTitle(t("section.today")));
-    items.push(...todaysTasks.map(createTaskElement));
-  }
-  if (upcomingTasks.length > 0) {
-    items.push(createSectionTitle(t("section.upcoming")));
-    items.push(...upcomingTasks.map(createTaskElement));
+  // Pick what the current topic (and Today sub-topic) shows
+  let visible;
+  let emptyKey;
+  let bucket;
+  if (currentTopic === "upcoming") {
+    visible = buckets.upcoming;
+    emptyKey = "empty.upcoming";
+    bucket = "upcoming";
+  } else if (currentTopic === "delayed") {
+    visible = buckets.delayed;
+    emptyKey = "empty.delayed";
+    bucket = "delayed";
+  } else if (todayFilter === "done") {
+    visible = buckets.done;
+    emptyKey = "empty.done";
+    bucket = "done";
+  } else {
+    visible = buckets.todayActive;
+    emptyKey = tasks.length === 0 ? "empty.initial" : "empty.active";
+    bucket = "today";
   }
 
   // Rebuild the list from scratch
-  list.replaceChildren(...items);
+  list.replaceChildren(...visible.map((task) => createTaskElement(task, bucket)));
 
   // Empty-state message
   if (visible.length === 0) {
+    emptyMessage.textContent = t(emptyKey);
     emptyMessage.classList.remove("is-hidden");
-    if (tasks.length === 0) {
-      emptyMessage.textContent = t("empty.initial");
-    } else if (currentFilter === "active") {
-      emptyMessage.textContent = t("empty.active");
-    } else if (currentFilter === "done") {
-      emptyMessage.textContent = t("empty.done");
-    }
   } else {
     emptyMessage.classList.add("is-hidden");
   }
 
+  // Topic tabs + their counters
+  const counts = {
+    today: buckets.todayActive.length,
+    "today-active": buckets.todayActive.length,
+    "today-done": buckets.done.length,
+    upcoming: buckets.upcoming.length,
+    delayed: buckets.delayed.length,
+  };
+  tabCountEls.forEach((el) => {
+    el.textContent = String(counts[el.dataset.tabCount] ?? 0);
+  });
+
+  topicButtons.forEach((btn) => {
+    const active = btn.dataset.topic === currentTopic;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  // Active / Done sub-tabs only exist inside Today
+  todayTabs.hidden = currentTopic !== "today";
+  todayTabButtons.forEach((btn) => {
+    const active = btn.dataset.todayFilter === todayFilter;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  // The date field only appears in Upcoming, where it is required
+  const showDate = currentTopic === "upcoming";
+  dueInput.hidden = !showDate;
+  if (showDate) dueInput.min = tomorrowString();
+  else dueInput.value = "";
+  if (taskErrorKey) taskError.textContent = t(taskErrorKey);
+  input.placeholder = t(
+    currentTopic === "upcoming"
+      ? "tasks.placeholderUpcoming"
+      : currentTopic === "delayed"
+        ? "tasks.placeholderDelayed"
+        : "tasks.placeholder"
+  );
+
   // Footer counter
-  const doneCount = tasks.filter((t) => t.done).length;
+  const doneCount = buckets.done.length;
   countEl.textContent = t("count.done", { done: doneCount, total: tasks.length });
 
   // "Clear completed" only makes sense when something is completed
   clearBtn.hidden = doneCount === 0;
-
-  // Highlight the active filter
-  filterButtons.forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.filter === currentFilter);
-  });
 }
 
 // ---- Events: tasks ----
+
+function showTaskError(key) {
+  taskErrorKey = key;
+  taskError.textContent = t(key);
+  taskError.hidden = false;
+  dueInput.setAttribute("aria-invalid", "true");
+}
+
+function hideTaskError() {
+  taskErrorKey = null;
+  taskError.hidden = true;
+  taskError.textContent = "";
+  dueInput.removeAttribute("aria-invalid");
+}
 
 // Add a task (button click or Enter key both submit the form)
 form.addEventListener("submit", (event) => {
@@ -2065,11 +2175,39 @@ form.addEventListener("submit", (event) => {
     input.focus();
     return;
   }
-  addTask(text, dueInput.value || null);
+
+  // Only Upcoming asks for a date — and it cannot be added without a future one
+  let due = null;
+  if (currentTopic === "upcoming") {
+    due = dueInput.value;
+    if (!due) {
+      showTaskError("tasks.dateRequired");
+      dueInput.focus();
+      return;
+    }
+    if (due <= todayString()) {
+      showTaskError("tasks.dateFuture");
+      dueInput.focus();
+      return;
+    }
+  }
+
+  hideTaskError();
+  // New tasks are always "today" tasks unless added from Upcoming. Jump to
+  // Today > Active so the new task is visible (even when adding from Delayed
+  // or while Today > Done is open).
+  if (currentTopic === "delayed") currentTopic = "today";
+  if (currentTopic === "today") todayFilter = "active";
+
+  addTask(text, due);
   input.value = "";
   dueInput.value = "";
   input.focus();
 });
+
+// The error disappears as soon as a date is picked
+dueInput.addEventListener("input", hideTaskError);
+dueInput.addEventListener("change", hideTaskError);
 
 function handleListChange(event) {
   if (event.target.matches('input[type="checkbox"]')) {
@@ -2109,10 +2247,21 @@ list.addEventListener("dblclick", (event) => {
   }
 });
 
-// Filter tabs
-filterButtons.forEach((btn) => {
+// Main topics: Today / Upcoming / Delayed
+topicButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
-    currentFilter = btn.dataset.filter;
+    if (currentTopic === btn.dataset.topic) return;
+    currentTopic = btn.dataset.topic;
+    hideTaskError();
+    dueInput.value = "";
+    render();
+  });
+});
+
+// Sub-topics inside Today: Active / Done
+todayTabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    todayFilter = btn.dataset.todayFilter;
     render();
   });
 });
@@ -2271,6 +2420,8 @@ applyLanguage(settings.lang || "en");
 function refreshLiveUI() {
   applyTheme();
   renderStreak();
+  // When the day changes, move unfinished tasks from Today into Delayed
+  if (todayString() !== lastRenderedDay) render();
 }
 setInterval(refreshLiveUI, 10000);
 document.addEventListener("visibilitychange", () => {
