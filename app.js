@@ -78,6 +78,15 @@ const TRANSLATIONS = {
     "timer.noticeDismiss": "Dismiss notification",
     "timer.farmGrow": "{plant} +1 — now {n}/10",
     "timer.farmHarvest": "🎉 Harvested! Your {fruit} is saved on the farm.",
+    "streak.title": "Focus streak",
+    "streak.locked": "Locked",
+    "streak.lockedHint": "Focus 1 hour in total to turn on your streak · {done}/{goal} min",
+    "streak.day": "1 day",
+    "streak.days": "{n} days",
+    "streak.keepToday": "You focused today — keep the flame alive tomorrow!",
+    "streak.keepTomorrow": "Focus today to keep your streak alive.",
+    "streak.broken": "Streak broken — finish a focus session today to start again.",
+    "streak.aria": "Focus streak progress",
     "songs.title": "Calm Sounds",
     "songs.toggleOn": "🔊 Sound on",
     "songs.toggleOff": "🔇 Sound off",
@@ -189,6 +198,15 @@ const TRANSLATIONS = {
     "timer.noticeDismiss": "إغلاق الإشعار",
     "timer.farmGrow": "{plant} +1 — الآن {n}/10",
     "timer.farmHarvest": "🎉 حصاد! {fruit} محفوظة في مزرعتك.",
+    "streak.title": "سلسلة التركيز",
+    "streak.locked": "مقفلة",
+    "streak.lockedHint": "ركّز لمدة ساعة كاملة لتشغيل سلسلتك · {done}/{goal} دقيقة",
+    "streak.day": "يوم واحد",
+    "streak.days": "{n} أيام",
+    "streak.keepToday": "ركّزت اليوم — حافظ على السلسلة غدًا!",
+    "streak.keepTomorrow": "ركّز اليوم لتبقى سلسلتك مستمرة.",
+    "streak.broken": "انقطعت السلسلة — أنهِ جلسة تركيز اليوم لتبدأ من جديد.",
+    "streak.aria": "تقدّم سلسلة التركيز",
     "songs.title": "أصوات هادئة",
     "songs.toggleOn": "🔊 تشغيل الصوت",
     "songs.toggleOff": "🔇 إيقاف الصوت",
@@ -272,6 +290,7 @@ const DAY_START_HOUR = 6; // 06:00 local time = day starts (same rule in index.h
 const DAY_END_HOUR = 18; // 18:00 local time = sunset, night starts
 const MIN_MINUTES = 1;
 const MAX_MINUTES = 180;
+const STREAK_UNLOCK_MINUTES = 60; // finish 1 hour of focus in total to turn the streak on
 
 const SOUND_TRACKS = {
   rain: { key: "sound.rain", emoji: "🌧️", file: "sounds/rain.mp3?v=2" },
@@ -572,6 +591,12 @@ const timerNoticeTitle = document.getElementById("timer-notice-title");
 const timerNoticeText = document.getElementById("timer-notice-text");
 const timerNoticeFarm = document.getElementById("timer-notice-farm");
 const timerNoticeClose = document.getElementById("timer-notice-close");
+
+const streakCard = document.getElementById("streak-card");
+const streakValue = document.getElementById("streak-value");
+const streakHint = document.getElementById("streak-hint");
+const streakProgress = document.getElementById("streak-progress");
+const streakProgressFill = document.getElementById("streak-progress-fill");
 
 const themeButtons = document.querySelectorAll(".theme-btn");
 const skyStatus = document.getElementById("sky-status");
@@ -952,6 +977,42 @@ function readCounts(raw, max) {
   return counts;
 }
 
+function freshStreak() {
+  return { totalMinutes: 0, days: 0, best: 0, lastDay: null };
+}
+
+function readStreak(raw) {
+  const streak = freshStreak();
+  if (raw && typeof raw === "object") {
+    streak.totalMinutes = toSafeCount(raw.totalMinutes);
+    streak.days = toSafeCount(raw.days, 100000);
+    streak.best = toSafeCount(raw.best, 100000);
+    const dayOk = typeof raw.lastDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDay);
+    streak.lastDay = dayOk ? raw.lastDay : null;
+    if (!streak.lastDay) streak.days = 0;
+  }
+  return streak;
+}
+
+// Local calendar day as YYYY-MM-DD (the streak follows the user's own clock).
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function localDayKey(date = new Date()) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+// Noon avoids daylight-saving gaps when counting whole days between keys.
+function dayKeyTime(key) {
+  const parts = key.split("-").map(Number);
+  return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0).getTime();
+}
+
+function daysBetweenKeys(fromKey, toKey) {
+  return Math.round((dayKeyTime(toKey) - dayKeyTime(fromKey)) / 86400000);
+}
+
 function loadFarm() {
   try {
     const raw = localStorage.getItem(FARM_KEY);
@@ -965,12 +1026,21 @@ function loadFarm() {
         // Old farms (growth/rewarded) simply start with empty plants and fruits.
         plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
         fruits: readCounts(parsed.fruits),
+        streak: readStreak(parsed.streak),
       };
     }
   } catch {
     // fall through to a fresh farm
   }
-  return { name: "", sound: null, soundOn: true, onboarded: false, plants: freshCounts(), fruits: freshCounts() };
+  return {
+    name: "",
+    sound: null,
+    soundOn: true,
+    onboarded: false,
+    plants: freshCounts(),
+    fruits: freshCounts(),
+    streak: freshStreak(),
+  };
 }
 
 function saveFarm() {
@@ -1007,6 +1077,31 @@ function showHarvestFx(type) {
 function awardFocusSession(minutes) {
   const type = plantTypeForMinutes(minutes);
   const result = { type, minutes, upgrades: farm.plants[type] + 1, harvested: false };
+
+  // Streak: every finished focus session adds its minutes to the lifetime
+  // total. The streak stays locked until 60 minutes are reached in total, then
+  // it counts consecutive local days with at least one finished focus session.
+  if (!farm.streak) farm.streak = freshStreak();
+  const streak = farm.streak;
+  const streakWasOn = toSafeCount(streak.totalMinutes) >= STREAK_UNLOCK_MINUTES;
+  streak.totalMinutes = toSafeCount(streak.totalMinutes) + toSafeCount(minutes);
+  const today = localDayKey();
+  if (streak.lastDay === today) {
+    if (streak.days < 1) streak.days = 1;
+  } else if (streak.lastDay && daysBetweenKeys(streak.lastDay, today) === 1 && streak.days > 0) {
+    streak.days = toSafeCount(streak.days) + 1;
+  } else {
+    streak.days = 1;
+  }
+  streak.lastDay = today;
+  streak.best = Math.max(toSafeCount(streak.best), streak.days);
+  const streakNowOn = streak.totalMinutes >= STREAK_UNLOCK_MINUTES;
+  result.streak = {
+    unlocked: streakNowOn,
+    unlockedNow: !streakWasOn && streakNowOn,
+    days: streak.days,
+    totalMinutes: streak.totalMinutes,
+  };
 
   clearHarvestFx();
   if (result.upgrades >= PLANT_MAX_UPGRADES) {
@@ -1087,6 +1182,72 @@ function createPlantCard(type, nextType, animation = {}) {
   return card;
 }
 
+// What the streak card should show right now. The streak only counts while it
+// is alive: a missed day (two or more days since the last focus session) breaks
+// it, and focusing again starts a new streak at 1.
+function getStreakView(today = localDayKey()) {
+  const streak = (farm && farm.streak) || freshStreak();
+  const total = toSafeCount(streak.totalMinutes);
+  const goal = STREAK_UNLOCK_MINUTES;
+  if (total < goal) {
+    return { unlocked: false, state: "locked", days: 0, total, done: total, goal };
+  }
+  let days = toSafeCount(streak.days);
+  let state = "active";
+  if (!streak.lastDay) {
+    days = 0;
+    state = "broken";
+  } else {
+    const gap = daysBetweenKeys(streak.lastDay, today);
+    if (gap >= 2) {
+      days = 0;
+      state = "broken";
+    } else if (gap === 1) {
+      state = "dueToday";
+    } else if (days < 1) {
+      days = 0;
+      state = "broken";
+    }
+  }
+  return { unlocked: true, state, days, total, done: goal, goal };
+}
+
+function renderStreak() {
+  if (!streakCard) return;
+  const view = getStreakView();
+  const on = view.unlocked;
+
+  streakCard.classList.toggle("is-on", on);
+  streakCard.classList.toggle("is-locked", !on);
+  streakCard.dataset.state = view.state;
+
+  let valueText;
+  let hintText;
+  if (!on) {
+    valueText = t("streak.locked");
+    hintText = t("streak.lockedHint", { done: view.done, goal: view.goal });
+  } else {
+    valueText = view.days === 1 ? t("streak.day") : t("streak.days", { n: view.days });
+    hintText =
+      view.state === "active"
+        ? t("streak.keepToday")
+        : view.state === "dueToday"
+          ? t("streak.keepTomorrow")
+          : t("streak.broken");
+  }
+
+  if (streakValue) streakValue.textContent = valueText;
+  if (streakHint) streakHint.textContent = hintText;
+  if (streakProgress) {
+    const clamped = Math.min(view.goal, Math.max(0, view.done));
+    streakProgress.hidden = on;
+    streakProgress.setAttribute("aria-valuemax", String(view.goal));
+    streakProgress.setAttribute("aria-valuenow", String(clamped));
+    streakProgress.setAttribute("aria-valuetext", hintText);
+    if (streakProgressFill) streakProgressFill.style.width = `${(clamped / view.goal) * 100}%`;
+  }
+}
+
 function renderFarm(animation = {}) {
   farmTitleEl.textContent = farm.name || t("farm.defaultName");
 
@@ -1161,6 +1322,8 @@ function renderFarm(animation = {}) {
 
   const totalFruits = PLANT_TYPES.reduce((sum, type) => sum + toSafeCount(farm.fruits[type]), 0);
   farmCountEl.textContent = t("farm.harvestCount", { n: totalFruits });
+
+  renderStreak();
 }
 
 // ---- Onboarding ----
@@ -1979,10 +2142,15 @@ paintGuideIcons(); // draw the small plant icons in the onboarding guide
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
 
-// In Auto mode the theme and clock refresh by themselves (e.g. at sunset)
-setInterval(applyTheme, 10000);
+// In Auto mode the theme and clock refresh by themselves (e.g. at sunset).
+// Re-render the streak too, so a missed day shows up without a reload.
+function refreshLiveUI() {
+  applyTheme();
+  renderStreak();
+}
+setInterval(refreshLiveUI, 10000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) applyTheme();
+  if (!document.hidden) refreshLiveUI();
 });
 
 if (!farm.onboarded) {

@@ -188,6 +188,34 @@
             <span data-i18n="timer.minutes">min</span>
           </label>
         </div>
+
+        <div class="streak-card is-locked" id="streak-card" data-state="locked">
+          <span class="streak-flame" aria-hidden="true">
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <path d="M17.2 2.5c.8 4.2-1.4 6.4-3.6 8.7-2.3 2.4-4.3 4.6-4.3 8.5 0 5.1 4.1 9.1 9.2 9.1s9.2-4 9.2-9.1c0-3.3-1.6-5.6-3.4-7.6-.4 1.6-1.2 2.7-2.3 3.4.4-4.4-.8-9.1-4.8-13z" fill="currentColor"/>
+              <path d="M15.9 16.1c.7 2.4-.5 3.6-1.3 4.9-.7 1.2-1 2.2-.7 3.4.4 1.7 2 2.8 3.8 2.6 2-.2 3.4-1.8 3.3-3.8-.1-1.5-.9-2.6-2-3.8-.5 1-1.3 1.7-2.3 2 .5-1.8.1-3.6-.8-5.3z" fill="#fff3c4"/>
+            </svg>
+          </span>
+          <div class="streak-body">
+            <div class="streak-top">
+              <span class="streak-title" data-i18n="streak.title">Focus streak</span>
+              <span class="streak-value" id="streak-value">Locked</span>
+            </div>
+            <div
+              class="streak-progress"
+              id="streak-progress"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="60"
+              aria-valuenow="0"
+              data-i18n-aria-label="streak.aria"
+              aria-label="Focus streak progress"
+            >
+              <span class="streak-progress-fill" id="streak-progress-fill"></span>
+            </div>
+            <p class="streak-hint" id="streak-hint">Focus 1 hour in total to turn on your streak · 0/60 min</p>
+          </div>
+        </div>
       </section>
 
       <section class="songs-panel" aria-labelledby="songs-title">
