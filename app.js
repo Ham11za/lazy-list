@@ -75,7 +75,7 @@ const TRANSLATIONS = {
     "timer.focusDoneTitle": "Focus session complete!",
     "timer.breakStarted": "Break time started automatically — {minutes} min. Stretch and relax.",
     "timer.breakDoneTitle": "Break is over!",
-    "timer.focusStarted": "Focus time started automatically — {minutes} min. Let's go!",
+    "timer.cycleDone": "Timer stopped — press Start for a new cycle.",
     "timer.noticeDismiss": "Dismiss notification",
     "timer.farmGrow": "{plant} +1 — now {n}/10",
     "timer.farmHarvest": "🎉 Harvested! Your {fruit} is saved on the farm.",
@@ -201,7 +201,7 @@ const TRANSLATIONS = {
     "timer.focusDoneTitle": "انتهى وقت التركيز!",
     "timer.breakStarted": "بدأ وقت الاستراحة تلقائيًا — {minutes} دقيقة. خد نفسك وارتاح.",
     "timer.breakDoneTitle": "انتهى وقت الاستراحة!",
-    "timer.focusStarted": "بدأ وقت التركيز تلقائيًا — {minutes} دقيقة. يلا نكمّل!",
+    "timer.cycleDone": "توقّف المؤقّت — اضغط ابدأ لبدء دورة جديدة.",
     "timer.noticeDismiss": "إغلاق الإشعار",
     "timer.farmGrow": "{plant} +1 — الآن {n}/10",
     "timer.farmHarvest": "🎉 حصاد! {fruit} محفوظة في مزرعتك.",
@@ -1509,17 +1509,17 @@ function applyTimerModeUI() {
   modeButtons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.mode === timerMode));
 }
 
-// ---- Finish notification + automatic focus/break cycle ----
+// ---- Finish notification + one focus/break cycle ----
 
 function renderTimerNotice() {
   if (!noticeFinishedMode || !timerNotice) return;
-  const nextMode = noticeFinishedMode === "focus" ? "break" : "focus";
-  timerNotice.dataset.kind = nextMode;
-  timerNoticeIcon.textContent = nextMode === "break" ? "🎉" : "⚡";
-  timerNoticeTitle.textContent = t(nextMode === "break" ? "timer.focusDoneTitle" : "timer.breakDoneTitle");
-  timerNoticeText.textContent = t(nextMode === "break" ? "timer.breakStarted" : "timer.focusStarted", {
-    minutes: getTimerMinutes(nextMode),
-  });
+  const focusFinished = noticeFinishedMode === "focus";
+  timerNotice.dataset.kind = focusFinished ? "break" : "done";
+  timerNoticeIcon.textContent = focusFinished ? "🎉" : "✅";
+  timerNoticeTitle.textContent = t(focusFinished ? "timer.focusDoneTitle" : "timer.breakDoneTitle");
+  timerNoticeText.textContent = focusFinished
+    ? t("timer.breakStarted", { minutes: getTimerMinutes("break") })
+    : t("timer.cycleDone");
 
   // Extra line shown when a finished focus session grew or harvested a plant.
   timerNotice.dataset.harvest = noticeHarvest && noticeHarvest.harvested ? "true" : "false";
@@ -1575,24 +1575,34 @@ function hideTimerNotice() {
   timerNotice.classList.remove("is-popping");
 }
 
-// Called when a period reaches 0: switch to the other mode and start it right
-// away, so focus -> break -> focus keeps cycling until the user pauses/resets.
+// Called when a period reaches 0. One focus + break cycle only:
+//   focus -> award the session, switch to the break and start it automatically.
+//   break -> stop completely and get ready for the next focus (press Start again).
 // Only a finished FOCUS session grows the garden; breaks never give plants.
-function startNextTimerCycle(finishedMode) {
+function finishTimerPeriod(finishedMode) {
   stopTimer();
-  let harvest = null;
   if (finishedMode === "focus") {
     // Use the focus length chosen when this session started, not a number the
     // user may have typed while it was counting down.
     const minutes = focusSessionMinutes != null ? focusSessionMinutes : getTimerMinutes("focus");
-    harvest = awardFocusSession(minutes);
+    const harvest = awardFocusSession(minutes);
+    focusSessionMinutes = null;
+    timerMode = "break";
+    remainingSeconds = getTimerMinutes("break") * 60;
+    applyTimerModeUI();
+    startTimer(); // starts counting the break automatically, saves state and redraws
+    showTimerNotice("focus", harvest);
+    return;
   }
+
+  // Break finished: the single cycle is complete, so stop and reset to focus.
   focusSessionMinutes = null;
-  timerMode = finishedMode === "focus" ? "break" : "focus";
-  remainingSeconds = getTimerMinutes(timerMode) * 60;
+  timerMode = "focus";
+  remainingSeconds = getTimerMinutes("focus") * 60;
   applyTimerModeUI();
-  startTimer(); // starts counting automatically, saves state and redraws
-  showTimerNotice(finishedMode, harvest);
+  saveTimerState();
+  renderTimer();
+  showTimerNotice("break", null);
 }
 
 function restoreTimer() {
@@ -1617,11 +1627,11 @@ function restoreTimer() {
       renderTimer();
       return;
     }
-    // It reached 0 while the page was closed: start the next period right away
-    // and tell the user what happened.
+    // It reached 0 while the page was closed: complete that period right away
+    // (focus -> auto-start the break; break -> stop) and tell the user.
     stopTimer();
     remainingSeconds = 0;
-    startNextTimerCycle(saved.mode);
+    finishTimerPeriod(saved.mode);
     return;
   }
 
@@ -1680,9 +1690,9 @@ function timerTick() {
     const finishedMode = timerMode;
     stopTimer();
     playFinishSound();
-    // Focus finished -> start a break; break finished -> start focus again.
-    // The new period starts counting automatically and shows a notice.
-    startNextTimerCycle(finishedMode);
+    // Focus finished -> auto-start the single break (which then stops).
+    // Break finished -> finishTimerPeriod stops the timer for good.
+    finishTimerPeriod(finishedMode);
     return;
   }
   renderTimer();

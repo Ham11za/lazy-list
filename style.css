@@ -2146,8 +2146,8 @@ body {
   border-color: #8fd6ac;
 }
 
-.timer-notice[data-kind="focus"] {
-  border-color: #b9b8ea;
+.timer-notice[data-kind="done"] {
+  border-color: #8fd6ac;
 }
 
 .timer-notice.is-popping {
@@ -2177,7 +2177,8 @@ body {
   line-height: 1;
 }
 
-.timer-notice[data-kind="break"] .timer-notice-icon {
+.timer-notice[data-kind="break"] .timer-notice-icon,
+.timer-notice[data-kind="done"] .timer-notice-icon {
   background: #dff5e4;
 }
 
@@ -2819,7 +2820,8 @@ html[dir="rtl"] .timer-display {
   box-shadow: 0 24px 55px -18px rgba(0, 0, 0, 0.7);
 }
 
-:root[data-theme="dark"] .timer-notice[data-kind="break"] {
+:root[data-theme="dark"] .timer-notice[data-kind="break"],
+:root[data-theme="dark"] .timer-notice[data-kind="done"] {
   border-color: #2f7a55;
 }
 
@@ -2843,7 +2845,8 @@ html[dir="rtl"] .timer-display {
   background: #2e2a5c;
 }
 
-:root[data-theme="dark"] .timer-notice[data-kind="break"] .timer-notice-icon {
+:root[data-theme="dark"] .timer-notice[data-kind="break"] .timer-notice-icon,
+:root[data-theme="dark"] .timer-notice[data-kind="done"] .timer-notice-icon {
   background: #1c3a2b;
 }
 
