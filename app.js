@@ -33,10 +33,11 @@ const TRANSLATIONS = {
     "empty.done": "Nothing completed yet.",
     "count.done": "{done} of {total} done",
     "farm.defaultName": "My Farm",
-    "farm.hint": "Finish a focus timer to grow real plants: under 20 min → apple, 20–39 min → banana, 40+ min → orange. 10 sessions = harvest!",
+    "farm.hint": "Finish a focus timer to grow real plants: 10–19 min → apple, 20–39 min → banana, 40+ min → orange. 10 sessions = harvest!",
     "farm.harvestCount": "Fruits: {n}",
     "farm.boardTitle": "Plant development",
     "farm.next": "Focus {minutes} min → {plant}",
+    "farm.nextNone": "Focus {minutes} min → no plant (needs 10+ min)",
     "farm.basket": "Fruits kept on your farm",
     "farm.basketItem": "{fruit}: {n}",
     "plant.apple": "Apple plant",
@@ -45,7 +46,7 @@ const TRANSLATIONS = {
     "plant.short.apple": "Apple",
     "plant.short.banana": "Banana",
     "plant.short.orange": "Orange",
-    "plant.rule.apple": "Focus under 20 min",
+    "plant.rule.apple": "Focus 10–19 min",
     "plant.rule.banana": "Focus 20–39 min",
     "plant.rule.orange": "Focus 40+ min",
     "plant.empty": "Empty plot",
@@ -78,6 +79,7 @@ const TRANSLATIONS = {
     "timer.noticeDismiss": "Dismiss notification",
     "timer.farmGrow": "{plant} +1 — now {n}/10",
     "timer.farmHarvest": "🎉 Harvested! Your {fruit} is saved on the farm.",
+    "timer.farmTooShort": "Under 10 min — no plant grew. Try 10 min or more!",
     "streak.title": "Focus streak",
     "streak.locked": "Locked",
     "streak.lockedHint": "Focus 1 hour in total to turn on your streak · {done}/{goal} min",
@@ -115,7 +117,7 @@ const TRANSLATIONS = {
     "step2.title": "Pick a calm sound",
     "step2.copy": "Pick a real sound to study with. You can change it anytime.",
     "step3.copy": "Finish a focus timer to grow your garden. The focus length decides which plant grows:",
-    "step3.grow": "Each finished focus session grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!",
+    "step3.grow": "Each finished focus session of 10+ min grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!",
     "step3.extra": "On the right there is a big study timer with your own minutes, five real sounds, and an Auto day/night theme.",
     "intro.done": "Visit my farm",
     "section.delayed": "Delayed",
@@ -157,10 +159,11 @@ const TRANSLATIONS = {
     "empty.done": "لم تنجز أي مهمة بعد.",
     "count.done": "{done} من {total} منجزة",
     "farm.defaultName": "مزرعتي",
-    "farm.hint": "أنهِ مؤقّت تركيز لتنمو نباتات حقيقية: أقل من 20 دقيقة → تفاح، 20–39 دقيقة → موز، 40 دقيقة أو أكثر → برتقال. 10 مرات = حصاد!",
+    "farm.hint": "أنهِ مؤقّت تركيز لتنمو نباتات حقيقية: 10–19 دقيقة → تفاح، 20–39 دقيقة → موز، 40 دقيقة أو أكثر → برتقال. 10 مرات = حصاد!",
     "farm.harvestCount": "الفواكه: {n}",
     "farm.boardTitle": "تطوّر النباتات",
     "farm.next": "تركيز {minutes} دقيقة → {plant}",
+    "farm.nextNone": "تركيز {minutes} دقيقة → بدون نبتة (تحتاج 10 دقائق أو أكثر)",
     "farm.basket": "الفواكه المحفوظة في مزرعتك",
     "farm.basketItem": "{fruit}: {n}",
     "plant.apple": "نبتة تفاح",
@@ -169,7 +172,7 @@ const TRANSLATIONS = {
     "plant.short.apple": "تفاح",
     "plant.short.banana": "موز",
     "plant.short.orange": "برتقال",
-    "plant.rule.apple": "تركيز أقل من 20 دقيقة",
+    "plant.rule.apple": "تركيز 10–19 دقيقة",
     "plant.rule.banana": "تركيز 20–39 دقيقة",
     "plant.rule.orange": "تركيز 40 دقيقة أو أكثر",
     "plant.empty": "حوض فارغ",
@@ -202,6 +205,7 @@ const TRANSLATIONS = {
     "timer.noticeDismiss": "إغلاق الإشعار",
     "timer.farmGrow": "{plant} +1 — الآن {n}/10",
     "timer.farmHarvest": "🎉 حصاد! {fruit} محفوظة في مزرعتك.",
+    "timer.farmTooShort": "أقل من 10 دقائق — لم تنمُ أي نبتة. جرّب 10 دقائق أو أكثر!",
     "streak.title": "سلسلة التركيز",
     "streak.locked": "مقفلة",
     "streak.lockedHint": "ركّز لمدة ساعة كاملة لتشغيل سلسلتك · {done}/{goal} دقيقة",
@@ -239,7 +243,7 @@ const TRANSLATIONS = {
     "step2.title": "اختر صوتًا هادئًا",
     "step2.copy": "اختر صوتًا حقيقيًا للدراسة معه. يمكنك تغييره في أي وقت.",
     "step3.copy": "أنهِ مؤقّت تركيز لتنمو حديقتك. مدة التركيز هي التي تحدد أي نبتة ستنمو:",
-    "step3.grow": "كل جلسة تركيز منتهية تزيد النبتة +1. أكملها إلى 10/10 فتتحوّل إلى فاكهة تبقى في مزرعتك!",
+    "step3.grow": "كل جلسة تركيز منتهية مدتها 10 دقائق أو أكثر تزيد النبتة +1. أكملها إلى 10/10 فتتحوّل إلى فاكهة تبقى في مزرعتك!",
     "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وخمسة أصوات حقيقية، ومظهر تلقائي للنهار والليل.",
     "intro.done": "زيارة مزرعتي",
     "section.delayed": "متأخرة",
@@ -310,12 +314,14 @@ const SOUND_TRACKS = {
 
 // ---- Plants and fruits ----
 // Finishing a focus timer grows one of three plants, chosen by the focus length:
-//   under 20 min -> apple plant, 20-39 min -> banana plant, 40+ min -> orange plant.
+//   10-19 min -> apple plant, 20-39 min -> banana plant, 40+ min -> orange plant.
+//   Focus sessions under 10 min do not grow any plant (they still add focus time).
 // Each finished focus session upgrades that plant by 1. The plant has 3 visible
 // growth levels (sprout, growing, almost ripe) and at 10/10 it turns into its
 // fruit, which is kept forever in the farm basket. The plant then starts over.
 const PLANT_TYPES = ["apple", "banana", "orange"];
 const PLANT_MAX_UPGRADES = 10;
+const APPLE_MIN_MINUTES = 10; // apple needs 10-19 min of focus; under 10 grows no plant
 
 // Hand-drawn SVG plant art. Stage 0 = bare soil (the seed hole is drawn by CSS),
 // 1 = sprout, 2 = young plant, 3 = full mature plant without any fruit,
@@ -530,8 +536,10 @@ function paintGuideIcons() {
 }
 
 function plantTypeForMinutes(minutes) {
-  if (minutes < 20) return "apple";
-  if (minutes < 40) return "banana";
+  const n = Number(minutes);
+  if (!Number.isFinite(n) || n < APPLE_MIN_MINUTES) return null;
+  if (n < 20) return "apple";
+  if (n < 40) return "banana";
   return "orange";
 }
 
@@ -964,7 +972,7 @@ function updateSoundUI() {
 
 // ---- Farm ----
 // Focus timer sessions grow the garden. Each focus length maps to one plant:
-// under 20 min -> apple, 20-39 min -> banana, 40+ min -> orange.
+// 10-19 min -> apple, 20-39 min -> banana, 40+ min -> orange (under 10 -> no plant).
 // Every finished focus session adds 1 upgrade to its plant. The plant shows
 // three visual levels (sprout, growing, almost ripe). The 10th upgrade turns
 // it into its fruit, which is saved in farm.fruits; that plant then restarts
@@ -1090,7 +1098,12 @@ function showHarvestFx(type) {
 // the finish notice can tell the user.
 function awardFocusSession(minutes) {
   const type = plantTypeForMinutes(minutes);
-  const result = { type, minutes, upgrades: farm.plants[type] + 1, harvested: false };
+  const result = {
+    type,
+    minutes,
+    upgrades: type ? farm.plants[type] + 1 : null,
+    harvested: false,
+  };
 
   // Streak: every finished focus session adds its minutes to the lifetime
   // total. The streak stays locked until 60 minutes are reached in total, then
@@ -1118,13 +1131,15 @@ function awardFocusSession(minutes) {
   };
 
   clearHarvestFx();
-  if (result.upgrades >= PLANT_MAX_UPGRADES) {
-    farm.plants[type] = 0;
-    farm.fruits[type] = toSafeCount(farm.fruits[type]) + 1;
-    result.harvested = true;
-    result.upgrades = 0;
-  } else {
-    farm.plants[type] = result.upgrades;
+  if (type) {
+    if (result.upgrades >= PLANT_MAX_UPGRADES) {
+      farm.plants[type] = 0;
+      farm.fruits[type] = toSafeCount(farm.fruits[type]) + 1;
+      result.harvested = true;
+      result.upgrades = 0;
+    } else {
+      farm.plants[type] = result.upgrades;
+    }
   }
 
   saveFarm();
@@ -1378,7 +1393,9 @@ function renderFarm(animation = {}) {
   }
 
   if (farmNextEl) {
-    farmNextEl.textContent = t("farm.next", { minutes: nextMinutes, plant: t(`plant.${nextType}`) });
+    farmNextEl.textContent = nextType
+      ? t("farm.next", { minutes: nextMinutes, plant: t(`plant.${nextType}`) })
+      : t("farm.nextNone", { minutes: nextMinutes });
   }
 
   if (fruitBasketEl) {
@@ -1509,13 +1526,19 @@ function renderTimerNotice() {
   if (timerNoticeFarm) {
     if (noticeHarvest) {
       timerNoticeFarm.hidden = false;
-      timerNoticeFarm.dataset.kind = noticeHarvest.harvested ? "harvest" : "growth";
-      timerNoticeFarm.textContent = noticeHarvest.harvested
-        ? t("timer.farmHarvest", { fruit: t(`fruit.${noticeHarvest.type}`) })
-        : t("timer.farmGrow", {
-            plant: t(`plant.${noticeHarvest.type}`),
-            n: noticeHarvest.upgrades,
-          });
+      if (!noticeHarvest.type) {
+        // A focus session under 10 minutes adds no plant growth.
+        timerNoticeFarm.dataset.kind = "short";
+        timerNoticeFarm.textContent = t("timer.farmTooShort");
+      } else {
+        timerNoticeFarm.dataset.kind = noticeHarvest.harvested ? "harvest" : "growth";
+        timerNoticeFarm.textContent = noticeHarvest.harvested
+          ? t("timer.farmHarvest", { fruit: t(`fruit.${noticeHarvest.type}`) })
+          : t("timer.farmGrow", {
+              plant: t(`plant.${noticeHarvest.type}`),
+              n: noticeHarvest.upgrades,
+            });
+      }
     } else {
       timerNoticeFarm.hidden = true;
       timerNoticeFarm.textContent = "";
