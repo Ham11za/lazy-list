@@ -1255,23 +1255,29 @@ function renderFarm(animation = {}) {
   const nextMinutes = focusSessionMinutes != null ? focusSessionMinutes : settings.focus;
   const nextType = plantTypeForMinutes(nextMinutes);
 
-  // Garden: six dirt plots (two per plant). Each plot shows a real plant that
-  // grows through three stages; fruit only appears in the harvest moment.
+  // Garden: six dirt plots (two per plant), but only ONE plot of each plant
+  // type grows at a time. The twin plot stays bare soil with its own name sign,
+  // so two apples / bananas / oranges never grow side by side. Fruit only
+  // appears on the growing plot for the harvest moment.
   if (farmPlotsEl) {
+    const growingTypes = new Set(); // one growing plot per plant type, ever
     const plots = PLOT_TYPES.map((type) => {
-      const upgrades = toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1);
-      const level = plantLevelFor(upgrades);
-      const harvestShow = Boolean(harvestFx && harvestFx.type === type);
+      const isGrowingPlot = !growingTypes.has(type);
+      if (isGrowingPlot) growingTypes.add(type);
+      const upgrades = isGrowingPlot ? toSafeCount(farm.plants[type], PLANT_MAX_UPGRADES - 1) : 0;
+      const level = isGrowingPlot ? plantLevelFor(upgrades) : 0;
+      const harvestShow = isGrowingPlot && Boolean(harvestFx && harvestFx.type === type);
       const shownStage = harvestShow ? 4 : level;
 
       const plot = document.createElement("div");
       plot.className =
         `plot plot--${type} stage-${shownStage}` +
+        (isGrowingPlot ? "" : " is-idle") +
         (level >= 3 && !harvestShow ? " is-mature" : "") +
         (harvestShow ? " is-harvested" : "");
       plot.dataset.plant = type;
       plot.dataset.stage = String(shownStage);
-      if (animation.type === type && !animation.harvested) plot.classList.add("is-new");
+      if (isGrowingPlot && animation.type === type && !animation.harvested) plot.classList.add("is-new");
 
       const plantEl = document.createElement("span");
       plantEl.className = "plant";
