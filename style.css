@@ -866,6 +866,93 @@ body {
   100% { transform: scale(1) rotate(0); }
 }
 
+/* Watering can resting on the pond bank, beside the water */
+.watering-can {
+  position: absolute;
+  left: 6px;
+  bottom: 12px;
+  z-index: 2;
+  width: clamp(46px, 16%, 60px);
+  pointer-events: none;
+  transform-origin: 55% 85%;
+  filter: drop-shadow(0 3px 5px rgba(16, 56, 78, 0.3));
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.watering-can svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.farm-water.is-locked .watering-can {
+  filter: grayscale(1) brightness(0.82) opacity(0.68) drop-shadow(0 3px 5px rgba(16, 56, 78, 0.22));
+}
+
+.farm-water.is-ready .watering-can {
+  animation: can-ready 2.6s ease-in-out infinite;
+}
+
+.farm-water.is-ready:hover .watering-can {
+  animation: none;
+  transform: rotate(8deg) translateY(-2px);
+}
+
+@keyframes can-ready {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.can-drops {
+  position: absolute;
+  left: 88%;
+  top: 30%;
+  width: 24px;
+  height: 34px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.can-drops i {
+  position: absolute;
+  width: 5px;
+  height: 7px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #8fe0ff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+  opacity: 0;
+}
+
+.can-drops i:nth-child(1) { left: 0; top: 0; animation-delay: 0.34s; }
+.can-drops i:nth-child(2) { left: 5px; top: -3px; animation-delay: 0.5s; }
+.can-drops i:nth-child(3) { left: 10px; top: 1px; animation-delay: 0.42s; }
+
+.farm-garden.is-watering .watering-can {
+  animation: can-pour 1.25s ease;
+}
+
+.farm-garden.is-watering .can-drops {
+  opacity: 1;
+}
+
+.farm-garden.is-watering .can-drops i {
+  animation: can-pour-drop 0.85s ease-in infinite;
+}
+
+@keyframes can-pour {
+  0% { transform: rotate(0) translateY(0); }
+  18% { transform: rotate(-9deg) translateY(-4px); }
+  38%, 72% { transform: rotate(32deg) translateY(-5px); }
+  100% { transform: rotate(0) translateY(0); }
+}
+
+@keyframes can-pour-drop {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+  18% { opacity: 1; }
+  80% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(16px, 34px) scale(1); }
+}
+
 /* ---- Farm pond: locked until the focus streak is complete ---- */
 .farm-water {
   position: relative;
@@ -875,7 +962,7 @@ body {
   gap: 10px;
   width: 100%;
   min-height: 112px;
-  padding: 14px 42px;
+  padding: 14px 26px 14px 68px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -2427,6 +2514,14 @@ html[dir="rtl"] .timer-display {
 
 :root[data-theme="dark"] .water-icon {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .watering-can {
+  filter: brightness(0.9) saturate(0.92) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-theme="dark"] .farm-water.is-locked .watering-can {
+  filter: grayscale(1) brightness(0.62) saturate(0.6) opacity(0.7) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
 }
 
 :root[data-theme="dark"] .farm-water.is-ready:hover .pond-art {
