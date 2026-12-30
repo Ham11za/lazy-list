@@ -142,7 +142,7 @@ const TRANSLATIONS = {
     "a11y.editTask": "Edit task",
     "character.pick": "Choose your character",
     "character.male": "Milo",
-    "character.female": "Luna",
+    "character.female": "Dana",
     "character.maleTag": "Boy",
     "character.femaleTag": "Girl",
     "character.idle": "Ready when you are!",
@@ -329,7 +329,7 @@ const TRANSLATIONS = {
     "a11y.editTask": "تعديل المهمة",
     "character.pick": "اختر شخصيتك",
     "character.male": "ميلو",
-    "character.female": "لونا",
+    "character.female": "دانا",
     "character.maleTag": "ولد",
     "character.femaleTag": "بنت",
     "character.idle": "بانتظارك!",
@@ -516,7 +516,7 @@ const TRANSLATIONS = {
     "a11y.editTask": "Modifier la tâche",
     "character.pick": "Choisissez votre personnage",
     "character.male": "Milo",
-    "character.female": "Luna",
+    "character.female": "Dana",
     "character.maleTag": "Garçon",
     "character.femaleTag": "Fille",
     "character.idle": "Quand vous voulez !",
@@ -703,7 +703,7 @@ const TRANSLATIONS = {
     "a11y.editTask": "Editar tarefa",
     "character.pick": "Escolha seu personagem",
     "character.male": "Milo",
-    "character.female": "Luna",
+    "character.female": "Dana",
     "character.maleTag": "Menino",
     "character.femaleTag": "Menina",
     "character.idle": "Vamos nessa?",
@@ -1041,7 +1041,7 @@ function paintGuideIcons() {
 }
 
 // ---- Characters ----
-// Two hand-drawn farm companions: Milo (male) and Luna (female). The chosen
+// Two hand-drawn farm companions: Milo (male) and Dana (female). The chosen
 // character lives in `farm.character` and appears in the farm scene, the farm
 // header switch and the first onboarding step. Art uses the same flat vector
 // style as the plants, so it stays crisp on every screen and in the dark theme.
@@ -3727,7 +3727,7 @@ if (farmWaterBtn) {
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
 paintGuideIcons(); // draw the small plant icons in the onboarding guide
-paintCharacterArt(); // draw Milo and Luna in the onboarding picker
+paintCharacterArt(); // draw Milo and Dana in the onboarding picker
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
 // Check the saved login in the background and retry unsent focus sessions.
