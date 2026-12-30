@@ -42,8 +42,12 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS auth_tokens (
   token_hash TEXT PRIMARY KEY,         -- SHA-256 of the login token (never the token itself)
   user_id TEXT NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL          -- token stops working after this time (30 days)
 );
 
 CREATE INDEX IF NOT EXISTS idx_auth_tokens_user
   ON auth_tokens (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires
+  ON auth_tokens (expires_at);

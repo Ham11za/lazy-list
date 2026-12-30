@@ -15,8 +15,9 @@
 //
 // Accounts are username + password. Passwords are never stored in clear:
 // each one is hashed with PBKDF2 (random salt). Login returns a random token
-// and only the SHA-256 of that token is stored in D1. Scores are only added
-// on the server, one small session at a time, with a daily cap.
+// and only the SHA-256 of that token is stored in D1. Tokens are valid for
+// 30 days, and old / expired tokens are cleaned up automatically. Scores are
+// only added on the server, one small session at a time, with a daily cap.
 
 const MAX_MINUTES = 180;
 const MAX_DAILY_MINUTES = 720; // 12 hours a day, counted in UTC days
@@ -24,6 +25,8 @@ const TOP_LIMIT = 10;
 const MIN_PASSWORD = 6;
 const MAX_PASSWORD = 128;
 const PBKDF2_ITERATIONS = 10000;
+const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // a login stays valid for 30 days
+const MAX_TOKENS_PER_USER = 10; // newest logins kept, older ones are dropped
 
 const BANNED_WORDS = [
   "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
@@ -168,10 +171,16 @@ const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS auth_tokens (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
   )`,
-  "CREATE INDEX IF NOT EXISTS idx_auth_tokens_user ON auth_tokens (user_id)",
 ];
+
+function isDuplicateColumnError(err) {
+  const message = String((err && err.message) || err || "").toLowerCase();
+  return message.includes("duplicate column");
+}
+
 let schemaReady = null;
 function ensureSchema(env) {
   if (!schemaReady) {
@@ -179,6 +188,27 @@ function ensureSchema(env) {
       for (const sql of SCHEMA_STATEMENTS) {
         await env.DB.prepare(sql).run();
       }
+      // Databases created before tokens had an expiry date get the new column.
+      try {
+        await env.DB.prepare(
+          "ALTER TABLE auth_tokens ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0"
+        ).run();
+      } catch (err) {
+        if (!isDuplicateColumnError(err)) throw err;
+      }
+      // Tokens issued before this update keep the normal 30-day life, counted
+      // from the moment they were created.
+      await env.DB.prepare(
+        "UPDATE auth_tokens SET expires_at = created_at + ? WHERE expires_at = 0"
+      )
+        .bind(TOKEN_TTL_MS)
+        .run();
+      await env.DB.prepare(
+        "CREATE INDEX IF NOT EXISTS idx_auth_tokens_user ON auth_tokens (user_id)"
+      ).run();
+      await env.DB.prepare(
+        "CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires ON auth_tokens (expires_at)"
+      ).run();
     })().catch((err) => {
       schemaReady = null; // try again on the next request
       throw err;
@@ -207,27 +237,47 @@ function bearerToken(request) {
 }
 
 // Returns the logged-in user for this request, or null when no valid token.
+// A token that has passed its 30-day expiry is deleted and rejected.
 async function authenticate(request, env) {
   const token = bearerToken(request);
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    `SELECT u.id AS id, u.username AS username
+    `SELECT u.id AS id, u.username AS username, t.expires_at AS expires_at
        FROM auth_tokens t JOIN users u ON u.id = t.user_id
       WHERE t.token_hash = ?`
   )
     .bind(tokenHash)
     .first();
   if (!row) return null;
+  if (!(Number(row.expires_at) > Date.now())) {
+    await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
+    return null;
+  }
   return { id: row.id, username: row.username, tokenHash };
 }
 
 async function issueToken(env, userId) {
   const token = randomHex(32);
   const tokenHash = await sha256Hex(token);
-  await env.DB.prepare("INSERT INTO auth_tokens (token_hash, user_id, created_at) VALUES (?, ?, ?)")
-    .bind(tokenHash, userId, Date.now())
-    .run();
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO auth_tokens (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)"
+    ).bind(tokenHash, userId, now, now + TOKEN_TTL_MS),
+    // Cleanup: drop every expired token, then keep only this user's newest logins.
+    env.DB.prepare("DELETE FROM auth_tokens WHERE expires_at <= ?").bind(now),
+    env.DB.prepare(
+      `DELETE FROM auth_tokens
+        WHERE user_id = ?
+          AND token_hash NOT IN (
+            SELECT token_hash FROM auth_tokens
+             WHERE user_id = ?
+             ORDER BY created_at DESC, token_hash DESC
+             LIMIT ?
+          )`
+    ).bind(userId, userId, MAX_TOKENS_PER_USER),
+  ]);
   return token;
 }
 

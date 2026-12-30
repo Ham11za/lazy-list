@@ -20,7 +20,12 @@ a weekly and an all-time top 10.
    should return `{"ok":true,"service":"lazy-list-leaderboard"}`.
 
 No secrets are needed: passwords are stored as PBKDF2-SHA256 hashes with a
-random salt, and login tokens are stored as SHA-256 hashes in D1.
+random salt, and login tokens are stored as SHA-256 hashes in D1. Each token
+is valid for 30 days; logging in again keeps at most the 10 newest tokens per
+account, and expired tokens are cleaned up automatically. Databases created
+before token expiry existed are updated by the Worker itself on the first
+request (`expires_at` is added and existing tokens get 30 days from their
+original `created_at`).
 
 ## API
 
@@ -36,6 +41,7 @@ random salt, and login tokens are stored as SHA-256 hashes in D1.
 
 Rules: usernames 2–16 letters/numbers (spaces, `.`, `_`, `-` allowed; links and a
 few banned words rejected, unique ignoring case); passwords 6–128 characters;
+tokens expire after 30 days (the app asks the user to log in again);
 1–180 minutes per session; at most 720 credited minutes per UTC day; one credit
 per `sessionId`. Scores are only increased by the Worker; the browser never
 sends a total. The weekly board resets every Monday 00:00 UTC.
