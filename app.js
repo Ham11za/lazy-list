@@ -153,9 +153,28 @@ const TRANSLATIONS = {
     "menu.close": "Close menu",
     "menu.timerTitle": "Study timer lengths",
     "menu.dataTitle": "Your data",
-    "menu.resetHint": "Erase your tasks, farm, and settings on this device.",
+    "menu.resetHint": "Erase your tasks, farm, settings, and leaderboard name on this device.",
     "menu.reset": "Reset everything",
     "menu.resetConfirm": "Tap again to erase everything",
+    "leaderboard.title": "Leaderboard",
+    "leaderboard.week": "This week",
+    "leaderboard.all": "All time",
+    "leaderboard.nameLabel": "Your name",
+    "leaderboard.namePlaceholder": "e.g. Sara",
+    "leaderboard.nameHint": "2–16 characters. Leave it empty to stay anonymous.",
+    "leaderboard.nameInvalid": "Use 2–16 letters or numbers, without links.",
+    "leaderboard.nameSaving": "Saving…",
+    "leaderboard.nameSaved": "Name saved",
+    "leaderboard.nameOffline": "Couldn't save the name right now.",
+    "leaderboard.loading": "Loading…",
+    "leaderboard.error": "Couldn't load the leaderboard. Check your connection and try again.",
+    "leaderboard.retry": "Try again",
+    "leaderboard.empty": "No one is on the board yet. Be the first!",
+    "leaderboard.anonymous": "Anonymous",
+    "leaderboard.yourRank": "Your rank: #{rank} · {minutes} min",
+    "leaderboard.unranked": "Finish a focus session to join the board.",
+    "leaderboard.minShort": "min",
+    "leaderboard.streakTitle": "Day streak",
   },
   ar: {
     "app.title": "Lazy List — المهام",
@@ -301,9 +320,28 @@ const TRANSLATIONS = {
     "menu.close": "أغلق القائمة",
     "menu.timerTitle": "مدة مؤقت الدراسة",
     "menu.dataTitle": "بياناتك",
-    "menu.resetHint": "امسح مهامك ومزرعتك وإعداداتك من هذا الجهاز.",
+    "menu.resetHint": "امسح مهامك ومزرعتك وإعداداتك واسمك في المتصدرين من هذا الجهاز.",
     "menu.reset": "إعادة تعيين كل شيء",
     "menu.resetConfirm": "اضغط مرة أخرى لمسح كل شيء",
+    "leaderboard.title": "المتصدرون",
+    "leaderboard.week": "هذا الأسبوع",
+    "leaderboard.all": "كل الأوقات",
+    "leaderboard.nameLabel": "اسمك",
+    "leaderboard.namePlaceholder": "مثلًا: سارة",
+    "leaderboard.nameHint": "من حرفين إلى 16 حرفًا. اتركه فارغًا للبقاء مجهولًا.",
+    "leaderboard.nameInvalid": "استخدم من حرفين إلى 16 حرفًا أو رقمًا، بدون روابط.",
+    "leaderboard.nameSaving": "جارٍ الحفظ…",
+    "leaderboard.nameSaved": "تم حفظ الاسم",
+    "leaderboard.nameOffline": "تعذّر حفظ الاسم الآن.",
+    "leaderboard.loading": "جارٍ التحميل…",
+    "leaderboard.error": "تعذّر تحميل المتصدرين. تحقق من اتصالك وحاول مرة أخرى.",
+    "leaderboard.retry": "حاول مرة أخرى",
+    "leaderboard.empty": "لا أحد على القائمة بعد. كن الأول!",
+    "leaderboard.anonymous": "مجهول",
+    "leaderboard.yourRank": "ترتيبك: #{rank} · {minutes} دقيقة",
+    "leaderboard.unranked": "أكمل جلسة تركيز لتدخل القائمة.",
+    "leaderboard.minShort": "دقيقة",
+    "leaderboard.streakTitle": "سلسلة الأيام",
   },
   fr: {
     "app.title": "Lazy List — À faire",
@@ -449,9 +487,28 @@ const TRANSLATIONS = {
     "menu.close": "Fermer le menu",
     "menu.timerTitle": "Durées du minuteur d'étude",
     "menu.dataTitle": "Vos données",
-    "menu.resetHint": "Effacez vos tâches, votre ferme et vos réglages sur cet appareil.",
+    "menu.resetHint": "Effacez vos tâches, votre ferme, vos réglages et votre nom au classement sur cet appareil.",
     "menu.reset": "Tout réinitialiser",
     "menu.resetConfirm": "Appuyez encore pour tout effacer",
+    "leaderboard.title": "Classement",
+    "leaderboard.week": "Cette semaine",
+    "leaderboard.all": "Depuis le début",
+    "leaderboard.nameLabel": "Votre nom",
+    "leaderboard.namePlaceholder": "ex. Sara",
+    "leaderboard.nameHint": "2 à 16 caractères. Laissez vide pour rester anonyme.",
+    "leaderboard.nameInvalid": "Utilisez 2 à 16 lettres ou chiffres, sans liens.",
+    "leaderboard.nameSaving": "Enregistrement…",
+    "leaderboard.nameSaved": "Nom enregistré",
+    "leaderboard.nameOffline": "Impossible d'enregistrer le nom pour le moment.",
+    "leaderboard.loading": "Chargement…",
+    "leaderboard.error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
+    "leaderboard.retry": "Réessayer",
+    "leaderboard.empty": "Personne n'est encore au classement. Soyez le premier !",
+    "leaderboard.anonymous": "Anonyme",
+    "leaderboard.yourRank": "Votre rang : #{rank} · {minutes} min",
+    "leaderboard.unranked": "Terminez une session de concentration pour rejoindre le classement.",
+    "leaderboard.minShort": "min",
+    "leaderboard.streakTitle": "Série de jours",
   },
   pt: {
     "app.title": "Lazy List — Tarefas",
@@ -597,9 +654,28 @@ const TRANSLATIONS = {
     "menu.close": "Fechar o menu",
     "menu.timerTitle": "Durações do timer de estudo",
     "menu.dataTitle": "Seus dados",
-    "menu.resetHint": "Apague suas tarefas, sua fazenda e suas configurações neste dispositivo.",
+    "menu.resetHint": "Apague suas tarefas, sua fazenda, suas configurações e seu nome no ranking neste dispositivo.",
     "menu.reset": "Redefinir tudo",
     "menu.resetConfirm": "Toque novamente para apagar tudo",
+    "leaderboard.title": "Classificação",
+    "leaderboard.week": "Esta semana",
+    "leaderboard.all": "Todo o período",
+    "leaderboard.nameLabel": "Seu nome",
+    "leaderboard.namePlaceholder": "ex.: Sara",
+    "leaderboard.nameHint": "De 2 a 16 caracteres. Deixe vazio para ficar anônimo.",
+    "leaderboard.nameInvalid": "Use de 2 a 16 letras ou números, sem links.",
+    "leaderboard.nameSaving": "Salvando…",
+    "leaderboard.nameSaved": "Nome salvo",
+    "leaderboard.nameOffline": "Não foi possível salvar o nome agora.",
+    "leaderboard.loading": "Carregando…",
+    "leaderboard.error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
+    "leaderboard.retry": "Tentar novamente",
+    "leaderboard.empty": "Ninguém no ranking ainda. Seja o primeiro!",
+    "leaderboard.anonymous": "Anônimo",
+    "leaderboard.yourRank": "Sua posição: #{rank} · {minutes} min",
+    "leaderboard.unranked": "Conclua uma sessão de foco para entrar no ranking.",
+    "leaderboard.minShort": "min",
+    "leaderboard.streakTitle": "Sequência de dias",
   },
 };
 
@@ -618,6 +694,8 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 
 const SETTINGS_KEY = "lazy-list-settings";
 const TIMER_KEY = "lazy-list-timer";
+const PROFILE_KEY = "lazy-list-profile";
+const LEADERBOARD_API = "https://lazy-list-api.itismehamza65232.workers.dev";
 const DATA_VERSION_KEY = "lazy-list-data-version";
 const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data once
 
@@ -1077,6 +1155,12 @@ const menuOpenBtn = document.getElementById("menu-open");
 const menuCloseBtn = document.getElementById("menu-close");
 const resetDataBtn = document.getElementById("reset-data");
 
+const boardTabs = document.querySelectorAll(".board-tab");
+const boardListEl = document.getElementById("board-list");
+const boardMeEl = document.getElementById("board-me");
+const playerNameInput = document.getElementById("player-name");
+const playerNameStatus = document.getElementById("player-name-status");
+
 // ---- State ----
 // Each task looks like:
 // { id: "abc123", text: "Buy milk", done: false, due: "2026-12-31" | null, created: "2026-12-29" }
@@ -1101,6 +1185,15 @@ let noticeHarvest = null; // { type, harvested, upgrades } for the farm line in 
 let noticeTimeoutId = null;
 let menuResetArmed = false; // first click on "Reset everything" only arms the button
 let menuResetTimer = null;
+
+let profile = loadProfile(); // { secret, name, nameSynced, pending } for the public leaderboard
+let boardRange = "week"; // "week" | "all"
+let boardState = "idle"; // "idle" | "loading" | "loaded" | "error"
+let boardData = null;
+let boardRequestId = 0; // ignores replies from an older request / before a reset
+let pendingFlush = null; // promise while queued sessions are being sent
+let nameStatusKey = ""; // translation key shown under the name field
+let nameStatusKind = ""; // "" | "saving" | "saved" | "error"
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -2119,6 +2212,7 @@ function finishTimerPeriod(finishedMode) {
     // user may have typed while it was counting down.
     const minutes = focusSessionMinutes != null ? focusSessionMinutes : getTimerMinutes("focus");
     const harvest = awardFocusSession(minutes);
+    submitFocusSession(minutes); // credit the leaderboard in the background
     focusSessionMinutes = null;
     timerMode = "break";
     remainingSeconds = getTimerMinutes("break") * 60;
@@ -2428,6 +2522,346 @@ function applyLanguage(lang) {
   if (noticeFinishedMode) renderTimerNotice();
   applyTheme();
   syncResetButton();
+  renderNameStatus();
+  renderLeaderboard();
+}
+
+// ---- Leaderboard: device profile + API ----
+// Each browser gets a random secret kept in localStorage. Only the server
+// stores its hash; the browser never sends a total, just finished sessions.
+
+function isSecretValue(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{32,128}$/.test(value);
+}
+
+function isSessionIdValue(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(value);
+}
+
+function randomHex(bytes) {
+  const arr = new Uint8Array(bytes);
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    window.crypto.getRandomValues(arr);
+  } else {
+    for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function loadProfile() {
+  const fresh = () => ({ secret: "", name: "", nameSynced: true, pending: [] });
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== "object") return fresh();
+    const pending = Array.isArray(parsed.pending)
+      ? parsed.pending
+          .filter((item) => {
+            const m = item && Number(item.minutes);
+            return (
+              item &&
+              isSessionIdValue(item.sessionId) &&
+              Number.isFinite(m) &&
+              m >= MIN_MINUTES &&
+              m <= MAX_MINUTES
+            );
+          })
+          .map((item) => ({ sessionId: item.sessionId, minutes: Math.round(Number(item.minutes)) }))
+          .slice(-50)
+      : [];
+    return {
+      secret: isSecretValue(parsed.secret) ? parsed.secret : "",
+      name: typeof parsed.name === "string" ? parsed.name.trim().slice(0, 16) : "",
+      nameSynced: parsed.nameSynced !== false,
+      pending,
+    };
+  } catch {
+    return fresh();
+  }
+}
+
+function saveProfile() {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function ensureProfileSecret() {
+  if (!profile.secret) {
+    profile.secret = randomHex(32);
+    saveProfile();
+  }
+  return profile.secret;
+}
+
+function apiRequest(path, options = {}) {
+  if (typeof fetch !== "function") return Promise.reject(new Error("no_fetch"));
+  const init = { method: options.method || "GET", headers: {} };
+  if (options.body !== undefined) {
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(options.body);
+  }
+  return fetch(LEADERBOARD_API + path, init).then((res) =>
+    res
+      .json()
+      .catch(() => ({}))
+      .then((data) => {
+        if (!res.ok || !data || data.ok !== true) {
+          const err = new Error((data && data.error) || "http_error");
+          err.code = (data && data.error) || "http_error";
+          throw err;
+        }
+        return data;
+      })
+  );
+}
+
+let namePattern = null;
+try {
+  namePattern = new RegExp("^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*$", "u");
+} catch {
+  namePattern = /^[A-Za-z0-9][A-Za-z0-9 ._-]*$/;
+}
+
+function validatePlayerName(raw) {
+  const name = String(raw == null ? "" : raw)
+    .replace(/\s+/g, " ")
+    .trim();
+  if (name === "") return { ok: true, name: "" };
+  if (name.length < 2 || name.length > 16) return { ok: false, name };
+  if (!namePattern.test(name)) return { ok: false, name };
+  if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) return { ok: false, name };
+  return { ok: true, name };
+}
+
+// Credit one finished focus session. It is queued on the device first, so a
+// dropped connection never loses it; the queue is retried on the next visit.
+function submitFocusSession(minutes) {
+  const rounded = Math.round(Number(minutes));
+  if (!Number.isFinite(rounded) || rounded < MIN_MINUTES || rounded > MAX_MINUTES) return;
+  ensureProfileSecret();
+  profile.pending.push({ sessionId: randomHex(16), minutes: rounded });
+  if (profile.pending.length > 50) profile.pending = profile.pending.slice(-50);
+  saveProfile();
+  flushPendingSessions();
+}
+
+function flushPendingSessions() {
+  if (pendingFlush) return pendingFlush;
+  if (!profile.secret || profile.pending.length === 0) return Promise.resolve();
+  const item = profile.pending[0];
+  const payload = {
+    secret: profile.secret,
+    sessionId: item.sessionId,
+    minutes: item.minutes,
+    name: profile.name,
+    streak: farm.streak ? farm.streak.days : 0,
+  };
+  const activeProfile = profile; // a full reset replaces this object
+  pendingFlush = apiRequest("/session", { method: "POST", body: payload })
+    .then((data) => {
+      if (profile !== activeProfile) return null; // reset happened while sending
+      pendingFlush = null;
+      profile.pending = profile.pending.filter((p) => p.sessionId !== item.sessionId);
+      if (data && data.player && profile.name && data.player.name === profile.name) {
+        profile.nameSynced = true;
+      }
+      saveProfile();
+      if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
+      return flushPendingSessions();
+    })
+    .catch((err) => {
+      if (profile !== activeProfile) return null;
+      pendingFlush = null;
+      const code = err && err.code;
+      if (code === "bad_minutes" || code === "bad_session" || code === "bad_secret" || code === "daily_limit") {
+        // The server will never accept this one: drop it so it cannot block the queue.
+        profile.pending = profile.pending.filter((p) => p.sessionId !== item.sessionId);
+        saveProfile();
+        return flushPendingSessions();
+      }
+      // Network problem: keep the session queued and try again later.
+      return null;
+    });
+  return pendingFlush;
+}
+
+function syncPendingName() {
+  if (!profile.secret || profile.nameSynced) return Promise.resolve();
+  const activeProfile = profile;
+  return apiRequest("/profile", { method: "POST", body: { secret: profile.secret, name: profile.name } })
+    .then(() => {
+      if (profile !== activeProfile) return;
+      profile.nameSynced = true;
+      saveProfile();
+    })
+    .catch((err) => {
+      if (profile !== activeProfile) return;
+      if (err && err.code === "invalid_name") {
+        profile.nameSynced = true;
+        saveProfile();
+      }
+    });
+}
+
+function setNameStatus(key, kind = "") {
+  nameStatusKey = key;
+  nameStatusKind = kind;
+  renderNameStatus();
+}
+
+function renderNameStatus() {
+  if (!playerNameStatus) return;
+  playerNameStatus.textContent = nameStatusKey ? t(nameStatusKey) : "";
+  playerNameStatus.className = "board-name-status" + (nameStatusKind ? ` is-${nameStatusKind}` : "");
+}
+
+function handlePlayerNameChange() {
+  if (!playerNameInput) return;
+  const result = validatePlayerName(playerNameInput.value);
+  if (!result.ok) {
+    playerNameInput.setAttribute("aria-invalid", "true");
+    setNameStatus("leaderboard.nameInvalid", "error");
+    return;
+  }
+  playerNameInput.removeAttribute("aria-invalid");
+  playerNameInput.value = result.name;
+  if (profile.name === result.name && profile.nameSynced) {
+    setNameStatus("", "");
+    return;
+  }
+  if (profile.name !== result.name) profile.nameSynced = false;
+  profile.name = result.name;
+  saveProfile();
+  const secret = ensureProfileSecret();
+  const activeProfile = profile;
+  setNameStatus("leaderboard.nameSaving", "saving");
+  apiRequest("/profile", { method: "POST", body: { secret, name: profile.name } })
+    .then(() => {
+      if (profile !== activeProfile) return;
+      profile.nameSynced = true;
+      saveProfile();
+      if (profile.name === result.name) setNameStatus("leaderboard.nameSaved", "saved");
+      if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
+    })
+    .catch((err) => {
+      if (profile !== activeProfile || profile.name !== result.name) return;
+      if (err && err.code === "invalid_name") {
+        profile.nameSynced = true;
+        saveProfile();
+        setNameStatus("leaderboard.nameInvalid", "error");
+      } else {
+        setNameStatus("leaderboard.nameOffline", "error");
+      }
+    });
+}
+
+function boardMessage(text) {
+  const p = document.createElement("p");
+  p.className = "board-message";
+  p.textContent = text;
+  return p;
+}
+
+function loadLeaderboard(range = boardRange, options = {}) {
+  if (!boardListEl) return Promise.resolve();
+  boardRange = range === "all" ? "all" : "week";
+  const requestId = ++boardRequestId;
+  const silent = Boolean(options.silent) && boardState === "loaded";
+  if (!silent) {
+    boardState = "loading";
+    boardData = null;
+  }
+  renderLeaderboard();
+  let query = `/leaderboard?range=${boardRange}`;
+  if (profile.secret) query += `&secret=${encodeURIComponent(profile.secret)}`;
+  return apiRequest(query)
+    .then((data) => {
+      if (requestId !== boardRequestId) return;
+      boardState = "loaded";
+      boardData = data;
+      renderLeaderboard();
+    })
+    .catch(() => {
+      if (requestId !== boardRequestId) return;
+      if (silent) return; // keep showing the last good board
+      boardState = "error";
+      boardData = null;
+      renderLeaderboard();
+    });
+}
+
+function renderLeaderboard() {
+  if (!boardListEl) return;
+  boardTabs.forEach((btn) => {
+    const active = btn.dataset.boardRange === boardRange;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  boardListEl.replaceChildren();
+
+  if (boardState === "loading") {
+    boardListEl.append(boardMessage(t("leaderboard.loading")));
+  } else if (boardState === "error") {
+    const wrap = document.createElement("div");
+    wrap.className = "board-message";
+    const p = document.createElement("p");
+    p.textContent = t("leaderboard.error");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "board-retry";
+    retry.textContent = t("leaderboard.retry");
+    retry.addEventListener("click", () => loadLeaderboard(boardRange));
+    wrap.append(p, retry);
+    boardListEl.append(wrap);
+  } else if (boardState === "loaded" && boardData) {
+    const top = Array.isArray(boardData.top) ? boardData.top : [];
+    if (top.length === 0) {
+      boardListEl.append(boardMessage(t("leaderboard.empty")));
+    } else {
+      const rows = document.createElement("ol");
+      rows.className = "board-rows";
+      top.forEach((row, index) => {
+        const li = document.createElement("li");
+        li.className = "board-row";
+        const rank = document.createElement("span");
+        rank.className = "board-rank";
+        rank.textContent = String(index + 1);
+        const player = document.createElement("span");
+        player.className = "board-player" + (row.name ? "" : " is-anonymous");
+        player.textContent = row.name || t("leaderboard.anonymous");
+        const meta = document.createElement("span");
+        meta.className = "board-meta";
+        const minutes = document.createElement("span");
+        minutes.textContent = `${row.minutes} ${t("leaderboard.minShort")}`;
+        meta.append(minutes);
+        if (row.streak > 0) {
+          const streak = document.createElement("span");
+          streak.className = "board-streak";
+          streak.textContent = `🔥 ${row.streak}`;
+          streak.title = t("leaderboard.streakTitle");
+          meta.append(streak);
+        }
+        li.append(rank, player, meta);
+        rows.append(li);
+      });
+      boardListEl.append(rows);
+    }
+  }
+
+  if (boardMeEl) {
+    let meText = "";
+    if (boardState === "loaded" && boardData) {
+      meText =
+        boardData.me && boardData.me.rank
+          ? t("leaderboard.yourRank", { rank: boardData.me.rank, minutes: boardData.me.minutes })
+          : t("leaderboard.unranked");
+    }
+    boardMeEl.textContent = meText;
+    boardMeEl.hidden = !meText;
+  }
 }
 
 // ---- Settings menu ----
@@ -2454,7 +2888,15 @@ function openMenu() {
   document.body.classList.add("is-menu-open");
   if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "true");
   disarmResetButton();
+  if (playerNameInput) {
+    playerNameInput.value = profile.name;
+    playerNameInput.removeAttribute("aria-invalid");
+  }
+  setNameStatus("", "");
   if (menuCloseBtn) menuCloseBtn.focus();
+  loadLeaderboard(boardRange);
+  flushPendingSessions();
+  syncPendingName();
 }
 
 function closeMenu() {
@@ -2482,13 +2924,25 @@ function resetEverything() {
   if (farmGardenEl) farmGardenEl.classList.remove("is-watering");
   if (farmWaterBtn) farmWaterBtn.classList.remove("is-watering");
   try {
-    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY].forEach((k) => localStorage.removeItem(k));
+    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, PROFILE_KEY].forEach((k) => localStorage.removeItem(k));
   } catch {
     // ignore storage errors
   }
   tasks = [];
   farm = loadFarm();
   settings = loadSettings();
+  profile = loadProfile();
+  boardRange = "week";
+  boardState = "idle";
+  boardData = null;
+  boardRequestId += 1; // ignore any leaderboard reply still on its way
+  pendingFlush = null;
+  nameStatusKey = "";
+  nameStatusKind = "";
+  if (playerNameInput) {
+    playerNameInput.value = "";
+    playerNameInput.removeAttribute("aria-invalid");
+  }
   currentTopic = "today";
   todayFilter = "active";
   taskErrorKey = null;
@@ -2969,6 +3423,28 @@ if (resetDataBtn) {
   });
 }
 
+// ---- Events: leaderboard ----
+
+boardTabs.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    loadLeaderboard(btn.dataset.boardRange);
+  });
+});
+
+if (playerNameInput) {
+  playerNameInput.addEventListener("change", handlePlayerNameChange);
+  playerNameInput.addEventListener("input", () => {
+    playerNameInput.removeAttribute("aria-invalid");
+    if (nameStatusKey) setNameStatus("", "");
+  });
+}
+
+window.addEventListener("online", () => {
+  flushPendingSessions();
+  syncPendingName();
+  if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
+});
+
 // ---- Events: language ----
 
 // Top-bar switch: changes the language at any time and saves the choice
@@ -3004,6 +3480,9 @@ paintGuideIcons(); // draw the small plant icons in the onboarding guide
 paintCharacterArt(); // draw Milo and Luna in the onboarding picker
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
+// Retry any focus sessions (or a name) that could not be sent last time.
+flushPendingSessions();
+syncPendingName();
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset).
 // Re-render the streak too, so a missed day shows up without a reload.

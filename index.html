@@ -48,7 +48,7 @@
       <span id="sky-label" class="sky-label">Auto · Day</span>
       <span id="sky-clock" class="sky-clock">--:--</span>
     </div>
-    <!-- All settings (language, character, appearance, sounds, timer lengths, data) live in one menu -->
+    <!-- All settings (language, character, appearance, sounds, timer lengths, leaderboard, data) live in one menu -->
     <button
       type="button"
       id="menu-open"
@@ -341,7 +341,7 @@
     </aside>
   </main>
 
-  <!-- ===== Settings menu: language, character, appearance, sounds, timer lengths, data ===== -->
+  <!-- ===== Settings menu: language, character, appearance, sounds, timer lengths, leaderboard, data ===== -->
   <div id="app-menu" class="menu-overlay" hidden>
     <div class="menu-backdrop" data-menu-close></div>
     <section class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
@@ -450,10 +450,39 @@
           </div>
         </section>
 
-        <!-- 6. Data -->
+        <!-- 6. Leaderboard -->
+        <section class="menu-section menu-section--board" aria-labelledby="menu-board-title">
+          <h3 id="menu-board-title"><span aria-hidden="true">🏆</span> <span data-i18n="leaderboard.title">Leaderboard</span></h3>
+          <div class="board-tabs" role="group" data-i18n-aria-label="leaderboard.title" aria-label="Leaderboard">
+            <button type="button" class="board-tab is-active" data-board-range="week" aria-pressed="true" data-i18n="leaderboard.week">This week</button>
+            <button type="button" class="board-tab" data-board-range="all" aria-pressed="false" data-i18n="leaderboard.all">All time</button>
+          </div>
+          <div id="board-list" class="board-list" aria-live="polite"></div>
+          <p id="board-me" class="board-me" hidden></p>
+          <div class="board-name">
+            <label for="player-name" data-i18n="leaderboard.nameLabel">Your name</label>
+            <input
+              id="player-name"
+              type="text"
+              maxlength="16"
+              dir="auto"
+              autocomplete="nickname"
+              spellcheck="false"
+              placeholder="e.g. Sara"
+              data-i18n-placeholder="leaderboard.namePlaceholder"
+              aria-describedby="player-name-hint player-name-status"
+              data-i18n-aria-label="leaderboard.nameLabel"
+              aria-label="Your name"
+            />
+            <p id="player-name-hint" class="board-name-hint" data-i18n="leaderboard.nameHint">2–16 characters. Leave it empty to stay anonymous.</p>
+            <p id="player-name-status" class="board-name-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- 7. Data -->
         <section class="menu-section menu-section--data" aria-labelledby="menu-data-title">
           <h3 id="menu-data-title" data-i18n="menu.dataTitle">Your data</h3>
-          <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, and settings on this device.</p>
+          <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, settings, and leaderboard name on this device.</p>
           <button type="button" id="reset-data" class="menu-danger-btn" data-armed="false">Reset everything</button>
         </section>
       </div>
