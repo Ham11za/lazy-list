@@ -4,8 +4,9 @@
 // render() rebuilds the list from the array, so the screen always matches the data.
 
 // ---- Languages ----
-// Every visible text lives in this dictionary. English is the fallback, Arabic
-// is the second language. `t("key")` returns the text for the active language.
+// Every visible text lives in this dictionary. English is the fallback and the
+// app ships with Arabic, French and Portuguese (Brazil). `t("key")` returns the
+// text for the active language.
 
 const TRANSLATIONS = {
   en: {
@@ -139,6 +140,14 @@ const TRANSLATIONS = {
     "a11y.markDone": "Mark task as done",
     "a11y.deleteTask": "Delete task",
     "a11y.editTask": "Edit task",
+    "character.pick": "Choose your character",
+    "character.male": "Milo",
+    "character.female": "Luna",
+    "character.maleTag": "Boy",
+    "character.femaleTag": "Girl",
+    "character.idle": "Ready when you are!",
+    "character.focus": "You've got this!",
+    "character.rest": "Enjoy your break!",
   },
   ar: {
     "app.title": "Lazy List — المهام",
@@ -271,6 +280,294 @@ const TRANSLATIONS = {
     "a11y.markDone": "تحديد المهمة كمنجزة",
     "a11y.deleteTask": "حذف المهمة",
     "a11y.editTask": "تعديل المهمة",
+    "character.pick": "اختر شخصيتك",
+    "character.male": "ميلو",
+    "character.female": "لونا",
+    "character.maleTag": "ولد",
+    "character.femaleTag": "بنت",
+    "character.idle": "بانتظارك!",
+    "character.focus": "بالتوفيق!",
+    "character.rest": "استراحة سعيدة!",
+  },
+  fr: {
+    "app.title": "Lazy List — À faire",
+    "app.subtitle": "Sortez tout de votre tête.",
+    "topbar.skyTitle": "Auto suit votre heure locale : jour de 6:00 à 18:00, nuit ensuite",
+    "topbar.appearance": "Apparence",
+    "lang.label": "Langue",
+    "theme.auto": "Auto",
+    "theme.day": "☀️ Jour",
+    "theme.night": "🌙 Nuit",
+    "tasks.newLabel": "Nouvelle tâche",
+    "tasks.placeholder": "Que faut-il faire ?",
+    "tasks.dueLabel": "Date d'échéance",
+    "tasks.dueTitle": "Choisissez une date pour cette tâche à venir",
+    "tasks.add": "Ajouter",
+    "tasks.placeholderUpcoming": "Qu'est-ce qui arrive bientôt ?",
+    "tasks.placeholderDelayed": "Ajouter une tâche pour aujourd'hui…",
+    "tasks.dateRequired": "Choisissez une date pour cette tâche à venir.",
+    "tasks.dateFuture": "Les tâches à venir doivent avoir une date après aujourd'hui.",
+    "topics.label": "Sections des tâches",
+    "topic.today": "Aujourd'hui",
+    "topic.upcoming": "À venir",
+    "topic.delayed": "En retard",
+    "todayTabs.label": "Tâches d'aujourd'hui",
+    "today.active": "En cours",
+    "today.done": "Terminées",
+    "tasks.clear": "Effacer les terminées",
+    "task.edit": "modifier",
+    "empty.initial": "Rien pour l'instant — ajoutez votre première tâche ci-dessus.",
+    "empty.active": "Aucune tâche active pour aujourd'hui. Beau travail !",
+    "empty.done": "Rien de terminé pour l'instant.",
+    "empty.upcoming": "Aucune tâche à venir — ajoutez-en une avec une date ci-dessus.",
+    "empty.delayed": "Rien en retard — vous êtes à jour !",
+    "count.done": "{done} sur {total} terminées",
+    "farm.defaultName": "Ma ferme",
+    "farm.hint": "Terminez un minuteur de concentration pour faire pousser de vraies plantes : 10–19 min → pommier, 20–39 min → bananier, 40 min et plus → oranger. 10 sessions = récolte !",
+    "farm.harvestCount": "Fruits : {n}",
+    "farm.boardTitle": "Développement des plantes",
+    "farm.next": "Concentration {minutes} min → {plant}",
+    "farm.nextNone": "Concentration {minutes} min → aucune plante (minimum 10 min)",
+    "farm.basket": "Fruits conservés dans votre ferme",
+    "farm.basketItem": "{fruit} : {n}",
+    "plant.apple": "Pommier",
+    "plant.banana": "Bananier",
+    "plant.orange": "Oranger",
+    "plant.short.apple": "Pomme",
+    "plant.short.banana": "Banane",
+    "plant.short.orange": "Orange",
+    "plant.rule.apple": "Concentration 10–19 min",
+    "plant.rule.banana": "Concentration 20–39 min",
+    "plant.rule.orange": "Concentration 40 min et +",
+    "plant.empty": "Emplacement vide",
+    "plant.level1": "Niveau 1 · Pousse",
+    "plant.level2": "Niveau 2 · En croissance",
+    "plant.level3": "Niveau 3 · Presque mûre",
+    "plant.reward": "À 10/10 → {fruit}",
+    "plant.harvested": "Récolté · dans votre panier",
+    "plant.progress": "Croissance : {plant}",
+    "fruit.apple": "pomme",
+    "fruit.banana": "banane",
+    "fruit.orange": "orange",
+    "timer.title": "Minuteur d'étude",
+    "timer.modesLabel": "Mode du minuteur",
+    "timer.focus": "Concentration",
+    "timer.break": "Pause",
+    "timer.focusBtn": "Concentration {n}",
+    "timer.breakBtn": "Pause {n}",
+    "timer.start": "Démarrer",
+    "timer.pause": "Mettre en pause",
+    "timer.reset": "Réinitialiser",
+    "timer.durationLabel": "Durée du minuteur en minutes",
+    "timer.focusMinutesAria": "Minutes de concentration",
+    "timer.breakMinutesAria": "Minutes de pause",
+    "timer.minutes": "min",
+    "timer.focusDoneTitle": "Session de concentration terminée !",
+    "timer.breakStarted": "La pause a commencé automatiquement — {minutes} min. Étirez-vous et détendez-vous.",
+    "timer.breakDoneTitle": "La pause est terminée !",
+    "timer.cycleDone": "Minuteur arrêté — appuyez sur Démarrer pour un nouveau cycle.",
+    "timer.noticeDismiss": "Fermer la notification",
+    "timer.farmGrow": "{plant} +1 — maintenant {n}/10",
+    "timer.farmHarvest": "🎉 Récolte ! Votre {fruit} est conservée dans la ferme.",
+    "timer.farmTooShort": "Moins de 10 min — aucune plante n'a poussé. Essayez 10 min ou plus !",
+    "streak.title": "Série de concentration",
+    "streak.locked": "Verrouillée",
+    "streak.lockedHint": "Concentrez-vous 1 heure au total pour activer votre série · {done}/{goal} min",
+    "streak.day": "1 jour",
+    "streak.days": "{n} jours",
+    "streak.keepToday": "Vous vous êtes concentré aujourd'hui — gardez la flamme demain !",
+    "streak.keepTomorrow": "Concentrez-vous aujourd'hui pour garder votre série.",
+    "streak.broken": "Série interrompue — terminez une session de concentration aujourd'hui pour recommencer.",
+    "streak.aria": "Progression de la série de concentration",
+    "water.title": "Étang de la ferme",
+    "water.lockedHint": "Terminez votre série pour débloquer l'eau · {done}/{goal} min",
+    "water.readyHint": "Arrosez vos plantes",
+    "water.wateredToday": "Plantes arrosées aujourd'hui — revenez demain",
+    "songs.title": "Sons apaisants",
+    "songs.toggleOn": "🔊 Son activé",
+    "songs.toggleOff": "🔇 Son coupé",
+    "songs.hint": "Touchez un son pour étudier avec.",
+    "songs.playing": "Lecture : {name}",
+    "songs.credits": "Vrais enregistrements · Crédits des sons",
+    "sound.rain": "Pluie",
+    "sound.ocean": "Océan",
+    "sound.fire": "Bois en feu",
+    "sound.8hz": "8 Hz",
+    "sound.8hzHint": "Onde thêta binaurale de 8 Hz — idéale au casque",
+    "sound.night": "Nuit",
+    "onboarding.label": "Configuration de la ferme",
+    "onboarding.step1": "Étape 1 sur 3",
+    "onboarding.step2": "Étape 2 sur 3",
+    "onboarding.step3": "Étape 3 sur 3",
+    "step1.title": "Nommez votre ferme",
+    "step1.copy": "Bienvenue sur Lazy List ! Terminez des minuteurs de concentration pour faire pousser votre ferme. Comment l'appeler ?",
+    "farmName.placeholder": "ex. Bosquet de cèdres",
+    "farmName.aria": "Nom de la ferme",
+    "general.continue": "Continuer",
+    "step2.title": "Choisissez un son apaisant",
+    "step2.copy": "Choisissez un vrai son pour étudier. Vous pouvez le changer à tout moment.",
+    "step3.copy": "Terminez un minuteur de concentration pour faire pousser votre jardin. La durée de concentration décide de la plante :",
+    "step3.grow": "Chaque session de concentration terminée de 10 min ou plus fait pousser cette plante +1. Atteignez 10/10 et elle devient un fruit qui reste dans votre ferme !",
+    "step3.extra": "À droite, un grand minuteur d'étude avec vos propres minutes, cinq vrais sons et un thème Auto jour/nuit.",
+    "intro.done": "Voir ma ferme",
+    "meta.overdue": "En retard · {date}",
+    "meta.dueToday": "Pour aujourd'hui",
+    "meta.due": "Pour le {date}",
+    "sky.autoDay": "Auto · Jour",
+    "sky.autoNight": "Auto · Nuit",
+    "sky.dayMode": "Mode jour",
+    "sky.nightMode": "Mode nuit",
+    "a11y.markDone": "Marquer la tâche comme terminée",
+    "a11y.deleteTask": "Supprimer la tâche",
+    "a11y.editTask": "Modifier la tâche",
+    "character.pick": "Choisissez votre personnage",
+    "character.male": "Milo",
+    "character.female": "Luna",
+    "character.maleTag": "Garçon",
+    "character.femaleTag": "Fille",
+    "character.idle": "Quand vous voulez !",
+    "character.focus": "Vous allez y arriver !",
+    "character.rest": "Profitez de la pause !",
+  },
+  pt: {
+    "app.title": "Lazy List — Tarefas",
+    "app.subtitle": "Tire tudo da cabeça.",
+    "topbar.skyTitle": "Auto segue sua hora local: dia das 6:00 às 18:00, noite depois disso",
+    "topbar.appearance": "Aparência",
+    "lang.label": "Idioma",
+    "theme.auto": "Auto",
+    "theme.day": "☀️ Dia",
+    "theme.night": "🌙 Noite",
+    "tasks.newLabel": "Nova tarefa",
+    "tasks.placeholder": "O que precisa ser feito?",
+    "tasks.dueLabel": "Prazo",
+    "tasks.dueTitle": "Escolha uma data para esta tarefa futura",
+    "tasks.add": "Adicionar",
+    "tasks.placeholderUpcoming": "O que vem por aí?",
+    "tasks.placeholderDelayed": "Adicione uma tarefa para hoje…",
+    "tasks.dateRequired": "Escolha uma data para esta tarefa futura.",
+    "tasks.dateFuture": "Tarefas futuras precisam de uma data depois de hoje.",
+    "topics.label": "Seções de tarefas",
+    "topic.today": "Hoje",
+    "topic.upcoming": "Próximas",
+    "topic.delayed": "Atrasadas",
+    "todayTabs.label": "Tarefas de hoje",
+    "today.active": "Ativas",
+    "today.done": "Concluídas",
+    "tasks.clear": "Limpar concluídas",
+    "task.edit": "editar",
+    "empty.initial": "Nada aqui ainda — adicione sua primeira tarefa acima.",
+    "empty.active": "Nenhuma tarefa ativa para hoje. Bom trabalho!",
+    "empty.done": "Nada concluído ainda.",
+    "empty.upcoming": "Nenhuma tarefa futura ainda — adicione uma com data acima.",
+    "empty.delayed": "Nada atrasado — você está em dia!",
+    "count.done": "{done} de {total} concluídas",
+    "farm.defaultName": "Minha Fazenda",
+    "farm.hint": "Conclua um timer de foco para cultivar plantas de verdade: 10–19 min → macieira, 20–39 min → bananeira, 40+ min → laranjeira. 10 sessões = colheita!",
+    "farm.harvestCount": "Frutas: {n}",
+    "farm.boardTitle": "Desenvolvimento das plantas",
+    "farm.next": "Foco {minutes} min → {plant}",
+    "farm.nextNone": "Foco {minutes} min → sem planta (precisa de 10+ min)",
+    "farm.basket": "Frutas guardadas na sua fazenda",
+    "farm.basketItem": "{fruit}: {n}",
+    "plant.apple": "Macieira",
+    "plant.banana": "Bananeira",
+    "plant.orange": "Laranjeira",
+    "plant.short.apple": "Maçã",
+    "plant.short.banana": "Banana",
+    "plant.short.orange": "Laranja",
+    "plant.rule.apple": "Foco 10–19 min",
+    "plant.rule.banana": "Foco 20–39 min",
+    "plant.rule.orange": "Foco 40+ min",
+    "plant.empty": "Canteiro vazio",
+    "plant.level1": "Nível 1 · Broto",
+    "plant.level2": "Nível 2 · Crescendo",
+    "plant.level3": "Nível 3 · Quase madura",
+    "plant.reward": "Em 10/10 → {fruit}",
+    "plant.harvested": "Colhida · na sua cesta",
+    "plant.progress": "Crescimento de {plant}",
+    "fruit.apple": "maçã",
+    "fruit.banana": "banana",
+    "fruit.orange": "laranja",
+    "timer.title": "Timer de Estudos",
+    "timer.modesLabel": "Modo do timer",
+    "timer.focus": "Foco",
+    "timer.break": "Pausa",
+    "timer.focusBtn": "Foco {n}",
+    "timer.breakBtn": "Pausa {n}",
+    "timer.start": "Iniciar",
+    "timer.pause": "Pausar",
+    "timer.reset": "Reiniciar",
+    "timer.durationLabel": "Duração do timer em minutos",
+    "timer.focusMinutesAria": "Minutos de foco",
+    "timer.breakMinutesAria": "Minutos de pausa",
+    "timer.minutes": "min",
+    "timer.focusDoneTitle": "Sessão de foco concluída!",
+    "timer.breakStarted": "A pausa começou automaticamente — {minutes} min. Alongue-se e relaxe.",
+    "timer.breakDoneTitle": "A pausa acabou!",
+    "timer.cycleDone": "Timer parado — pressione Iniciar para um novo ciclo.",
+    "timer.noticeDismiss": "Fechar notificação",
+    "timer.farmGrow": "{plant} +1 — agora {n}/10",
+    "timer.farmHarvest": "🎉 Colheita! Sua {fruit} foi guardada na fazenda.",
+    "timer.farmTooShort": "Menos de 10 min — nenhuma planta cresceu. Tente 10 min ou mais!",
+    "streak.title": "Sequência de foco",
+    "streak.locked": "Bloqueada",
+    "streak.lockedHint": "Foque 1 hora no total para ativar sua sequência · {done}/{goal} min",
+    "streak.day": "1 dia",
+    "streak.days": "{n} dias",
+    "streak.keepToday": "Você focou hoje — mantenha a chama acesa amanhã!",
+    "streak.keepTomorrow": "Foque hoje para manter sua sequência viva.",
+    "streak.broken": "Sequência quebrada — conclua uma sessão de foco hoje para recomeçar.",
+    "streak.aria": "Progresso da sequência de foco",
+    "water.title": "Lago da fazenda",
+    "water.lockedHint": "Complete sua sequência para liberar a água · {done}/{goal} min",
+    "water.readyHint": "Regue suas plantas",
+    "water.wateredToday": "Plantas regadas hoje — volte amanhã",
+    "songs.title": "Sons Calmos",
+    "songs.toggleOn": "🔊 Som ligado",
+    "songs.toggleOff": "🔇 Som desligado",
+    "songs.hint": "Toque em um som para estudar com ele.",
+    "songs.playing": "Tocando agora: {name}",
+    "songs.credits": "Gravações reais · Créditos dos sons",
+    "sound.rain": "Chuva",
+    "sound.ocean": "Oceano",
+    "sound.fire": "Bosque em Chamas",
+    "sound.8hz": "8 Hz",
+    "sound.8hzHint": "Onda teta binaural de 8 Hz — melhor com fones de ouvido",
+    "sound.night": "Noite",
+    "onboarding.label": "Configuração da fazenda",
+    "onboarding.step1": "Passo 1 de 3",
+    "onboarding.step2": "Passo 2 de 3",
+    "onboarding.step3": "Passo 3 de 3",
+    "step1.title": "Dê um nome à sua fazenda",
+    "step1.copy": "Bem-vindo ao Lazy List! Conclua timers de foco para cultivar sua fazenda. Como devemos chamá-la?",
+    "farmName.placeholder": "ex.: Bosque de Cedros",
+    "farmName.aria": "Nome da fazenda",
+    "general.continue": "Continuar",
+    "step2.title": "Escolha um som calmo",
+    "step2.copy": "Escolha um som real para estudar. Você pode mudar quando quiser.",
+    "step3.copy": "Conclua um timer de foco para cultivar seu jardim. A duração do foco decide qual planta cresce:",
+    "step3.grow": "Cada sessão de foco concluída de 10+ min faz essa planta crescer +1. Chegue a 10/10 e ela vira uma fruta que fica na sua fazenda!",
+    "step3.extra": "À direita há um timer de estudos grande com seus próprios minutos, cinco sons reais e um tema Auto dia/noite.",
+    "intro.done": "Visitar minha fazenda",
+    "meta.overdue": "Atrasada · {date}",
+    "meta.dueToday": "Para hoje",
+    "meta.due": "Para {date}",
+    "sky.autoDay": "Auto · Dia",
+    "sky.autoNight": "Auto · Noite",
+    "sky.dayMode": "Modo dia",
+    "sky.nightMode": "Modo noite",
+    "a11y.markDone": "Marcar tarefa como concluída",
+    "a11y.deleteTask": "Excluir tarefa",
+    "a11y.editTask": "Editar tarefa",
+    "character.pick": "Escolha seu personagem",
+    "character.male": "Milo",
+    "character.female": "Luna",
+    "character.maleTag": "Menino",
+    "character.femaleTag": "Menina",
+    "character.idle": "Vamos nessa?",
+    "character.focus": "Você consegue!",
+    "character.rest": "Aproveite a pausa!",
   },
 };
 
@@ -309,7 +606,13 @@ const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data on
 
 const TIMER_MODES = ["focus", "break"];
 const THEME_MODES = ["auto", "day", "night"];
-const LANGUAGES = ["en", "ar"];
+const LANGUAGES = ["en", "ar", "fr", "pt"];
+// Date / clock locales per language. Arabic dates stay in Arabic while the
+// clock uses Latin digits (ar-u-nu-latn) so the timer and sky stay easy to read.
+const LOCALES = { en: "en-US", ar: "ar", fr: "fr-FR", pt: "pt-BR" };
+const TIME_LOCALES = { en: "en-US", ar: "ar-u-nu-latn", fr: "fr-FR", pt: "pt-BR" };
+const CHARACTERS = ["male", "female"];
+const DEFAULT_CHARACTER = "male";
 const DAY_START_HOUR = 6; // 06:00 local time = day starts (same rule in index.html)
 const DAY_END_HOUR = 18; // 18:00 local time = sunset, night starts
 const MIN_MINUTES = 1;
@@ -547,6 +850,98 @@ function paintGuideIcons() {
   });
 }
 
+// ---- Characters ----
+// Two hand-drawn farm companions: Milo (male) and Luna (female). The chosen
+// character lives in `farm.character` and appears in the farm scene, the farm
+// header switch and the first onboarding step. Art uses the same flat vector
+// style as the plants, so it stays crisp on every screen and in the dark theme.
+function characterSvg(type) {
+  const shadow = `<ellipse cx="60" cy="131" rx="30" ry="6.5" fill="#203c1c" opacity=".22"/>`;
+
+  if (type === "female") {
+    const art = `
+      <path d="M33 50 C29 24 44 13 60 13 C77 13 92 25 88 50 L92 86 C89 95 79 95 77 85 L43 85 C41 95 31 95 28 86 Z" fill="#4a2d5c"/>
+      <rect x="49" y="104" width="9" height="21" rx="4.5" fill="#f6c49a"/>
+      <rect x="62" y="104" width="9" height="21" rx="4.5" fill="#f6c49a"/>
+      <rect x="45" y="121" width="16" height="9" rx="4.5" fill="#7c4a2d"/>
+      <rect x="59" y="121" width="16" height="9" rx="4.5" fill="#7c4a2d"/>
+      <path d="M46 72 Q60 65 74 72 L86 114 Q60 122 34 114 Z" fill="#3d9c8a"/>
+      <path d="M50 71 Q60 83 70 71 L75 73 Q60 90 45 73 Z" fill="#fff8ec"/>
+      <rect x="43" y="89" width="34" height="6" rx="3" fill="#ffd166"/>
+      <path d="M60 97 V86" fill="none" stroke="#3f8f46" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M60 92 Q51 91 47 82 Q57 82 60 92 Z" fill="#5cc06a"/>
+      <path d="M60 89 Q69 88 73 79 Q63 80 60 89 Z" fill="#74cf7c"/>
+      <rect x="44" y="96" width="32" height="7" rx="3.5" fill="#dd8f5c"/>
+      <path d="M47 103 H73 L69 116 Q60 120 51 116 Z" fill="#c97b4a"/>
+      <path d="M46 77 Q36 88 43 97" fill="none" stroke="#3d9c8a" stroke-width="10" stroke-linecap="round"/>
+      <path d="M74 77 Q84 88 77 97" fill="none" stroke="#3d9c8a" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="44" cy="98" r="5.4" fill="#f6c49a"/>
+      <circle cx="76" cy="98" r="5.4" fill="#f6c49a"/>
+      <rect x="55" y="62" width="10" height="11" rx="4.5" fill="#e8ad7d"/>
+      <circle cx="36" cy="50" r="4.5" fill="#f6c49a"/>
+      <circle cx="84" cy="50" r="4.5" fill="#f6c49a"/>
+      <circle cx="60" cy="48" r="24" fill="#f6c49a"/>
+      <path d="M35 48 C33 24 46 15 62 16 C79 17 88 29 85 48 C82 38 77 32 70 30 C64 38 52 40 42 36 C39 39 37 43 35 48 Z" fill="#4a2d5c"/>
+      <path d="M35 44 Q30 62 36 78 Q40 66 40 52 Z" fill="#4a2d5c"/>
+      <path d="M85 44 Q90 62 84 78 Q80 66 80 52 Z" fill="#4a2d5c"/>
+      <g transform="translate(78 27)">
+        <circle cx="0" cy="-4.2" r="3.1" fill="#ffd166"/><circle cx="4" cy="-1.3" r="3.1" fill="#ffd166"/>
+        <circle cx="2.5" cy="3.4" r="3.1" fill="#ffd166"/><circle cx="-2.5" cy="3.4" r="3.1" fill="#ffd166"/>
+        <circle cx="-4" cy="-1.3" r="3.1" fill="#ffd166"/><circle cx="0" cy="0" r="2.1" fill="#fff3c4"/>
+      </g>
+      <circle cx="51" cy="50" r="2.9" fill="#2b2430"/>
+      <circle cx="69" cy="50" r="2.9" fill="#2b2430"/>
+      <circle cx="50.1" cy="49.1" r="0.95" fill="#fff"/>
+      <circle cx="68.1" cy="49.1" r="0.95" fill="#fff"/>
+      <path d="M46 48 L43 46.8 M46 51.2 L43 52 M74 48 L77 46.8 M74 51.2 L77 52" fill="none" stroke="#2b2430" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M54 59 Q60 64.5 66 59" fill="none" stroke="#8a4b32" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="44" cy="57" rx="4" ry="2.4" fill="#f2907c" opacity=".5"/>
+      <ellipse cx="76" cy="57" rx="4" ry="2.4" fill="#f2907c" opacity=".5"/>`;
+    return svgWrap("0 0 120 140", `${shadow}<g class="character-body">${art}</g>`, "character-svg");
+  }
+
+  const art = `
+    <rect x="46" y="100" width="12" height="27" rx="5.5" fill="#2f6f6a"/>
+    <rect x="62" y="100" width="12" height="27" rx="5.5" fill="#2f6f6a"/>
+    <rect x="43" y="121" width="17" height="9" rx="4.5" fill="#7c4a2d"/>
+    <rect x="60" y="121" width="17" height="9" rx="4.5" fill="#7c4a2d"/>
+    <ellipse cx="60" cy="72" rx="18" ry="6.5" fill="#d98a26"/>
+    <path d="M44 72 Q60 63 76 72 L82 104 Q60 112 38 104 Z" fill="#f0a43a"/>
+    <path d="M48 95 Q60 100 72 95 L70 104 Q60 107 50 104 Z" fill="#d98a26" opacity=".8"/>
+    <path d="M60 76 V100" fill="none" stroke="#c47a1c" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M44 76 Q34 88 35 100" fill="none" stroke="#f0a43a" stroke-width="11" stroke-linecap="round"/>
+    <path d="M76 76 Q86 88 86 100" fill="none" stroke="#f0a43a" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="35" cy="103" r="5.4" fill="#f4bf93"/>
+    <g transform="rotate(-8 86 106)">
+      <rect x="78" y="95" width="17" height="23" rx="3" fill="#3f9e8e"/>
+      <rect x="78" y="95" width="17" height="23" rx="3" fill="none" stroke="#2a7367" stroke-width="1.5"/>
+      <path d="M81 100 H92 M81 104 H89" stroke="#fff8ec" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+    </g>
+    <circle cx="86" cy="104" r="5.4" fill="#f4bf93"/>
+    <rect x="55" y="62" width="10" height="11" rx="4.5" fill="#e8ad7d"/>
+    <circle cx="36" cy="50" r="4.5" fill="#f6c49a"/>
+    <circle cx="84" cy="50" r="4.5" fill="#f6c49a"/>
+    <circle cx="60" cy="48" r="24" fill="#f6c49a"/>
+    <path d="M35 47 C33 24 47 15 62 16 C78 17 87 29 85 47 C82 38 77 33 71 31 C62 39 47 39 41 35 C39 38 37 42 35 47 Z" fill="#3a2c2c"/>
+    <path d="M62 17 Q67 10 75 13 Q70 17 69 22 Z" fill="#3a2c2c"/>
+    <circle cx="51" cy="50" r="2.8" fill="#2b2430"/>
+    <circle cx="69" cy="50" r="2.8" fill="#2b2430"/>
+    <circle cx="50.1" cy="49.1" r="0.9" fill="#fff"/>
+    <circle cx="68.1" cy="49.1" r="0.9" fill="#fff"/>
+    <path d="M46 45.5 Q50 43.8 54 45.5 M66 45.5 Q70 43.8 74 45.5" fill="none" stroke="#3a2c2c" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M53 59 Q60 65 67 59" fill="none" stroke="#8a4b32" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="44" cy="57" rx="4" ry="2.4" fill="#f2907c" opacity=".5"/>
+    <ellipse cx="76" cy="57" rx="4" ry="2.4" fill="#f2907c" opacity=".5"/>`;
+  return svgWrap("0 0 120 140", `${shadow}<g class="character-body">${art}</g>`, "character-svg");
+}
+
+function paintCharacterArt() {
+  document.querySelectorAll("[data-character-art]").forEach((el) => {
+    const type = el.dataset.characterArt;
+    if (CHARACTERS.includes(type)) el.innerHTML = characterSvg(type);
+  });
+}
+
 function plantTypeForMinutes(minutes) {
   const n = Number(minutes);
   if (!Number.isFinite(n) || n < APPLE_MIN_MINUTES) return null;
@@ -640,6 +1035,10 @@ const skyClock = document.getElementById("sky-clock");
 const langButtons = document.querySelectorAll(".lang-btn");
 const languageGate = document.getElementById("language-gate");
 const gateButtons = document.querySelectorAll("[data-gate-lang]");
+const characterChoiceBtns = document.querySelectorAll("[data-character-choice]");
+const companionEl = document.getElementById("farm-companion");
+const companionArtEl = document.getElementById("companion-art");
+const companionBubbleEl = document.getElementById("companion-bubble");
 
 // ---- State ----
 // Each task looks like:
@@ -652,7 +1051,7 @@ let todayFilter = "active"; // "active" | "done" (the two sub-topics inside Toda
 let taskErrorKey = null; // translation key of the visible form error, or null
 let lastRenderedDay = null; // lets the 10s refresh move tasks when the day changes
 let editingId = null; // id of the task being edited right now, or null
-let farm = loadFarm(); // { name, sound, soundOn, onboarded, plants: { apple, banana, orange }, fruits: { apple, banana, orange } }
+let farm = loadFarm(); // { name, sound, soundOn, character, onboarded, plants, fruits, streak, wateredOn }
 let settings = loadSettings(); // { themeMode: "auto" | "day" | "night", focus, break }
 
 let timerMode = "focus"; // "focus" | "break"
@@ -841,7 +1240,7 @@ function formatDue(due) {
   // new Date("2026-12-28") is read as UTC midnight, which can show the wrong
   // day in some time zones — so we build the date from its parts in local time.
   const [y, m, d] = due.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(currentLang === "ar" ? "ar" : "en-US", {
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALES[currentLang] || LOCALES.en, {
     month: "short",
     day: "numeric",
   });
@@ -1099,6 +1498,8 @@ function loadFarm() {
         name: typeof parsed.name === "string" ? parsed.name : "",
         sound: typeof parsed.sound === "string" && parsed.sound in SOUND_TRACKS ? parsed.sound : null,
         soundOn: parsed.soundOn !== false, // sound is on by default once chosen
+        // Older farms have no saved character: fall back to Milo (male).
+        character: CHARACTERS.includes(parsed.character) ? parsed.character : DEFAULT_CHARACTER,
         onboarded: Boolean(parsed.onboarded),
         // Old farms (growth/rewarded) simply start with empty plants and fruits.
         plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
@@ -1117,6 +1518,7 @@ function loadFarm() {
     name: "",
     sound: null,
     soundOn: true,
+    character: DEFAULT_CHARACTER,
     onboarded: false,
     plants: freshCounts(),
     fruits: freshCounts(),
@@ -1489,6 +1891,37 @@ function renderFarm(animation = {}) {
   renderStreak();
 }
 
+// ---- Character ----
+// Draw the chosen character in the farm scene and keep both pickers (onboarding
+// and farm header) in sync. The speech bubble follows the timer state.
+function characterLabel(type) {
+  return `${t(`character.${type}`)} · ${t(`character.${type}Tag`)}`;
+}
+
+function updateCompanionMood() {
+  if (!companionBubbleEl) return;
+  const key = timerId ? (timerMode === "focus" ? "character.focus" : "character.rest") : "character.idle";
+  const text = t(key);
+  if (companionBubbleEl.textContent !== text) companionBubbleEl.textContent = text;
+  if (companionEl) companionEl.classList.toggle("is-focusing", Boolean(timerId));
+}
+
+function renderCharacter() {
+  const type = CHARACTERS.includes(farm.character) ? farm.character : DEFAULT_CHARACTER;
+  characterChoiceBtns.forEach((btn) => {
+    const active = btn.dataset.characterChoice === type;
+    btn.classList.toggle("is-selected", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  if (companionEl) companionEl.dataset.character = type;
+  if (companionArtEl) {
+    companionArtEl.innerHTML = characterSvg(type);
+    companionArtEl.setAttribute("role", "img");
+    companionArtEl.setAttribute("aria-label", characterLabel(type));
+  }
+  updateCompanionMood();
+}
+
 // ---- Onboarding ----
 
 function showOnboardingStep(step) {
@@ -1520,6 +1953,7 @@ function renderTimer() {
   timerProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * elapsedFraction);
 
   timerPanel.classList.toggle("is-running", Boolean(timerId));
+  updateCompanionMood();
 
   document.title = timerId ? `${formatClock(remainingSeconds)} · ${modeName}` : t("app.title");
 }
@@ -1901,7 +2335,7 @@ function applyTheme() {
   } else {
     skyLabel.textContent = t(settings.themeMode === "day" ? "sky.dayMode" : "sky.nightMode");
   }
-  skyClock.textContent = new Date().toLocaleTimeString(currentLang === "ar" ? "ar-u-nu-latn" : "en-US", {
+  skyClock.textContent = new Date().toLocaleTimeString(TIME_LOCALES[currentLang] || TIME_LOCALES.en, {
     hour: "numeric",
     minute: "2-digit",
   });
@@ -1940,7 +2374,7 @@ function applyStaticText() {
 }
 
 function applyLanguage(lang) {
-  currentLang = lang === "ar" ? "ar" : "en";
+  currentLang = LANGUAGES.includes(lang) ? lang : "en";
   document.documentElement.lang = currentLang;
   document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
 
@@ -1948,6 +2382,7 @@ function applyLanguage(lang) {
   introFarmName.textContent = farm.name || t("farm.defaultName");
   render();
   renderFarm();
+  renderCharacter();
   renderTimer();
   renderDurationInputs();
   updateSoundUI();
@@ -2269,6 +2704,18 @@ todayTabButtons.forEach((btn) => {
 // Clear completed
 clearBtn.addEventListener("click", clearCompleted);
 
+// ---- Events: characters ----
+// Both the onboarding cards and the farm-header switch share the same handler.
+characterChoiceBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const choice = btn.dataset.characterChoice;
+    if (!CHARACTERS.includes(choice) || farm.character === choice) return;
+    farm.character = choice;
+    saveFarm();
+    renderCharacter();
+  });
+});
+
 // ---- Events: onboarding ----
 
 farmNameForm.addEventListener("submit", (event) => {
@@ -2412,6 +2859,7 @@ if (farmWaterBtn) {
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
 paintGuideIcons(); // draw the small plant icons in the onboarding guide
+paintCharacterArt(); // draw Milo and Luna in the onboarding picker
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
 

@@ -99,6 +99,8 @@ body {
 .theme-switch,
 .lang-switch {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 4px;
   padding: 4px;
 }
@@ -535,10 +537,11 @@ body {
 
 .farm-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 20px 22px 12px;
+  padding: 16px 22px 12px;
 }
 
 .farm-header h2 {
@@ -546,6 +549,66 @@ body {
   font-size: 1.3rem;
   color: #2f5d34;
   letter-spacing: -0.01em;
+}
+
+.farm-header-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+/* Two-character picker kept in the farm header at all times */
+.character-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #d9ecd4;
+  border-radius: 999px;
+  background: #f2fbf0;
+}
+
+.character-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 3px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: #4d7a52;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.character-btn:hover {
+  background: #e2f4dc;
+  color: #2f5d34;
+}
+
+.character-btn.is-selected {
+  background: #ffffff;
+  color: #2f5d34;
+  box-shadow: 0 1px 3px rgba(47, 93, 52, 0.24);
+}
+
+.character-btn-art {
+  flex: none;
+  display: block;
+  width: 22px;
+  height: 26px;
+}
+
+.character-btn-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .farm-count {
@@ -562,10 +625,13 @@ body {
 .farm-scene {
   position: relative;
   flex: 1;
-  min-height: 430px;
+  min-height: 540px;
   display: flex;
-  align-items: flex-end;
-  padding: 72px 18px 38px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 64px 18px 38px;
   overflow: hidden;
   background: linear-gradient(
     180deg,
@@ -742,6 +808,94 @@ body {
 @keyframes cloud-drift {
   from { translate: -12px 0; }
   to { translate: 24px 0; }
+}
+
+/* Farm companion: the chosen character stands on the grass above the garden */
+.farm-companion {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: auto 10px 0 0;
+  pointer-events: none;
+}
+
+html[dir="rtl"] .farm-companion {
+  margin: auto 0 0 10px;
+}
+
+.companion-bubble {
+  position: relative;
+  max-width: 154px;
+  margin: 0 4px 44px 0;
+  padding: 7px 10px;
+  border: 1.5px solid #cfe6c8;
+  border-radius: 13px;
+  background: #fffdf8;
+  color: #2f5d34;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 5px 12px -7px rgba(30, 70, 34, 0.45);
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+}
+
+.companion-bubble::after {
+  content: "";
+  position: absolute;
+  right: -5.5px;
+  bottom: 12px;
+  width: 9px;
+  height: 9px;
+  background: inherit;
+  border-top: 1.5px solid #cfe6c8;
+  border-right: 1.5px solid #cfe6c8;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  transition: border-color 0.4s ease;
+}
+
+html[dir="rtl"] .companion-bubble {
+  margin: 0 0 44px 4px;
+}
+
+html[dir="rtl"] .companion-bubble::after {
+  right: auto;
+  left: -5.5px;
+  transform: rotate(225deg);
+}
+
+.companion-art {
+  display: block;
+  width: 94px;
+  max-width: 26vw;
+  filter: drop-shadow(0 4px 5px rgba(30, 70, 34, 0.25));
+}
+
+.companion-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.character-svg .character-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: companion-bob 3.4s ease-in-out infinite;
+}
+
+.farm-companion.is-focusing .character-svg .character-body {
+  animation-duration: 1.7s;
+}
+
+@keyframes companion-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(-0.6deg); }
 }
 
 /* Garden: one staggered plot per plant type, with the farm pond underneath */
@@ -1954,6 +2108,93 @@ body {
   line-height: 1.5;
 }
 
+/* ---- Character picker (onboarding step 1) ---- */
+.character-pick-label {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.character-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.character-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fbfaf7;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.character-option:hover {
+  border-color: #c9c1f5;
+  background: #faf9ff;
+}
+
+.character-option:active {
+  transform: scale(0.98);
+}
+
+.character-option.is-selected {
+  border-color: var(--accent);
+  background: #ece8ff;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+}
+
+.character-option-art {
+  flex: none;
+  display: block;
+  width: 52px;
+  height: 61px;
+}
+
+.character-option-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.character-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.character-option-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.character-option.is-selected .character-option-name {
+  color: var(--accent-strong);
+}
+
+.character-option-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.character-option.is-selected .character-option-tag {
+  color: var(--accent-strong);
+  opacity: 0.85;
+}
+
 #farm-name-form {
   display: flex;
   flex-direction: column;
@@ -2125,17 +2366,25 @@ body {
   letter-spacing: -0.02em;
 }
 
-.lang-title-ar {
+.lang-title-multi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
   margin: 0 0 10px;
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lang-title-multi span[lang="ar"] {
   font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
 }
 
 .lang-copy {
-  margin-bottom: 18px;
-  line-height: 1.7;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  line-height: 1.65;
 }
 
 .lang-options {
@@ -2379,7 +2628,7 @@ html[dir="rtl"] .timer-display {
   }
 
   .farm-scene {
-    min-height: 340px;
+    min-height: 470px;
   }
 
   .timer-ring-wrap {
@@ -2388,6 +2637,14 @@ html[dir="rtl"] .timer-display {
 
   .topbar {
     justify-content: center;
+  }
+
+  .lang-btn {
+    padding: 6px 9px;
+  }
+
+  .farm-header {
+    padding: 14px 16px 10px;
   }
 
   .topic {
@@ -2531,6 +2788,36 @@ html[dir="rtl"] .timer-display {
   border-color: #2b4a3a;
   background: #182b22;
   color: #8fd39a;
+}
+
+:root[data-theme="dark"] .character-switch {
+  background: #14261e;
+  border-color: #2b4a3a;
+}
+
+:root[data-theme="dark"] .character-btn {
+  color: #8fd39a;
+}
+
+:root[data-theme="dark"] .character-btn:hover {
+  background: #1c3528;
+  color: #d8f3dc;
+}
+
+:root[data-theme="dark"] .character-btn.is-selected {
+  background: #244634;
+  color: #eafbea;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] .companion-bubble {
+  background: #1a3226;
+  border-color: #2b4a3a;
+  color: #d8f3dc;
+}
+
+:root[data-theme="dark"] .companion-bubble::after {
+  border-color: #2b4a3a;
 }
 
 :root[data-theme="dark"] .farm-scene {
@@ -2890,6 +3177,33 @@ html[dir="rtl"] .timer-display {
 :root[data-theme="dark"] .lang-option:hover {
   background: #1d2340;
   border-color: var(--accent);
+}
+
+:root[data-theme="dark"] .character-option {
+  background: #171c30;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .character-option:hover {
+  background: #1d2340;
+  border-color: #5a52a8;
+}
+
+:root[data-theme="dark"] .character-option.is-selected {
+  background: #2e2a5c;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(141, 125, 255, 0.18);
+}
+
+:root[data-theme="dark"] .character-option-name,
+:root[data-theme="dark"] .character-pick-label {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .character-option.is-selected .character-option-name,
+:root[data-theme="dark"] .character-option.is-selected .character-option-tag {
+  color: var(--accent-strong);
 }
 
 :root[data-theme="dark"] .lang-option-code {

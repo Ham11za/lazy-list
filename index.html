@@ -22,7 +22,7 @@
         var mode = ["auto", "day", "night"].indexOf(saved.themeMode) !== -1 ? saved.themeMode : "auto";
         var hour = new Date().getHours();
         var light = mode === "day" || (mode === "auto" && hour >= 6 && hour < 18);
-        var lang = saved.lang === "ar" ? "ar" : "en";
+        var lang = ["en", "ar", "fr", "pt"].indexOf(saved.lang) !== -1 ? saved.lang : "en";
         var root = document.documentElement;
         root.dataset.theme = light ? "light" : "dark";
         root.lang = lang;
@@ -57,6 +57,8 @@
       <div class="lang-switch" role="group" data-i18n-aria-label="lang.label" aria-label="Language">
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">English</button>
         <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
+        <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false" lang="pt">Português</button>
       </div>
     </div>
   </header>
@@ -157,7 +159,19 @@
     <section class="farm" aria-labelledby="farm-title">
       <div class="farm-header">
         <h2 id="farm-title">My Farm</h2>
-        <span id="farm-count" class="farm-count">Fruits: 0</span>
+        <div class="farm-header-tools">
+          <div class="character-switch" role="group" data-i18n-aria-label="character.pick" aria-label="Choose your character">
+            <button type="button" class="character-btn" data-character-choice="male" aria-pressed="false">
+              <span class="character-btn-art" data-character-art="male" aria-hidden="true"></span>
+              <span class="character-btn-name" data-i18n="character.male">Milo</span>
+            </button>
+            <button type="button" class="character-btn" data-character-choice="female" aria-pressed="false">
+              <span class="character-btn-art" data-character-art="female" aria-hidden="true"></span>
+              <span class="character-btn-name" data-i18n="character.female">Luna</span>
+            </button>
+          </div>
+          <span id="farm-count" class="farm-count">Fruits: 0</span>
+        </div>
       </div>
       <div class="farm-scene" id="farm-scene">
         <span class="farm-glow" id="farm-glow" aria-hidden="true"></span>
@@ -168,6 +182,10 @@
         <span class="farm-cloud farm-cloud--one" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--two" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--three" aria-hidden="true"></span>
+        <div class="farm-companion" id="farm-companion" data-character="male">
+          <p class="companion-bubble" id="companion-bubble">Ready when you are!</p>
+          <span class="companion-art" id="companion-art" role="img" aria-label="Milo · Boy"></span>
+        </div>
         <div class="farm-garden" id="farm-garden">
           <div id="farm-plots" class="farm-plots" aria-hidden="true"></div>
           <button
@@ -388,6 +406,23 @@
         <p class="onboarding-kicker" data-i18n="onboarding.step1">Step 1 of 3</p>
         <h2 data-i18n="step1.title">Name your farm</h2>
         <p class="onboarding-copy" data-i18n="step1.copy">Welcome to Lazy List! Finish focus timers to grow your farm. What should we call it?</p>
+        <p class="character-pick-label" data-i18n="character.pick">Choose your character</p>
+        <div class="character-options" role="group" data-i18n-aria-label="character.pick" aria-label="Choose your character">
+          <button type="button" class="character-option" data-character-choice="male" aria-pressed="false">
+            <span class="character-option-art" data-character-art="male" aria-hidden="true"></span>
+            <span class="character-option-text">
+              <span class="character-option-name" data-i18n="character.male">Milo</span>
+              <span class="character-option-tag" data-i18n="character.maleTag">Boy</span>
+            </span>
+          </button>
+          <button type="button" class="character-option" data-character-choice="female" aria-pressed="false">
+            <span class="character-option-art" data-character-art="female" aria-hidden="true"></span>
+            <span class="character-option-text">
+              <span class="character-option-name" data-i18n="character.female">Luna</span>
+              <span class="character-option-tag" data-i18n="character.femaleTag">Girl</span>
+            </span>
+          </button>
+        </div>
         <form id="farm-name-form" autocomplete="off">
           <input
             id="farm-name-input"
@@ -460,15 +495,26 @@
     </div>
   </div>
 
-  <!-- Mandatory first choice: language (bilingual on purpose) -->
+  <!-- Mandatory first choice: language (shown in all four languages on purpose) -->
   <div id="language-gate" class="onboarding language-gate" hidden>
-    <div class="onboarding-card lang-card" role="dialog" aria-modal="true" aria-label="Choose your language · اختر لغتك">
+    <div
+      class="onboarding-card lang-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Choose your language · اختر لغتك · Choisissez votre langue · Escolha seu idioma"
+    >
       <div class="lang-globe" aria-hidden="true">🌐</div>
       <h2 class="lang-title-en" lang="en" dir="ltr">Choose your language</h2>
-      <p class="lang-title-ar" lang="ar" dir="rtl">اختر لغتك</p>
+      <p class="lang-title-multi">
+        <span lang="ar" dir="rtl">اختر لغتك</span>
+        <span lang="fr" dir="ltr">Choisissez votre langue</span>
+        <span lang="pt" dir="ltr">Escolha seu idioma</span>
+      </p>
       <p class="onboarding-copy lang-copy">
         <span lang="en" dir="ltr">You can change it later from the top bar.</span><br />
-        <span lang="ar" dir="rtl">يمكنك تغييره لاحقًا من الشريط العلوي.</span>
+        <span lang="ar" dir="rtl">يمكنك تغييره لاحقًا من الشريط العلوي.</span><br />
+        <span lang="fr" dir="ltr">Vous pourrez le changer plus tard dans la barre supérieure.</span><br />
+        <span lang="pt" dir="ltr">Você pode mudar depois na barra superior.</span>
       </p>
       <div class="lang-options">
         <button type="button" class="lang-option" data-gate-lang="en" lang="en" dir="ltr">
@@ -476,6 +522,12 @@
         </button>
         <button type="button" class="lang-option" data-gate-lang="ar" lang="ar" dir="rtl">
           <span class="lang-option-code">ع</span><span>العربية</span>
+        </button>
+        <button type="button" class="lang-option" data-gate-lang="fr" lang="fr" dir="ltr">
+          <span class="lang-option-code">FR</span><span>Français</span>
+        </button>
+        <button type="button" class="lang-option" data-gate-lang="pt" lang="pt" dir="ltr">
+          <span class="lang-option-code">PT</span><span>Português</span>
         </button>
       </div>
     </div>
