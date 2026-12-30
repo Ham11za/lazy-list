@@ -184,6 +184,11 @@ const TRANSLATIONS = {
     "auth.usernameHint": "2–16 characters. This is the name shown on the leaderboard.",
     "auth.passwordLabel": "Password",
     "auth.passwordPlaceholder": "At least 6 characters",
+    "auth.confirmPasswordLabel": "Confirm password",
+    "auth.confirmPasswordPlaceholder": "Type it again",
+    "auth.showPassword": "Show",
+    "auth.hidePassword": "Hide",
+    "auth.passwordMismatch": "The two passwords don't match.",
     "auth.signupBtn": "Create account",
     "auth.loginBtn": "Log in",
     "auth.signingUp": "Creating account…",
@@ -371,6 +376,11 @@ const TRANSLATIONS = {
     "auth.usernameHint": "من حرفين إلى 16 حرفًا. هذا هو الاسم الذي يظهر في قائمة المتصدرين.",
     "auth.passwordLabel": "كلمة المرور",
     "auth.passwordPlaceholder": "6 أحرف على الأقل",
+    "auth.confirmPasswordLabel": "تأكيد كلمة المرور",
+    "auth.confirmPasswordPlaceholder": "أعد كتابة كلمة المرور",
+    "auth.showPassword": "إظهار",
+    "auth.hidePassword": "إخفاء",
+    "auth.passwordMismatch": "كلمتا المرور غير متطابقتين.",
     "auth.signupBtn": "إنشاء حساب",
     "auth.loginBtn": "تسجيل الدخول",
     "auth.signingUp": "جارٍ إنشاء الحساب…",
@@ -558,6 +568,11 @@ const TRANSLATIONS = {
     "auth.usernameHint": "2 à 16 caractères. C'est le nom affiché au classement.",
     "auth.passwordLabel": "Mot de passe",
     "auth.passwordPlaceholder": "Au moins 6 caractères",
+    "auth.confirmPasswordLabel": "Confirmer le mot de passe",
+    "auth.confirmPasswordPlaceholder": "Retapez-le",
+    "auth.showPassword": "Afficher",
+    "auth.hidePassword": "Masquer",
+    "auth.passwordMismatch": "Les deux mots de passe ne correspondent pas.",
     "auth.signupBtn": "Créer un compte",
     "auth.loginBtn": "Se connecter",
     "auth.signingUp": "Création du compte…",
@@ -745,6 +760,11 @@ const TRANSLATIONS = {
     "auth.usernameHint": "De 2 a 16 caracteres. É o nome exibido no ranking.",
     "auth.passwordLabel": "Senha",
     "auth.passwordPlaceholder": "Pelo menos 6 caracteres",
+    "auth.confirmPasswordLabel": "Confirmar senha",
+    "auth.confirmPasswordPlaceholder": "Digite novamente",
+    "auth.showPassword": "Mostrar",
+    "auth.hidePassword": "Ocultar",
+    "auth.passwordMismatch": "As duas senhas não coincidem.",
     "auth.signupBtn": "Criar conta",
     "auth.loginBtn": "Entrar",
     "auth.signingUp": "Criando conta…",
@@ -1247,6 +1267,9 @@ const authTabs = document.querySelectorAll(".auth-tab");
 const authForm = document.getElementById("auth-form");
 const authUsernameInput = document.getElementById("auth-username");
 const authPasswordInput = document.getElementById("auth-password");
+const authConfirmField = document.getElementById("auth-confirm-field");
+const authConfirmInput = document.getElementById("auth-confirm");
+const authPasswordToggle = document.getElementById("auth-password-toggle");
 const authErrorEl = document.getElementById("auth-error");
 const authSubmitBtn = document.getElementById("auth-submit");
 
@@ -1279,6 +1302,7 @@ let auth = loadAuth(); // { token, username, pending } for the required account
 let authMode = "signup"; // "signup" | "login"
 let authBusy = false; // true while a signup/login request is on its way
 let authErrorKey = ""; // translation key shown on the account gate
+let authPasswordVisible = false; // true while the password fields show plain text
 let authRequestId = 0; // ignores replies from an older login / before a reset
 let boardRange = "week"; // "week" | "all"
 let boardState = "idle"; // "idle" | "loading" | "loaded" | "error"
@@ -2749,6 +2773,21 @@ function renderAuthError() {
   }
 }
 
+// Show or hide the password text in both password fields (password + confirm).
+function syncPasswordToggle() {
+  const type = authPasswordVisible ? "text" : "password";
+  if (authPasswordInput) authPasswordInput.type = type;
+  if (authConfirmInput) authConfirmInput.type = type;
+  if (authPasswordToggle) {
+    authPasswordToggle.textContent = t(authPasswordVisible ? "auth.hidePassword" : "auth.showPassword");
+  }
+}
+
+function setPasswordVisible(visible) {
+  authPasswordVisible = Boolean(visible);
+  syncPasswordToggle();
+}
+
 function renderAuthGate() {
   if (!authGate) return;
   // The language gate comes first; the account gate follows right after it.
@@ -2769,6 +2808,8 @@ function renderAuthGate() {
   if (authPasswordInput) {
     authPasswordInput.setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
   }
+  if (authConfirmField) authConfirmField.hidden = authMode !== "signup";
+  syncPasswordToggle();
   if (authSubmitBtn) {
     const key = authBusy
       ? authMode === "signup"
@@ -2800,6 +2841,10 @@ function setAuthMode(mode) {
   authErrorKey = "";
   if (authUsernameInput) authUsernameInput.removeAttribute("aria-invalid");
   if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+  if (authConfirmInput) {
+    authConfirmInput.removeAttribute("aria-invalid");
+    authConfirmInput.value = "";
+  }
   renderAuthGate();
 }
 
@@ -2812,6 +2857,11 @@ function clearAuthState() {
   auth = { token: "", username: "", pending: [] };
   authBusy = false;
   authErrorKey = "";
+  if (authConfirmInput) {
+    authConfirmInput.value = "";
+    authConfirmInput.removeAttribute("aria-invalid");
+  }
+  setPasswordVisible(false);
   if (onboardingEl) onboardingEl.hidden = true;
   try {
     localStorage.removeItem(AUTH_KEY);
@@ -2867,6 +2917,7 @@ function verifyAuth() {
 
 function handleAuthSubmit() {
   if (authBusy) return;
+  const mode = authMode;
   const usernameResult = validateUsername(authUsernameInput ? authUsernameInput.value : "");
   const password = authPasswordInput ? authPasswordInput.value : "";
   if (!usernameResult.ok) {
@@ -2885,9 +2936,17 @@ function handleAuthSubmit() {
     if (authPasswordInput) authPasswordInput.focus();
     return;
   }
+  if (authConfirmInput) {
+    if (mode === "signup" && authConfirmInput.value !== password) {
+      authConfirmInput.setAttribute("aria-invalid", "true");
+      authConfirmInput.focus();
+      setAuthError("auth.passwordMismatch");
+      return;
+    }
+    authConfirmInput.removeAttribute("aria-invalid");
+  }
   if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
 
-  const mode = authMode;
   const requestId = authRequestId;
   authBusy = true;
   authErrorKey = "";
@@ -2908,7 +2967,13 @@ function handleAuthSubmit() {
       auth = { token: data.token, username, pending: [] };
       saveAuth();
       if (authPasswordInput) authPasswordInput.value = "";
+      if (authConfirmInput) {
+        authConfirmInput.value = "";
+        authConfirmInput.removeAttribute("aria-invalid");
+      }
       if (authUsernameInput) authUsernameInput.value = "";
+      authPasswordVisible = false;
+      syncPasswordToggle();
       authErrorKey = "";
       renderAccountUI();
       renderAuthGate();
@@ -3166,8 +3231,10 @@ function resetEverything() {
   clearAuthState(); // wipes the saved login (AUTH_KEY) + leaderboard state
   if (authUsernameInput) authUsernameInput.value = "";
   if (authPasswordInput) authPasswordInput.value = "";
+  if (authConfirmInput) authConfirmInput.value = "";
   if (authUsernameInput) authUsernameInput.removeAttribute("aria-invalid");
   if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+  if (authConfirmInput) authConfirmInput.removeAttribute("aria-invalid");
   boardRange = "week";
   tasks = [];
   farm = loadFarm();
@@ -3674,13 +3741,22 @@ if (authForm) {
   });
 }
 
-[authUsernameInput, authPasswordInput].forEach((field) => {
+[authUsernameInput, authPasswordInput, authConfirmInput].forEach((field) => {
   if (!field) return;
   field.addEventListener("input", () => {
     field.removeAttribute("aria-invalid");
+    if (field === authPasswordInput && authConfirmInput) {
+      authConfirmInput.removeAttribute("aria-invalid");
+    }
     if (authErrorKey) setAuthError("");
   });
 });
+
+if (authPasswordToggle) {
+  authPasswordToggle.addEventListener("click", () => {
+    setPasswordVisible(!authPasswordVisible);
+  });
+}
 
 if (authLogoutBtn) {
   authLogoutBtn.addEventListener("click", logout);

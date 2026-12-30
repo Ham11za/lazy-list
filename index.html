@@ -640,19 +640,40 @@
             aria-describedby="auth-username-hint"
           />
         </label>
-        <label class="auth-field" for="auth-password">
-          <span data-i18n="auth.passwordLabel">Password</span>
+        <p id="auth-username-hint" class="auth-hint" data-i18n="auth.usernameHint">2–16 characters. This is the name shown on the leaderboard.</p>
+        <div class="auth-field">
+          <label for="auth-password" data-i18n="auth.passwordLabel">Password</label>
+          <div class="auth-password-row">
+            <input
+              id="auth-password"
+              name="password"
+              type="password"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="At least 6 characters"
+              data-i18n-placeholder="auth.passwordPlaceholder"
+            />
+            <button
+              type="button"
+              id="auth-password-toggle"
+              class="auth-password-toggle"
+              aria-controls="auth-password auth-confirm"
+              data-i18n="auth.showPassword"
+            >Show</button>
+          </div>
+        </div>
+        <div class="auth-field" id="auth-confirm-field">
+          <label for="auth-confirm" data-i18n="auth.confirmPasswordLabel">Confirm password</label>
           <input
-            id="auth-password"
-            name="password"
+            id="auth-confirm"
+            name="confirm-password"
             type="password"
             maxlength="128"
             autocomplete="new-password"
-            placeholder="At least 6 characters"
-            data-i18n-placeholder="auth.passwordPlaceholder"
+            placeholder="Type it again"
+            data-i18n-placeholder="auth.confirmPasswordPlaceholder"
           />
-        </label>
-        <p id="auth-username-hint" class="auth-hint" data-i18n="auth.usernameHint">2–16 characters. This is the name shown on the leaderboard.</p>
+        </div>
         <p id="auth-error" class="auth-error" role="alert" hidden></p>
         <button type="submit" id="auth-submit" class="onboarding-btn auth-submit">Create account</button>
       </form>
