@@ -4,14 +4,14 @@
 // Endpoints:
 //   GET  /health                                   -> { ok: true }
 //
-// The account tables (users, auth_tokens) are created automatically the first
-// time an API request arrives, so no manual SQL step is required.
+// Every table (users, auth_tokens, players, sessions) is created automatically
+// the first time an API request arrives, so no manual SQL step is required.
 //   POST /auth/signup  { username, password }      -> { token, user }
 //   POST /auth/login   { username, password }      -> { token, user }
 //   POST /auth/logout  (Authorization: Bearer ...) -> { ok: true }
 //   GET  /me           (Authorization: Bearer ...) -> { user, player }
 //   GET  /leaderboard?range=week|all (optional Bearer) -> top 10 + your own rank
-//   POST /session      (Authorization: Bearer ...) { sessionId, minutes, streak? }
+//   POST /session      (Authorization: Bearer ...) { sessionId, minutes, finishedAt?, streak? }
 //
 // Accounts are username + password. Passwords are never stored in clear:
 // each one is hashed with PBKDF2 (random salt). Login returns a random token
@@ -159,8 +159,9 @@ async function readJson(request) {
   }
 }
 
-// Create the account tables on first use (safe to run many times). This saves
-// an extra manual step in the Cloudflare dashboard.
+// Create every table on first use (safe to run many times). This saves an
+// extra manual SQL step in the Cloudflare dashboard, even for a brand-new
+// database.
 const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
@@ -176,6 +177,26 @@ const SCHEMA_STATEMENTS = [
     created_at INTEGER NOT NULL,
     expires_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS players (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    total_minutes INTEGER NOT NULL DEFAULT 0,
+    week_minutes INTEGER NOT NULL DEFAULT 0,
+    week_key TEXT NOT NULL DEFAULT '',
+    day_minutes INTEGER NOT NULL DEFAULT 0,
+    day_key TEXT NOT NULL DEFAULT '',
+    streak INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY,
+    player_id TEXT NOT NULL,
+    minutes INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS idx_players_total ON players (total_minutes DESC, updated_at ASC)",
+  "CREATE INDEX IF NOT EXISTS idx_players_week ON players (week_key, week_minutes DESC, updated_at ASC)",
+  "CREATE INDEX IF NOT EXISTS idx_sessions_player ON sessions (player_id)",
 ];
 
 function isDuplicateColumnError(err) {
@@ -430,8 +451,16 @@ async function handleSession(request, env) {
   }
 
   const now = Date.now();
+  // finishedAt is when the focus session really ended on the device. It only
+  // decides which week the session counts for: a session finished last week
+  // adds to the all-time total but never moves into the new week's board. The
+  // daily 720-minute cap is counted on the UTC day the session is synced, so a
+  // queued offline backlog can be drained across days.
+  let finishedAt = Number(body.finishedAt);
+  if (!Number.isFinite(finishedAt) || finishedAt <= 0 || finishedAt > now) finishedAt = now;
   const date = new Date(now);
   const weekKey = isoWeekKey(date);
+  const finishedWeekKey = isoWeekKey(new Date(finishedAt));
   const dayKey = utcDayKey(date);
   const existing = await findPlayer(env, id);
   const player = existing || {
@@ -453,7 +482,7 @@ async function handleSession(request, env) {
   const credited = Math.min(minutes, remaining);
 
   const total = (Number(player.total_minutes) || 0) + credited;
-  weekMinutes += credited;
+  weekMinutes += finishedWeekKey === weekKey ? credited : 0;
   dayMinutes += credited;
   const newStreak = body.streak === undefined ? Number(player.streak) || 0 : streak;
 

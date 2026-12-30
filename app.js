@@ -807,7 +807,10 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 const SETTINGS_KEY = "lazy-list-settings";
 const TIMER_KEY = "lazy-list-timer";
 const AUTH_KEY = "lazy-list-auth";
+const PENDING_KEY = "lazy-list-pending"; // unsent focus sessions, kept per username
 const LEADERBOARD_API = "https://lazy-list-api.itismehamza65232.workers.dev";
+const API_TIMEOUT_MS = 15000; // give up on a request after 15 seconds
+const MAX_PENDING_PER_USER = 200; // queued focus sessions kept for one account
 const DATA_VERSION_KEY = "lazy-list-data-version";
 const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data once
 
@@ -1235,6 +1238,8 @@ const breakModeBtn = document.getElementById("break-mode-btn");
 const focusMinutesInput = document.getElementById("focus-minutes");
 const breakMinutesInput = document.getElementById("break-minutes");
 
+const topbarEl = document.querySelector(".topbar");
+const mainEl = document.querySelector("main.layout");
 const timerNotice = document.getElementById("timer-notice");
 const timerNoticeIcon = document.getElementById("timer-notice-icon");
 const timerNoticeTitle = document.getElementById("timer-notice-title");
@@ -1296,6 +1301,7 @@ let todayFilter = "active"; // "active" | "done" (the two sub-topics inside Toda
 let taskErrorKey = null; // translation key of the visible form error, or null
 let lastRenderedDay = null; // lets the 10s refresh move tasks when the day changes
 let editingId = null; // id of the task being edited right now, or null
+let editBlurTimer = null; // deferred save after the edit field loses focus
 let farm = loadFarm(); // { name, sound, soundOn, character, onboarded, plants, fruits, streak, wateredOn }
 let settings = loadSettings(); // { themeMode: "auto" | "day" | "night", focus, break }
 
@@ -1310,7 +1316,7 @@ let noticeTimeoutId = null;
 let menuResetArmed = false; // first click on "Reset everything" only arms the button
 let menuResetTimer = null;
 
-let auth = loadAuth(); // { token, username, pending } for the required account
+let auth = loadAuth(); // { token, username } for the required account
 let authMode = "signup"; // "signup" | "login"
 let authBusy = false; // true while a signup/login request is on its way
 let authErrorKey = ""; // translation key shown on the account gate
@@ -1322,6 +1328,9 @@ let boardErrorKey = "leaderboard.error"; // which error text to show in the "err
 let boardData = null;
 let boardRequestId = 0; // ignores replies from an older request / before a reset
 let pendingFlush = null; // promise while queued sessions are being sent
+let pendingSessions = auth.token ? loadPendingSessions(auth.username) : []; // unsent focus sessions for the logged-in account
+let editDeletePointer = false; // pointer is pressing the delete button while editing
+let lastOverlayRoot = null; // lets us move focus when a dialog/gate opens
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -1430,7 +1439,15 @@ function toggleTask(id) {
   render();
 }
 
+function cancelPendingEditBlur() {
+  if (editBlurTimer) {
+    clearTimeout(editBlurTimer);
+    editBlurTimer = null;
+  }
+}
+
 function deleteTask(id) {
+  cancelPendingEditBlur();
   tasks = tasks.filter((t) => t.id !== id);
   if (editingId === id) editingId = null;
   saveTasks();
@@ -1438,6 +1455,7 @@ function deleteTask(id) {
 }
 
 function startEdit(id) {
+  cancelPendingEditBlur();
   editingId = id;
   render();
   // render() has just put the input in the page, so we can focus it now
@@ -1450,6 +1468,7 @@ function startEdit(id) {
 
 function commitEdit(id, value) {
   if (editingId !== id) return; // already finished (e.g. Enter, then blur fires too)
+  cancelPendingEditBlur();
   const text = value.trim();
   const task = tasks.find((t) => t.id === id);
   if (task && text) task.text = text; // empty text = cancel, keep the old text
@@ -1459,6 +1478,7 @@ function commitEdit(id, value) {
 }
 
 function cancelEdit() {
+  cancelPendingEditBlur();
   editingId = null;
   render();
 }
@@ -2188,14 +2208,26 @@ function showOnboardingStep(step) {
   // Never show the onboarding picker behind the account gate.
   if (!isLoggedIn()) {
     onboardingEl.hidden = true;
+    syncModalState();
     return;
   }
   onboardingEl.hidden = false;
   onboardingSteps.forEach((el) => {
     el.hidden = Number(el.dataset.step) !== step;
   });
-  if (step === 1) farmNameInput.focus();
+  if (step === 1) {
+    farmNameInput.focus();
+  } else {
+    // The clicked "Continue" button is now inside a hidden step: move focus to
+    // the first control of the new step so keyboard users are not left behind.
+    const current = document.activeElement;
+    if (!current || !onboardingEl.contains(current) || current.closest("[hidden]")) {
+      const first = focusableIn(onboardingEl)[0];
+      if (first) first.focus();
+    }
+  }
   if (step === 3) introFarmName.textContent = farm.name || t("farm.defaultName");
+  syncModalState();
 }
 
 // ---- Study timer ----
@@ -2338,14 +2370,14 @@ function hideTimerNotice() {
 //   focus -> award the session, switch to the break and start it automatically.
 //   break -> stop completely and get ready for the next focus (press Start again).
 // Only a finished FOCUS session grows the garden; breaks never give plants.
-function finishTimerPeriod(finishedMode) {
+function finishTimerPeriod(finishedMode, finishedAt = Date.now()) {
   stopTimer();
   if (finishedMode === "focus") {
     // Use the focus length chosen when this session started, not a number the
     // user may have typed while it was counting down.
     const minutes = focusSessionMinutes != null ? focusSessionMinutes : getTimerMinutes("focus");
     const harvest = awardFocusSession(minutes);
-    submitFocusSession(minutes); // credit the leaderboard in the background
+    submitFocusSession(minutes, finishedAt); // credit the leaderboard in the background
     focusSessionMinutes = null;
     timerMode = "break";
     remainingSeconds = getTimerMinutes("break") * 60;
@@ -2391,7 +2423,7 @@ function restoreTimer() {
     // (focus -> auto-start the break; break -> stop) and tell the user.
     stopTimer();
     remainingSeconds = 0;
-    finishTimerPeriod(saved.mode);
+    finishTimerPeriod(saved.mode, saved.endAt);
     return;
   }
 
@@ -2407,6 +2439,20 @@ function stopTimer() {
   if (timerId) clearInterval(timerId);
   timerId = null;
   timerEndAt = null;
+}
+
+// Leaving the account (logout, expired token, reset) must not leave a timer
+// running in the background. Stop it, drop any finish notice and go back to a
+// fresh focus countdown.
+function haltActiveTimer() {
+  stopTimer();
+  hideTimerNotice();
+  timerMode = "focus";
+  focusSessionMinutes = null;
+  remainingSeconds = getTimerMinutes("focus") * 60;
+  applyTimerModeUI();
+  saveTimerState();
+  renderTimer();
 }
 
 function startTimer() {
@@ -2448,11 +2494,12 @@ function timerTick() {
   remainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
   if (leftMs <= 0) {
     const finishedMode = timerMode;
+    const finishedAt = timerEndAt || Date.now();
     stopTimer();
     playFinishSound();
     // Focus finished -> auto-start the single break (which then stops).
     // Break finished -> finishTimerPeriod stops the timer for good.
-    finishTimerPeriod(finishedMode);
+    finishTimerPeriod(finishedMode, finishedAt);
     return;
   }
   renderTimer();
@@ -2684,31 +2731,118 @@ function randomHex(bytes) {
   return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// ---- Unsent focus sessions (offline queue) ----
+// Kept separately from the login and grouped by username, so logging out,
+// resetting, or an expired token never throws finished sessions away, and a
+// different account on the same device can never send someone else's queue.
+
+function pendingKeyFor(username) {
+  return String(username || "").trim().toLowerCase();
+}
+
+function cleanPendingItem(item) {
+  if (!item || typeof item !== "object") return null;
+  if (!isSessionIdValue(item.sessionId)) return null;
+  const minutes = Math.round(Number(item.minutes));
+  if (!Number.isFinite(minutes) || minutes < MIN_MINUTES || minutes > MAX_MINUTES) return null;
+  let finishedAt = Number(item.finishedAt);
+  if (!Number.isFinite(finishedAt) || finishedAt <= 0 || finishedAt > Date.now() + 5 * 60 * 1000) {
+    finishedAt = Date.now();
+  }
+  const streakRaw = Math.round(Number(item.streak));
+  const streak = Number.isFinite(streakRaw) ? Math.min(100000, Math.max(0, streakRaw)) : 0;
+  return {
+    sessionId: item.sessionId,
+    minutes,
+    finishedAt: Math.round(finishedAt),
+    streak,
+  };
+}
+
+function readPendingMap() {
+  try {
+    const raw = localStorage.getItem(PENDING_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out = {};
+    Object.keys(parsed).forEach((name) => {
+      if (!Array.isArray(parsed[name])) return;
+      const items = parsed[name]
+        .map(cleanPendingItem)
+        .filter(Boolean)
+        .slice(-MAX_PENDING_PER_USER);
+      if (items.length) out[pendingKeyFor(name)] = items;
+    });
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writePendingMap(map) {
+  try {
+    if (Object.keys(map).length === 0) localStorage.removeItem(PENDING_KEY);
+    else localStorage.setItem(PENDING_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadPendingSessions(username) {
+  return readPendingMap()[pendingKeyFor(username)] || [];
+}
+
+function savePendingSessions(username, items) {
+  const key = pendingKeyFor(username);
+  if (!key) return;
+  const map = readPendingMap();
+  const cleaned = items
+    .map(cleanPendingItem)
+    .filter(Boolean)
+    .slice(-MAX_PENDING_PER_USER);
+  if (cleaned.length) map[key] = cleaned;
+  else delete map[key];
+  writePendingMap(map);
+}
+
 function loadAuth() {
-  const fresh = () => ({ token: "", username: "", pending: [] });
+  const fresh = () => ({ token: "", username: "" });
   try {
     const raw = localStorage.getItem(AUTH_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     if (!parsed || typeof parsed !== "object") return fresh();
     const token = isTokenValue(parsed.token) ? parsed.token : "";
     const username = typeof parsed.username === "string" ? parsed.username.trim().slice(0, 16) : "";
+    // Older versions stored the queue inside the login object. Move it to the
+    // per-username queue with the old session ids, counted as finishing now.
+    if (username && Array.isArray(parsed.pending)) {
+      const migrated = parsed.pending
+        .map((item) =>
+          item
+            ? cleanPendingItem({
+                sessionId: item.sessionId,
+                minutes: item.minutes,
+                finishedAt: Date.now(),
+                streak: 0,
+              })
+            : null
+        )
+        .filter(Boolean);
+      if (migrated.length) {
+        const current = loadPendingSessions(username);
+        const known = new Set(current.map((item) => item.sessionId));
+        const merged = current.concat(migrated.filter((item) => !known.has(item.sessionId)));
+        savePendingSessions(username, merged);
+      }
+      delete parsed.pending;
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify(parsed));
+      } catch {
+        // ignore storage errors
+      }
+    }
     if (!token || !username) return fresh();
-    const pending = Array.isArray(parsed.pending)
-      ? parsed.pending
-          .filter((item) => {
-            const m = item && Number(item.minutes);
-            return (
-              item &&
-              isSessionIdValue(item.sessionId) &&
-              Number.isFinite(m) &&
-              m >= MIN_MINUTES &&
-              m <= MAX_MINUTES
-            );
-          })
-          .map((item) => ({ sessionId: item.sessionId, minutes: Math.round(Number(item.minutes)) }))
-          .slice(-50)
-      : [];
-    return { token, username, pending };
+    return { token, username };
   } catch {
     return fresh();
   }
@@ -2716,7 +2850,9 @@ function loadAuth() {
 
 function saveAuth() {
   try {
-    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+    // Never store the queue inside the login object any more; it lives in
+    // PENDING_KEY, grouped by username.
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ token: auth.token, username: auth.username }));
   } catch {
     // ignore storage errors
   }
@@ -2741,9 +2877,17 @@ function apiRequest(path, options = {}) {
   }
   const token = options.token !== undefined ? options.token : auth.token;
   if (token) init.headers["Authorization"] = `Bearer ${token}`;
+  // Never wait forever on a stuck request: give up after 15 seconds.
+  let controller = null;
+  let timeoutId = null;
+  if (typeof AbortController === "function") {
+    controller = new AbortController();
+    init.signal = controller.signal;
+    timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  }
   return fetch(LEADERBOARD_API + path, init)
     .catch(() => {
-      // The browser never got a reply (offline, DNS, CORS, blocked request).
+      // The browser never got a reply (offline, DNS, CORS, blocked request, timeout).
       throw apiError("network");
     })
     .then((res) =>
@@ -2758,7 +2902,10 @@ function apiRequest(path, options = {}) {
           }
           return data;
         })
-    );
+    )
+    .finally(() => {
+      if (timeoutId) clearTimeout(timeoutId);
+    });
 }
 
 // Same list as BANNED_WORDS in leaderboard/worker.js: keep them in sync.
@@ -2793,6 +2940,58 @@ function validateUsername(raw) {
 function validatePassword(raw) {
   const password = typeof raw === "string" ? raw : "";
   return password.length >= 6 && password.length <= 128;
+}
+
+// ---- Modal locks: gates, onboarding and the menu ----
+// Only the topmost dialog may receive focus or clicks. Everything behind it is
+// marked `inert`, Tab / Shift+Tab loop inside the dialog, and focus that tries
+// to escape is pulled back in.
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+function activeOverlay() {
+  if (languageGate && !languageGate.hidden) return languageGate;
+  if (authGate && !authGate.hidden) return authGate;
+  if (onboardingEl && !onboardingEl.hidden) return onboardingEl;
+  if (appMenu && !appMenu.hidden) return appMenu;
+  return null;
+}
+
+function hasBlockingOverlay() {
+  return (
+    !isLoggedIn() ||
+    Boolean(languageGate && !languageGate.hidden) ||
+    Boolean(authGate && !authGate.hidden) ||
+    Boolean(onboardingEl && !onboardingEl.hidden)
+  );
+}
+
+function focusableIn(root) {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
+    if (el.disabled) return false;
+    if (el.tabIndex < 0) return false;
+    if (el.closest("[hidden]")) return false;
+    if (el.getAttribute("aria-hidden") === "true") return false;
+    return el.getClientRects().length > 0;
+  });
+}
+
+function syncModalState() {
+  const active = activeOverlay();
+  [topbarEl, timerNotice, mainEl, appMenu, onboardingEl, languageGate, authGate].forEach((root) => {
+    if (!root) return;
+    if (active && root !== active) root.setAttribute("inert", "");
+    else root.removeAttribute("inert");
+  });
+  if (active !== lastOverlayRoot) {
+    lastOverlayRoot = active;
+    if (active && !active.contains(document.activeElement)) {
+      const first = focusableIn(active)[0];
+      if (first) first.focus();
+    }
+  }
 }
 
 // ---- Account gate ----
@@ -2857,6 +3056,7 @@ function renderAuthGate() {
     authSubmitBtn.disabled = authBusy;
   }
   renderAuthError();
+  syncModalState();
 }
 
 function renderAccountUI() {
@@ -2886,10 +3086,11 @@ function setAuthMode(mode) {
 function clearAuthState() {
   authRequestId += 1; // ignore any signup/login/me reply still on its way
   pendingFlush = null;
+  pendingSessions = []; // queued sessions stay in PENDING_KEY for this username
   boardRequestId += 1; // ignore any leaderboard reply still on its way
   boardState = "idle";
   boardData = null;
-  auth = { token: "", username: "", pending: [] };
+  auth = { token: "", username: "" };
   authBusy = false;
   authErrorKey = "";
   if (authConfirmInput) {
@@ -2898,6 +3099,8 @@ function clearAuthState() {
   }
   setPasswordVisible(false);
   if (onboardingEl) onboardingEl.hidden = true;
+  // No timer may keep running (or grow the farm) behind the account gate.
+  haltActiveTimer();
   try {
     localStorage.removeItem(AUTH_KEY);
   } catch {
@@ -2905,6 +3108,7 @@ function clearAuthState() {
   }
   renderAccountUI();
   renderLeaderboard();
+  syncModalState();
 }
 
 // Log out on this device and bring the account gate back (tasks/farm stay).
@@ -2999,7 +3203,9 @@ function handleAuthSubmit() {
           ? data.user.username.trim().slice(0, 16)
           : usernameResult.name;
       authBusy = false;
-      auth = { token: data.token, username, pending: [] };
+      auth = { token: data.token, username };
+      pendingSessions = loadPendingSessions(username);
+      pendingFlush = null;
       saveAuth();
       if (authPasswordInput) authPasswordInput.value = "";
       if (authConfirmInput) {
@@ -3041,53 +3247,91 @@ function handleAuthSubmit() {
 
 // Credit one finished focus session. It is queued on the device first, so a
 // dropped connection never loses it; the queue is retried on the next visit.
-function submitFocusSession(minutes) {
+// The real finish time and streak travel with the session so the leaderboard
+// credits it to the day/week it actually happened.
+function submitFocusSession(minutes, finishedAt = Date.now()) {
   const rounded = Math.round(Number(minutes));
   if (!Number.isFinite(rounded) || rounded < MIN_MINUTES || rounded > MAX_MINUTES) return;
   if (!isLoggedIn()) return;
-  auth.pending.push({ sessionId: randomHex(16), minutes: rounded });
-  if (auth.pending.length > 50) auth.pending = auth.pending.slice(-50);
-  saveAuth();
+  const item = cleanPendingItem({
+    sessionId: randomHex(16),
+    minutes: rounded,
+    finishedAt,
+    streak: farm.streak ? farm.streak.days : 0,
+  });
+  if (!item) return;
+  pendingSessions.push(item);
+  if (pendingSessions.length > MAX_PENDING_PER_USER) {
+    pendingSessions = pendingSessions.slice(-MAX_PENDING_PER_USER);
+  }
+  savePendingSessions(auth.username, pendingSessions);
   flushPendingSessions();
 }
 
 function flushPendingSessions() {
   if (pendingFlush) return pendingFlush;
-  if (!isLoggedIn() || auth.pending.length === 0) return Promise.resolve();
-  const item = auth.pending[0];
+  if (!isLoggedIn() || pendingSessions.length === 0) return Promise.resolve();
+  const item = pendingSessions[0];
   const payload = {
     sessionId: item.sessionId,
     minutes: item.minutes,
-    streak: farm.streak ? farm.streak.days : 0,
+    finishedAt: item.finishedAt,
+    streak: item.streak,
   };
   const activeAuth = auth; // a logout/reset replaces this object
-  pendingFlush = apiRequest("/session", { method: "POST", body: payload })
-    .then(() => {
-      if (auth !== activeAuth) return null; // logged out / reset while sending
-      pendingFlush = null;
-      auth.pending = auth.pending.filter((p) => p.sessionId !== item.sessionId);
-      saveAuth();
+  const activeName = auth.username;
+  let flushPromise = null;
+  const finishFlush = () => {
+    if (pendingFlush === flushPromise) pendingFlush = null;
+  };
+  flushPromise = apiRequest("/session", { method: "POST", body: payload })
+    .then((data) => {
+      if (auth !== activeAuth) {
+        finishFlush();
+        return null;
+      }
+      finishFlush();
+      // Remove the sent item (and only it) from the current queue.
+      pendingSessions = pendingSessions.filter((p) => p.sessionId !== item.sessionId);
+      const credited = Math.max(0, Math.round(Number(data && data.credited)));
+      if (data && data.duplicate !== true && credited > 0 && credited < item.minutes) {
+        // Only part of the session fit under the daily cap: put the rest back
+        // at the front of the queue with a fresh id, keeping its real finish time.
+        const rest = cleanPendingItem({
+          sessionId: randomHex(16),
+          minutes: item.minutes - credited,
+          finishedAt: item.finishedAt,
+          streak: item.streak,
+        });
+        if (rest) pendingSessions.unshift(rest);
+      }
+      savePendingSessions(activeName, pendingSessions);
       if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
       return flushPendingSessions();
     })
     .catch((err) => {
-      if (auth !== activeAuth) return null;
-      pendingFlush = null;
+      if (auth !== activeAuth) {
+        finishFlush();
+        return null;
+      }
+      finishFlush();
       const code = err && err.code;
       if (code === "unauthorized") {
         handleUnauthorized();
         return null;
       }
-      if (code === "bad_minutes" || code === "bad_session" || code === "daily_limit") {
+      if (code === "bad_minutes" || code === "bad_session") {
         // The server will never accept this one: drop it so it cannot block the queue.
-        auth.pending = auth.pending.filter((p) => p.sessionId !== item.sessionId);
-        saveAuth();
+        pendingSessions = pendingSessions.filter((p) => p.sessionId !== item.sessionId);
+        savePendingSessions(activeName, pendingSessions);
         return flushPendingSessions();
       }
-      // Network problem: keep the session queued and try again later.
+      // Network problem, server hiccup or daily_limit: keep the session queued
+      // and try again later (next online event, menu open, reload or login).
       return null;
     });
-  return pendingFlush;
+  pendingFlush = flushPromise;
+  return flushPromise;
 }
 
 function boardMessage(text) {
@@ -3228,11 +3472,14 @@ function disarmResetButton() {
 
 function openMenu() {
   if (!appMenu) return;
+  // The menu never opens on top of a gate or the onboarding picker.
+  if (hasBlockingOverlay()) return;
   appMenu.hidden = false;
   document.body.classList.add("is-menu-open");
   if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "true");
   disarmResetButton();
   renderAccountUI();
+  syncModalState();
   if (menuCloseBtn) menuCloseBtn.focus();
   loadLeaderboard(boardRange);
   flushPendingSessions();
@@ -3243,16 +3490,22 @@ function closeMenu() {
   if (!appMenu || appMenu.hidden) return;
   appMenu.hidden = true;
   document.body.classList.remove("is-menu-open");
-  if (menuOpenBtn) {
-    menuOpenBtn.setAttribute("aria-expanded", "false");
-    menuOpenBtn.focus();
-  }
+  if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "false");
   disarmResetButton();
+  syncModalState();
+  if (menuOpenBtn && !hasBlockingOverlay()) menuOpenBtn.focus();
 }
 
 // Reset everything on this device: clear saved tasks, farm, settings and timer
 // and return to the very first screen (language gate + onboarding step 1).
 function resetEverything() {
+  cancelPendingEditBlur();
+  editDeletePointer = false;
+  // Invalidate the login token on the server too (best effort: offline reset
+  // still clears everything locally).
+  if (auth.token) {
+    apiRequest("/auth/logout", { method: "POST", token: auth.token }).catch(() => {});
+  }
   stopTimer();
   hideTimerNotice();
   stopAmbient();
@@ -3290,6 +3543,7 @@ function resetEverything() {
   remainingSeconds = getTimerMinutes("focus") * 60;
   closeMenu();
   applyTimerModeUI();
+  saveTimerState();
   applyLanguage("en");
   languageGate.hidden = false;
   renderAuthGate();
@@ -3361,8 +3615,26 @@ function createTaskElement(task, bucket = "today") {
         cancelEdit();
       }
     });
-    // Clicking outside the field also saves
-    editInput.addEventListener("blur", () => commitEdit(task.id, editInput.value));
+    // Clicking outside the field also saves. The save is deferred by a tick,
+    // and skipped when the pointer went to the delete button, so deleting a
+    // task while editing it works on the first click.
+    editInput.addEventListener("blur", (event) => {
+      const related = event.relatedTarget;
+      if (editDeletePointer || (related && related.closest && related.closest(".delete-btn"))) return;
+      cancelPendingEditBlur();
+      const id = task.id;
+      const value = editInput.value;
+      editBlurTimer = setTimeout(() => {
+        editBlurTimer = null;
+        commitEdit(id, value);
+      }, 0);
+    });
+    const holdDelete = () => {
+      editDeletePointer = true;
+      cancelPendingEditBlur();
+    };
+    deleteBtn.addEventListener("pointerdown", holdDelete);
+    deleteBtn.addEventListener("mousedown", holdDelete);
 
     li.append(checkbox, editInput, deleteBtn);
     return li;
@@ -3655,6 +3927,7 @@ introDoneBtn.addEventListener("click", () => {
   saveFarm();
   onboardingEl.hidden = true;
   renderFarm();
+  syncModalState();
   input.focus();
 });
 
@@ -3745,7 +4018,53 @@ if (appMenu) {
   // whole app (including the menu itself) updates behind it.
 }
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && appMenu && !appMenu.hidden) closeMenu();
+  if (event.key === "Escape" && appMenu && !appMenu.hidden) {
+    closeMenu();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  // Keep keyboard focus inside the open gate / onboarding / menu.
+  const active = activeOverlay();
+  if (!active) return;
+  const items = focusableIn(active);
+  if (items.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const current = document.activeElement;
+  if (!active.contains(current) || !items.includes(current)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+    return;
+  }
+  if (event.shiftKey && current === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && current === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+document.addEventListener("focusin", (event) => {
+  const active = activeOverlay();
+  if (!active) return;
+  if (event.target instanceof Node && active.contains(event.target)) return;
+  const first = focusableIn(active)[0];
+  if (first) first.focus();
+});
+
+// Let go of the "pressing delete while editing" guard when the pointer is released.
+["pointerup", "pointercancel", "mouseup"].forEach((type) => {
+  window.addEventListener(
+    type,
+    () => {
+      if (editDeletePointer) editDeletePointer = false;
+    },
+    true
+  );
 });
 if (resetDataBtn) {
   resetDataBtn.addEventListener("click", () => {
