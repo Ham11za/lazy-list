@@ -153,19 +153,13 @@ const TRANSLATIONS = {
     "menu.close": "Close menu",
     "menu.timerTitle": "Study timer lengths",
     "menu.dataTitle": "Your data",
-    "menu.resetHint": "Erase your tasks, farm, settings, and leaderboard name on this device.",
+    "menu.resetHint": "Erase your tasks, farm, settings, and sign you out on this device.",
     "menu.reset": "Reset everything",
     "menu.resetConfirm": "Tap again to erase everything",
     "leaderboard.title": "Leaderboard",
     "leaderboard.week": "This week",
     "leaderboard.all": "All time",
-    "leaderboard.nameLabel": "Your name",
-    "leaderboard.namePlaceholder": "e.g. Sara",
-    "leaderboard.nameHint": "2–16 characters. Leave it empty to stay anonymous.",
-    "leaderboard.nameInvalid": "Use 2–16 letters or numbers, without links.",
-    "leaderboard.nameSaving": "Saving…",
-    "leaderboard.nameSaved": "Name saved",
-    "leaderboard.nameOffline": "Couldn't save the name right now.",
+    "leaderboard.accountNote": "Your username is the name shown on the board.",
     "leaderboard.loading": "Loading…",
     "leaderboard.error": "Couldn't load the leaderboard. Check your connection and try again.",
     "leaderboard.retry": "Try again",
@@ -175,6 +169,32 @@ const TRANSLATIONS = {
     "leaderboard.unranked": "Finish a focus session to join the board.",
     "leaderboard.minShort": "min",
     "leaderboard.streakTitle": "Day streak",
+    "account.title": "Account",
+    "account.signedInAs": "Signed in as {name}",
+    "account.logout": "Log out",
+    "auth.tabsLabel": "Account",
+    "auth.signupTab": "Create account",
+    "auth.loginTab": "Log in",
+    "auth.signupTitle": "Create your account",
+    "auth.loginTitle": "Welcome back",
+    "auth.signupCopy": "Create a free account with a username and password. No email needed.",
+    "auth.loginCopy": "Log in with your username and password to keep going.",
+    "auth.usernameLabel": "Username",
+    "auth.usernamePlaceholder": "e.g. Sara",
+    "auth.usernameHint": "2–16 characters. This is the name shown on the leaderboard.",
+    "auth.passwordLabel": "Password",
+    "auth.passwordPlaceholder": "At least 6 characters",
+    "auth.signupBtn": "Create account",
+    "auth.loginBtn": "Log in",
+    "auth.signingUp": "Creating account…",
+    "auth.loggingIn": "Logging in…",
+    "auth.usernameInvalid": "Use 2–16 letters or numbers, without links.",
+    "auth.passwordTooShort": "Password must be at least 6 characters.",
+    "auth.usernameTaken": "That username is already taken. Try another one.",
+    "auth.badCredentials": "Wrong username or password.",
+    "auth.sessionExpired": "Your session ended. Please log in again.",
+    "auth.offline": "Couldn't reach the server. Check your connection and try again.",
+    "auth.dataNote": "Your tasks and farm on this device stay as they are.",
   },
   ar: {
     "app.title": "Lazy List — المهام",
@@ -320,19 +340,13 @@ const TRANSLATIONS = {
     "menu.close": "أغلق القائمة",
     "menu.timerTitle": "مدة مؤقت الدراسة",
     "menu.dataTitle": "بياناتك",
-    "menu.resetHint": "امسح مهامك ومزرعتك وإعداداتك واسمك في المتصدرين من هذا الجهاز.",
+    "menu.resetHint": "امسح مهامك ومزرعتك وإعداداتك وسجّل خروجك من هذا الجهاز.",
     "menu.reset": "إعادة تعيين كل شيء",
     "menu.resetConfirm": "اضغط مرة أخرى لمسح كل شيء",
     "leaderboard.title": "المتصدرون",
     "leaderboard.week": "هذا الأسبوع",
     "leaderboard.all": "كل الأوقات",
-    "leaderboard.nameLabel": "اسمك",
-    "leaderboard.namePlaceholder": "مثلًا: سارة",
-    "leaderboard.nameHint": "من حرفين إلى 16 حرفًا. اتركه فارغًا للبقاء مجهولًا.",
-    "leaderboard.nameInvalid": "استخدم من حرفين إلى 16 حرفًا أو رقمًا، بدون روابط.",
-    "leaderboard.nameSaving": "جارٍ الحفظ…",
-    "leaderboard.nameSaved": "تم حفظ الاسم",
-    "leaderboard.nameOffline": "تعذّر حفظ الاسم الآن.",
+    "leaderboard.accountNote": "اسم المستخدم بتاعك هو اللي بيظهر في القائمة.",
     "leaderboard.loading": "جارٍ التحميل…",
     "leaderboard.error": "تعذّر تحميل المتصدرين. تحقق من اتصالك وحاول مرة أخرى.",
     "leaderboard.retry": "حاول مرة أخرى",
@@ -342,6 +356,32 @@ const TRANSLATIONS = {
     "leaderboard.unranked": "أكمل جلسة تركيز لتدخل القائمة.",
     "leaderboard.minShort": "دقيقة",
     "leaderboard.streakTitle": "سلسلة الأيام",
+    "account.title": "الحساب",
+    "account.signedInAs": "مسجّل الدخول باسم {name}",
+    "account.logout": "تسجيل الخروج",
+    "auth.tabsLabel": "الحساب",
+    "auth.signupTab": "إنشاء حساب",
+    "auth.loginTab": "تسجيل الدخول",
+    "auth.signupTitle": "أنشئ حسابك",
+    "auth.loginTitle": "أهلًا بعودتك",
+    "auth.signupCopy": "أنشئ حسابًا مجانيًا باسم مستخدم وكلمة مرور. لا حاجة إلى بريد إلكتروني.",
+    "auth.loginCopy": "سجّل الدخول باسم المستخدم وكلمة المرور للمتابعة.",
+    "auth.usernameLabel": "اسم المستخدم",
+    "auth.usernamePlaceholder": "مثلًا: سارة",
+    "auth.usernameHint": "من حرفين إلى 16 حرفًا. هذا هو الاسم الذي يظهر في قائمة المتصدرين.",
+    "auth.passwordLabel": "كلمة المرور",
+    "auth.passwordPlaceholder": "6 أحرف على الأقل",
+    "auth.signupBtn": "إنشاء حساب",
+    "auth.loginBtn": "تسجيل الدخول",
+    "auth.signingUp": "جارٍ إنشاء الحساب…",
+    "auth.loggingIn": "جارٍ تسجيل الدخول…",
+    "auth.usernameInvalid": "استخدم من حرفين إلى 16 حرفًا أو رقمًا، بدون روابط.",
+    "auth.passwordTooShort": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+    "auth.usernameTaken": "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
+    "auth.badCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "auth.sessionExpired": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+    "auth.offline": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+    "auth.dataNote": "مهامك ومزرعتك على هذا الجهاز ستبقى كما هي.",
   },
   fr: {
     "app.title": "Lazy List — À faire",
@@ -487,19 +527,13 @@ const TRANSLATIONS = {
     "menu.close": "Fermer le menu",
     "menu.timerTitle": "Durées du minuteur d'étude",
     "menu.dataTitle": "Vos données",
-    "menu.resetHint": "Effacez vos tâches, votre ferme, vos réglages et votre nom au classement sur cet appareil.",
+    "menu.resetHint": "Effacez vos tâches, votre ferme, vos réglages et déconnectez-vous sur cet appareil.",
     "menu.reset": "Tout réinitialiser",
     "menu.resetConfirm": "Appuyez encore pour tout effacer",
     "leaderboard.title": "Classement",
     "leaderboard.week": "Cette semaine",
     "leaderboard.all": "Depuis le début",
-    "leaderboard.nameLabel": "Votre nom",
-    "leaderboard.namePlaceholder": "ex. Sara",
-    "leaderboard.nameHint": "2 à 16 caractères. Laissez vide pour rester anonyme.",
-    "leaderboard.nameInvalid": "Utilisez 2 à 16 lettres ou chiffres, sans liens.",
-    "leaderboard.nameSaving": "Enregistrement…",
-    "leaderboard.nameSaved": "Nom enregistré",
-    "leaderboard.nameOffline": "Impossible d'enregistrer le nom pour le moment.",
+    "leaderboard.accountNote": "Votre nom d'utilisateur est le nom affiché au classement.",
     "leaderboard.loading": "Chargement…",
     "leaderboard.error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
     "leaderboard.retry": "Réessayer",
@@ -509,6 +543,32 @@ const TRANSLATIONS = {
     "leaderboard.unranked": "Terminez une session de concentration pour rejoindre le classement.",
     "leaderboard.minShort": "min",
     "leaderboard.streakTitle": "Série de jours",
+    "account.title": "Compte",
+    "account.signedInAs": "Connecté en tant que {name}",
+    "account.logout": "Se déconnecter",
+    "auth.tabsLabel": "Compte",
+    "auth.signupTab": "Créer un compte",
+    "auth.loginTab": "Se connecter",
+    "auth.signupTitle": "Créez votre compte",
+    "auth.loginTitle": "Bon retour",
+    "auth.signupCopy": "Créez un compte gratuit avec un nom d'utilisateur et un mot de passe. Aucun e-mail requis.",
+    "auth.loginCopy": "Connectez-vous avec votre nom d'utilisateur et votre mot de passe pour continuer.",
+    "auth.usernameLabel": "Nom d'utilisateur",
+    "auth.usernamePlaceholder": "ex. Sara",
+    "auth.usernameHint": "2 à 16 caractères. C'est le nom affiché au classement.",
+    "auth.passwordLabel": "Mot de passe",
+    "auth.passwordPlaceholder": "Au moins 6 caractères",
+    "auth.signupBtn": "Créer un compte",
+    "auth.loginBtn": "Se connecter",
+    "auth.signingUp": "Création du compte…",
+    "auth.loggingIn": "Connexion…",
+    "auth.usernameInvalid": "Utilisez 2 à 16 lettres ou chiffres, sans liens.",
+    "auth.passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
+    "auth.usernameTaken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
+    "auth.badCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
+    "auth.sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "auth.offline": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "auth.dataNote": "Vos tâches et votre ferme sur cet appareil restent intactes.",
   },
   pt: {
     "app.title": "Lazy List — Tarefas",
@@ -654,19 +714,13 @@ const TRANSLATIONS = {
     "menu.close": "Fechar o menu",
     "menu.timerTitle": "Durações do timer de estudo",
     "menu.dataTitle": "Seus dados",
-    "menu.resetHint": "Apague suas tarefas, sua fazenda, suas configurações e seu nome no ranking neste dispositivo.",
+    "menu.resetHint": "Apague suas tarefas, sua fazenda, suas configurações e saia da conta neste dispositivo.",
     "menu.reset": "Redefinir tudo",
     "menu.resetConfirm": "Toque novamente para apagar tudo",
     "leaderboard.title": "Classificação",
     "leaderboard.week": "Esta semana",
     "leaderboard.all": "Todo o período",
-    "leaderboard.nameLabel": "Seu nome",
-    "leaderboard.namePlaceholder": "ex.: Sara",
-    "leaderboard.nameHint": "De 2 a 16 caracteres. Deixe vazio para ficar anônimo.",
-    "leaderboard.nameInvalid": "Use de 2 a 16 letras ou números, sem links.",
-    "leaderboard.nameSaving": "Salvando…",
-    "leaderboard.nameSaved": "Nome salvo",
-    "leaderboard.nameOffline": "Não foi possível salvar o nome agora.",
+    "leaderboard.accountNote": "Seu nome de usuário é o nome exibido no ranking.",
     "leaderboard.loading": "Carregando…",
     "leaderboard.error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
     "leaderboard.retry": "Tentar novamente",
@@ -676,6 +730,32 @@ const TRANSLATIONS = {
     "leaderboard.unranked": "Conclua uma sessão de foco para entrar no ranking.",
     "leaderboard.minShort": "min",
     "leaderboard.streakTitle": "Sequência de dias",
+    "account.title": "Conta",
+    "account.signedInAs": "Conectado como {name}",
+    "account.logout": "Sair",
+    "auth.tabsLabel": "Conta",
+    "auth.signupTab": "Criar conta",
+    "auth.loginTab": "Entrar",
+    "auth.signupTitle": "Crie sua conta",
+    "auth.loginTitle": "Bem-vindo de volta",
+    "auth.signupCopy": "Crie uma conta grátis com um nome de usuário e uma senha. Sem e-mail.",
+    "auth.loginCopy": "Entre com seu nome de usuário e senha para continuar.",
+    "auth.usernameLabel": "Nome de usuário",
+    "auth.usernamePlaceholder": "ex.: Sara",
+    "auth.usernameHint": "De 2 a 16 caracteres. É o nome exibido no ranking.",
+    "auth.passwordLabel": "Senha",
+    "auth.passwordPlaceholder": "Pelo menos 6 caracteres",
+    "auth.signupBtn": "Criar conta",
+    "auth.loginBtn": "Entrar",
+    "auth.signingUp": "Criando conta…",
+    "auth.loggingIn": "Entrando…",
+    "auth.usernameInvalid": "Use de 2 a 16 letras ou números, sem links.",
+    "auth.passwordTooShort": "A senha precisa ter pelo menos 6 caracteres.",
+    "auth.usernameTaken": "Esse nome de usuário já está em uso. Tente outro.",
+    "auth.badCredentials": "Nome de usuário ou senha incorretos.",
+    "auth.sessionExpired": "Sua sessão expirou. Entre novamente.",
+    "auth.offline": "Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.",
+    "auth.dataNote": "Suas tarefas e fazenda neste dispositivo continuam iguais.",
   },
 };
 
@@ -694,7 +774,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 
 const SETTINGS_KEY = "lazy-list-settings";
 const TIMER_KEY = "lazy-list-timer";
-const PROFILE_KEY = "lazy-list-profile";
+const AUTH_KEY = "lazy-list-auth";
 const LEADERBOARD_API = "https://lazy-list-api.itismehamza65232.workers.dev";
 const DATA_VERSION_KEY = "lazy-list-data-version";
 const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data once
@@ -1158,8 +1238,17 @@ const resetDataBtn = document.getElementById("reset-data");
 const boardTabs = document.querySelectorAll(".board-tab");
 const boardListEl = document.getElementById("board-list");
 const boardMeEl = document.getElementById("board-me");
-const playerNameInput = document.getElementById("player-name");
-const playerNameStatus = document.getElementById("player-name-status");
+const accountNameEl = document.getElementById("account-name");
+const authLogoutBtn = document.getElementById("auth-logout");
+const authGate = document.getElementById("auth-gate");
+const authTitleEl = document.getElementById("auth-title");
+const authCopyEl = document.getElementById("auth-copy");
+const authTabs = document.querySelectorAll(".auth-tab");
+const authForm = document.getElementById("auth-form");
+const authUsernameInput = document.getElementById("auth-username");
+const authPasswordInput = document.getElementById("auth-password");
+const authErrorEl = document.getElementById("auth-error");
+const authSubmitBtn = document.getElementById("auth-submit");
 
 // ---- State ----
 // Each task looks like:
@@ -1186,14 +1275,16 @@ let noticeTimeoutId = null;
 let menuResetArmed = false; // first click on "Reset everything" only arms the button
 let menuResetTimer = null;
 
-let profile = loadProfile(); // { secret, name, nameSynced, pending } for the public leaderboard
+let auth = loadAuth(); // { token, username, pending } for the required account
+let authMode = "signup"; // "signup" | "login"
+let authBusy = false; // true while a signup/login request is on its way
+let authErrorKey = ""; // translation key shown on the account gate
+let authRequestId = 0; // ignores replies from an older login / before a reset
 let boardRange = "week"; // "week" | "all"
 let boardState = "idle"; // "idle" | "loading" | "loaded" | "error"
 let boardData = null;
 let boardRequestId = 0; // ignores replies from an older request / before a reset
 let pendingFlush = null; // promise while queued sessions are being sent
-let nameStatusKey = ""; // translation key shown under the name field
-let nameStatusKind = ""; // "" | "saving" | "saved" | "error"
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -2057,6 +2148,11 @@ function renderCharacter() {
 // ---- Onboarding ----
 
 function showOnboardingStep(step) {
+  // Never show the onboarding picker behind the account gate.
+  if (!isLoggedIn()) {
+    onboardingEl.hidden = true;
+    return;
+  }
   onboardingEl.hidden = false;
   onboardingSteps.forEach((el) => {
     el.hidden = Number(el.dataset.step) !== step;
@@ -2522,16 +2618,19 @@ function applyLanguage(lang) {
   if (noticeFinishedMode) renderTimerNotice();
   applyTheme();
   syncResetButton();
-  renderNameStatus();
+  renderAccountUI();
+  renderAuthGate();
   renderLeaderboard();
 }
 
-// ---- Leaderboard: device profile + API ----
-// Each browser gets a random secret kept in localStorage. Only the server
-// stores its hash; the browser never sends a total, just finished sessions.
+// ---- Accounts + leaderboard API ----
+// The app needs an account (username + password). The Worker stores only a
+// salted PBKDF2 hash of the password and a SHA-256 of the login token; the
+// browser keeps the token in localStorage. Focus sessions are queued on the
+// device first and credited one finished session at a time.
 
-function isSecretValue(value) {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{32,128}$/.test(value);
+function isTokenValue(value) {
+  return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 }
 
 function isSessionIdValue(value) {
@@ -2548,12 +2647,15 @@ function randomHex(bytes) {
   return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function loadProfile() {
-  const fresh = () => ({ secret: "", name: "", nameSynced: true, pending: [] });
+function loadAuth() {
+  const fresh = () => ({ token: "", username: "", pending: [] });
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
+    const raw = localStorage.getItem(AUTH_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     if (!parsed || typeof parsed !== "object") return fresh();
+    const token = isTokenValue(parsed.token) ? parsed.token : "";
+    const username = typeof parsed.username === "string" ? parsed.username.trim().slice(0, 16) : "";
+    if (!token || !username) return fresh();
     const pending = Array.isArray(parsed.pending)
       ? parsed.pending
           .filter((item) => {
@@ -2569,31 +2671,22 @@ function loadProfile() {
           .map((item) => ({ sessionId: item.sessionId, minutes: Math.round(Number(item.minutes)) }))
           .slice(-50)
       : [];
-    return {
-      secret: isSecretValue(parsed.secret) ? parsed.secret : "",
-      name: typeof parsed.name === "string" ? parsed.name.trim().slice(0, 16) : "",
-      nameSynced: parsed.nameSynced !== false,
-      pending,
-    };
+    return { token, username, pending };
   } catch {
     return fresh();
   }
 }
 
-function saveProfile() {
+function saveAuth() {
   try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
   } catch {
     // ignore storage errors
   }
 }
 
-function ensureProfileSecret() {
-  if (!profile.secret) {
-    profile.secret = randomHex(32);
-    saveProfile();
-  }
-  return profile.secret;
+function isLoggedIn() {
+  return Boolean(auth.token);
 }
 
 function apiRequest(path, options = {}) {
@@ -2603,14 +2696,17 @@ function apiRequest(path, options = {}) {
     init.headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(options.body);
   }
+  const token = options.token !== undefined ? options.token : auth.token;
+  if (token) init.headers["Authorization"] = `Bearer ${token}`;
   return fetch(LEADERBOARD_API + path, init).then((res) =>
     res
       .json()
       .catch(() => ({}))
       .then((data) => {
         if (!res.ok || !data || data.ok !== true) {
-          const err = new Error((data && data.error) || "http_error");
-          err.code = (data && data.error) || "http_error";
+          const code = (data && data.error) || "http_error";
+          const err = new Error(code);
+          err.code = code;
           throw err;
         }
         return data;
@@ -2618,144 +2714,278 @@ function apiRequest(path, options = {}) {
   );
 }
 
-let namePattern = null;
+let usernamePattern = null;
 try {
-  namePattern = new RegExp("^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*$", "u");
+  usernamePattern = new RegExp("^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*$", "u");
 } catch {
-  namePattern = /^[A-Za-z0-9][A-Za-z0-9 ._-]*$/;
+  usernamePattern = /^[A-Za-z0-9][A-Za-z0-9 ._-]*$/;
 }
 
-function validatePlayerName(raw) {
+function validateUsername(raw) {
   const name = String(raw == null ? "" : raw)
     .replace(/\s+/g, " ")
     .trim();
-  if (name === "") return { ok: true, name: "" };
   if (name.length < 2 || name.length > 16) return { ok: false, name };
-  if (!namePattern.test(name)) return { ok: false, name };
+  if (!usernamePattern.test(name)) return { ok: false, name };
   if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) return { ok: false, name };
   return { ok: true, name };
 }
+
+function validatePassword(raw) {
+  const password = typeof raw === "string" ? raw : "";
+  return password.length >= 6 && password.length <= 128;
+}
+
+// ---- Account gate ----
+
+function renderAuthError() {
+  if (!authErrorEl) return;
+  if (authErrorKey) {
+    authErrorEl.textContent = t(authErrorKey);
+    authErrorEl.hidden = false;
+  } else {
+    authErrorEl.textContent = "";
+    authErrorEl.hidden = true;
+  }
+}
+
+function renderAuthGate() {
+  if (!authGate) return;
+  // The language gate comes first; the account gate follows right after it.
+  const blocked = !isLoggedIn() && Boolean(languageGate && languageGate.hidden);
+  authGate.hidden = !blocked;
+  authTabs.forEach((btn) => {
+    const active = btn.dataset.authMode === authMode;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.disabled = authBusy;
+  });
+  if (authTitleEl) {
+    authTitleEl.textContent = t(authMode === "signup" ? "auth.signupTitle" : "auth.loginTitle");
+  }
+  if (authCopyEl) {
+    authCopyEl.textContent = t(authMode === "signup" ? "auth.signupCopy" : "auth.loginCopy");
+  }
+  if (authPasswordInput) {
+    authPasswordInput.setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
+  }
+  if (authSubmitBtn) {
+    const key = authBusy
+      ? authMode === "signup"
+        ? "auth.signingUp"
+        : "auth.loggingIn"
+      : authMode === "signup"
+        ? "auth.signupBtn"
+        : "auth.loginBtn";
+    authSubmitBtn.textContent = t(key);
+    authSubmitBtn.disabled = authBusy;
+  }
+  renderAuthError();
+}
+
+function renderAccountUI() {
+  if (!accountNameEl) return;
+  accountNameEl.textContent = isLoggedIn() ? t("account.signedInAs", { name: auth.username }) : "";
+  if (authLogoutBtn) authLogoutBtn.disabled = !isLoggedIn();
+}
+
+function setAuthError(key) {
+  authErrorKey = key || "";
+  renderAuthError();
+}
+
+function setAuthMode(mode) {
+  if (authBusy) return;
+  authMode = mode === "login" ? "login" : "signup";
+  authErrorKey = "";
+  if (authUsernameInput) authUsernameInput.removeAttribute("aria-invalid");
+  if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+  renderAuthGate();
+}
+
+function clearAuthState() {
+  authRequestId += 1; // ignore any signup/login/me reply still on its way
+  pendingFlush = null;
+  boardRequestId += 1; // ignore any leaderboard reply still on its way
+  boardState = "idle";
+  boardData = null;
+  auth = { token: "", username: "", pending: [] };
+  authBusy = false;
+  authErrorKey = "";
+  if (onboardingEl) onboardingEl.hidden = true;
+  try {
+    localStorage.removeItem(AUTH_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  renderAccountUI();
+  renderLeaderboard();
+}
+
+// Log out on this device and bring the account gate back (tasks/farm stay).
+function logout() {
+  const token = auth.token;
+  if (token) {
+    apiRequest("/auth/logout", { method: "POST", token }).catch(() => {});
+  }
+  authMode = "login";
+  clearAuthState();
+  closeMenu();
+  renderAuthGate();
+  if (authGate && !authGate.hidden && authUsernameInput) authUsernameInput.focus();
+}
+
+// The server no longer knows this token (logged out elsewhere, deleted, ...).
+function handleUnauthorized() {
+  authMode = "login";
+  clearAuthState();
+  authErrorKey = "auth.sessionExpired";
+  closeMenu();
+  renderAuthGate();
+  if (authGate && !authGate.hidden && authUsernameInput) authUsernameInput.focus();
+}
+
+function verifyAuth() {
+  if (!isLoggedIn()) return Promise.resolve();
+  const activeAuth = auth;
+  return apiRequest("/me")
+    .then((data) => {
+      if (auth !== activeAuth) return;
+      const username = data.user && typeof data.user.username === "string" ? data.user.username : "";
+      if (username && username !== auth.username) {
+        auth.username = username;
+        saveAuth();
+        renderAccountUI();
+        if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
+      }
+    })
+    .catch((err) => {
+      if (auth !== activeAuth) return;
+      if (err && err.code === "unauthorized") handleUnauthorized();
+    });
+}
+
+function handleAuthSubmit() {
+  if (authBusy) return;
+  const usernameResult = validateUsername(authUsernameInput ? authUsernameInput.value : "");
+  const password = authPasswordInput ? authPasswordInput.value : "";
+  if (!usernameResult.ok) {
+    if (authUsernameInput) authUsernameInput.setAttribute("aria-invalid", "true");
+    setAuthError("auth.usernameInvalid");
+    if (authUsernameInput) authUsernameInput.focus();
+    return;
+  }
+  if (authUsernameInput) {
+    authUsernameInput.removeAttribute("aria-invalid");
+    authUsernameInput.value = usernameResult.name;
+  }
+  if (!validatePassword(password)) {
+    if (authPasswordInput) authPasswordInput.setAttribute("aria-invalid", "true");
+    setAuthError("auth.passwordTooShort");
+    if (authPasswordInput) authPasswordInput.focus();
+    return;
+  }
+  if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+
+  const mode = authMode;
+  const requestId = authRequestId;
+  authBusy = true;
+  authErrorKey = "";
+  renderAuthGate();
+  apiRequest(mode === "signup" ? "/auth/signup" : "/auth/login", {
+    method: "POST",
+    body: { username: usernameResult.name, password },
+    token: "", // not logged in yet
+  })
+    .then((data) => {
+      if (requestId !== authRequestId) return;
+      if (!isTokenValue(data.token)) throw new Error("bad_token");
+      const username =
+        data.user && typeof data.user.username === "string" && data.user.username.trim()
+          ? data.user.username.trim().slice(0, 16)
+          : usernameResult.name;
+      authBusy = false;
+      auth = { token: data.token, username, pending: [] };
+      saveAuth();
+      if (authPasswordInput) authPasswordInput.value = "";
+      if (authUsernameInput) authUsernameInput.value = "";
+      authErrorKey = "";
+      renderAccountUI();
+      renderAuthGate();
+      renderLeaderboard();
+      // Existing tasks and farm on this device stay; fresh visitors see onboarding.
+      if (!farm.onboarded) {
+        showOnboardingStep(1);
+      } else if (input) {
+        input.focus();
+      }
+      flushPendingSessions();
+      if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange);
+    })
+    .catch((err) => {
+      if (requestId !== authRequestId) return;
+      authBusy = false;
+      const code = err && err.code;
+      if (code === "username_taken") setAuthError("auth.usernameTaken");
+      else if (code === "weak_password") setAuthError("auth.passwordTooShort");
+      else if (code === "invalid_username") setAuthError("auth.usernameInvalid");
+      else if (code === "invalid_credentials") setAuthError("auth.badCredentials");
+      else setAuthError("auth.offline");
+      renderAuthGate();
+    });
+}
+
+// ---- Leaderboard ----
 
 // Credit one finished focus session. It is queued on the device first, so a
 // dropped connection never loses it; the queue is retried on the next visit.
 function submitFocusSession(minutes) {
   const rounded = Math.round(Number(minutes));
   if (!Number.isFinite(rounded) || rounded < MIN_MINUTES || rounded > MAX_MINUTES) return;
-  ensureProfileSecret();
-  profile.pending.push({ sessionId: randomHex(16), minutes: rounded });
-  if (profile.pending.length > 50) profile.pending = profile.pending.slice(-50);
-  saveProfile();
+  if (!isLoggedIn()) return;
+  auth.pending.push({ sessionId: randomHex(16), minutes: rounded });
+  if (auth.pending.length > 50) auth.pending = auth.pending.slice(-50);
+  saveAuth();
   flushPendingSessions();
 }
 
 function flushPendingSessions() {
   if (pendingFlush) return pendingFlush;
-  if (!profile.secret || profile.pending.length === 0) return Promise.resolve();
-  const item = profile.pending[0];
+  if (!isLoggedIn() || auth.pending.length === 0) return Promise.resolve();
+  const item = auth.pending[0];
   const payload = {
-    secret: profile.secret,
     sessionId: item.sessionId,
     minutes: item.minutes,
-    name: profile.name,
     streak: farm.streak ? farm.streak.days : 0,
   };
-  const activeProfile = profile; // a full reset replaces this object
+  const activeAuth = auth; // a logout/reset replaces this object
   pendingFlush = apiRequest("/session", { method: "POST", body: payload })
-    .then((data) => {
-      if (profile !== activeProfile) return null; // reset happened while sending
+    .then(() => {
+      if (auth !== activeAuth) return null; // logged out / reset while sending
       pendingFlush = null;
-      profile.pending = profile.pending.filter((p) => p.sessionId !== item.sessionId);
-      if (data && data.player && profile.name && data.player.name === profile.name) {
-        profile.nameSynced = true;
-      }
-      saveProfile();
+      auth.pending = auth.pending.filter((p) => p.sessionId !== item.sessionId);
+      saveAuth();
       if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
       return flushPendingSessions();
     })
     .catch((err) => {
-      if (profile !== activeProfile) return null;
+      if (auth !== activeAuth) return null;
       pendingFlush = null;
       const code = err && err.code;
-      if (code === "bad_minutes" || code === "bad_session" || code === "bad_secret" || code === "daily_limit") {
+      if (code === "unauthorized") {
+        handleUnauthorized();
+        return null;
+      }
+      if (code === "bad_minutes" || code === "bad_session" || code === "daily_limit") {
         // The server will never accept this one: drop it so it cannot block the queue.
-        profile.pending = profile.pending.filter((p) => p.sessionId !== item.sessionId);
-        saveProfile();
+        auth.pending = auth.pending.filter((p) => p.sessionId !== item.sessionId);
+        saveAuth();
         return flushPendingSessions();
       }
       // Network problem: keep the session queued and try again later.
       return null;
     });
   return pendingFlush;
-}
-
-function syncPendingName() {
-  if (!profile.secret || profile.nameSynced) return Promise.resolve();
-  const activeProfile = profile;
-  return apiRequest("/profile", { method: "POST", body: { secret: profile.secret, name: profile.name } })
-    .then(() => {
-      if (profile !== activeProfile) return;
-      profile.nameSynced = true;
-      saveProfile();
-    })
-    .catch((err) => {
-      if (profile !== activeProfile) return;
-      if (err && err.code === "invalid_name") {
-        profile.nameSynced = true;
-        saveProfile();
-      }
-    });
-}
-
-function setNameStatus(key, kind = "") {
-  nameStatusKey = key;
-  nameStatusKind = kind;
-  renderNameStatus();
-}
-
-function renderNameStatus() {
-  if (!playerNameStatus) return;
-  playerNameStatus.textContent = nameStatusKey ? t(nameStatusKey) : "";
-  playerNameStatus.className = "board-name-status" + (nameStatusKind ? ` is-${nameStatusKind}` : "");
-}
-
-function handlePlayerNameChange() {
-  if (!playerNameInput) return;
-  const result = validatePlayerName(playerNameInput.value);
-  if (!result.ok) {
-    playerNameInput.setAttribute("aria-invalid", "true");
-    setNameStatus("leaderboard.nameInvalid", "error");
-    return;
-  }
-  playerNameInput.removeAttribute("aria-invalid");
-  playerNameInput.value = result.name;
-  if (profile.name === result.name && profile.nameSynced) {
-    setNameStatus("", "");
-    return;
-  }
-  if (profile.name !== result.name) profile.nameSynced = false;
-  profile.name = result.name;
-  saveProfile();
-  const secret = ensureProfileSecret();
-  const activeProfile = profile;
-  setNameStatus("leaderboard.nameSaving", "saving");
-  apiRequest("/profile", { method: "POST", body: { secret, name: profile.name } })
-    .then(() => {
-      if (profile !== activeProfile) return;
-      profile.nameSynced = true;
-      saveProfile();
-      if (profile.name === result.name) setNameStatus("leaderboard.nameSaved", "saved");
-      if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
-    })
-    .catch((err) => {
-      if (profile !== activeProfile || profile.name !== result.name) return;
-      if (err && err.code === "invalid_name") {
-        profile.nameSynced = true;
-        saveProfile();
-        setNameStatus("leaderboard.nameInvalid", "error");
-      } else {
-        setNameStatus("leaderboard.nameOffline", "error");
-      }
-    });
 }
 
 function boardMessage(text) {
@@ -2769,23 +2999,31 @@ function loadLeaderboard(range = boardRange, options = {}) {
   if (!boardListEl) return Promise.resolve();
   boardRange = range === "all" ? "all" : "week";
   const requestId = ++boardRequestId;
+  if (!isLoggedIn()) {
+    boardState = "idle";
+    boardData = null;
+    renderLeaderboard();
+    return Promise.resolve();
+  }
   const silent = Boolean(options.silent) && boardState === "loaded";
   if (!silent) {
     boardState = "loading";
     boardData = null;
   }
   renderLeaderboard();
-  let query = `/leaderboard?range=${boardRange}`;
-  if (profile.secret) query += `&secret=${encodeURIComponent(profile.secret)}`;
-  return apiRequest(query)
+  return apiRequest(`/leaderboard?range=${boardRange}`)
     .then((data) => {
       if (requestId !== boardRequestId) return;
       boardState = "loaded";
       boardData = data;
       renderLeaderboard();
     })
-    .catch(() => {
+    .catch((err) => {
       if (requestId !== boardRequestId) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
       if (silent) return; // keep showing the last good board
       boardState = "error";
       boardData = null;
@@ -2853,7 +3091,7 @@ function renderLeaderboard() {
 
   if (boardMeEl) {
     let meText = "";
-    if (boardState === "loaded" && boardData) {
+    if (boardState === "loaded" && boardData && isLoggedIn()) {
       meText =
         boardData.me && boardData.me.rank
           ? t("leaderboard.yourRank", { rank: boardData.me.rank, minutes: boardData.me.minutes })
@@ -2888,15 +3126,11 @@ function openMenu() {
   document.body.classList.add("is-menu-open");
   if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "true");
   disarmResetButton();
-  if (playerNameInput) {
-    playerNameInput.value = profile.name;
-    playerNameInput.removeAttribute("aria-invalid");
-  }
-  setNameStatus("", "");
+  renderAccountUI();
   if (menuCloseBtn) menuCloseBtn.focus();
   loadLeaderboard(boardRange);
   flushPendingSessions();
-  syncPendingName();
+  if (isLoggedIn()) verifyAuth();
 }
 
 function closeMenu() {
@@ -2924,25 +3158,20 @@ function resetEverything() {
   if (farmGardenEl) farmGardenEl.classList.remove("is-watering");
   if (farmWaterBtn) farmWaterBtn.classList.remove("is-watering");
   try {
-    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, PROFILE_KEY].forEach((k) => localStorage.removeItem(k));
+    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, "lazy-list-profile"].forEach((k) => localStorage.removeItem(k));
   } catch {
     // ignore storage errors
   }
+  authMode = "signup";
+  clearAuthState(); // wipes the saved login (AUTH_KEY) + leaderboard state
+  if (authUsernameInput) authUsernameInput.value = "";
+  if (authPasswordInput) authPasswordInput.value = "";
+  if (authUsernameInput) authUsernameInput.removeAttribute("aria-invalid");
+  if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+  boardRange = "week";
   tasks = [];
   farm = loadFarm();
   settings = loadSettings();
-  profile = loadProfile();
-  boardRange = "week";
-  boardState = "idle";
-  boardData = null;
-  boardRequestId += 1; // ignore any leaderboard reply still on its way
-  pendingFlush = null;
-  nameStatusKey = "";
-  nameStatusKind = "";
-  if (playerNameInput) {
-    playerNameInput.value = "";
-    playerNameInput.removeAttribute("aria-invalid");
-  }
   currentTopic = "today";
   todayFilter = "active";
   taskErrorKey = null;
@@ -2955,6 +3184,7 @@ function resetEverything() {
   applyTimerModeUI();
   applyLanguage("en");
   languageGate.hidden = false;
+  renderAuthGate();
   showOnboardingStep(1);
 }
 
@@ -3431,17 +3661,34 @@ boardTabs.forEach((btn) => {
   });
 });
 
-if (playerNameInput) {
-  playerNameInput.addEventListener("change", handlePlayerNameChange);
-  playerNameInput.addEventListener("input", () => {
-    playerNameInput.removeAttribute("aria-invalid");
-    if (nameStatusKey) setNameStatus("", "");
+authTabs.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setAuthMode(btn.dataset.authMode);
   });
+});
+
+if (authForm) {
+  authForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    handleAuthSubmit();
+  });
+}
+
+[authUsernameInput, authPasswordInput].forEach((field) => {
+  if (!field) return;
+  field.addEventListener("input", () => {
+    field.removeAttribute("aria-invalid");
+    if (authErrorKey) setAuthError("");
+  });
+});
+
+if (authLogoutBtn) {
+  authLogoutBtn.addEventListener("click", logout);
 }
 
 window.addEventListener("online", () => {
   flushPendingSessions();
-  syncPendingName();
+  if (isLoggedIn()) verifyAuth();
   if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
 });
 
@@ -3464,7 +3711,10 @@ gateButtons.forEach((btn) => {
     saveSettings();
     applyLanguage(settings.lang);
     languageGate.hidden = true;
-    if (!farm.onboarded) farmNameInput.focus();
+    renderAuthGate();
+    if (authGate && !authGate.hidden) {
+      if (authUsernameInput) authUsernameInput.focus();
+    } else if (!farm.onboarded) farmNameInput.focus();
     else input.focus();
   });
 });
@@ -3480,9 +3730,9 @@ paintGuideIcons(); // draw the small plant icons in the onboarding guide
 paintCharacterArt(); // draw Milo and Luna in the onboarding picker
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
-// Retry any focus sessions (or a name) that could not be sent last time.
+// Check the saved login in the background and retry unsent focus sessions.
+verifyAuth();
 flushPendingSessions();
-syncPendingName();
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset).
 // Re-render the streak too, so a missed day shows up without a reload.
@@ -3503,6 +3753,11 @@ if (!farm.onboarded) {
 if (!settings.lang) {
   // No saved choice yet: block the page with the language gate
   languageGate.hidden = false;
+}
+// Without an account the app stays blocked on the account gate.
+renderAuthGate();
+if (authGate && !authGate.hidden && authUsernameInput) {
+  authUsernameInput.focus();
 }
 
 if (farm.onboarded && farm.sound && farm.soundOn) {

@@ -48,7 +48,7 @@
       <span id="sky-label" class="sky-label">Auto · Day</span>
       <span id="sky-clock" class="sky-clock">--:--</span>
     </div>
-    <!-- All settings (language, character, appearance, sounds, timer lengths, leaderboard, data) live in one menu -->
+    <!-- All settings (language, character, appearance, sounds, timer lengths, leaderboard, account, data) live in one menu -->
     <button
       type="button"
       id="menu-open"
@@ -341,7 +341,7 @@
     </aside>
   </main>
 
-  <!-- ===== Settings menu: language, character, appearance, sounds, timer lengths, leaderboard, data ===== -->
+  <!-- ===== Settings menu: language, character, appearance, sounds, timer lengths, leaderboard, account, data ===== -->
   <div id="app-menu" class="menu-overlay" hidden>
     <div class="menu-backdrop" data-menu-close></div>
     <section class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
@@ -459,30 +459,20 @@
           </div>
           <div id="board-list" class="board-list" aria-live="polite"></div>
           <p id="board-me" class="board-me" hidden></p>
-          <div class="board-name">
-            <label for="player-name" data-i18n="leaderboard.nameLabel">Your name</label>
-            <input
-              id="player-name"
-              type="text"
-              maxlength="16"
-              dir="auto"
-              autocomplete="nickname"
-              spellcheck="false"
-              placeholder="e.g. Sara"
-              data-i18n-placeholder="leaderboard.namePlaceholder"
-              aria-describedby="player-name-hint player-name-status"
-              data-i18n-aria-label="leaderboard.nameLabel"
-              aria-label="Your name"
-            />
-            <p id="player-name-hint" class="board-name-hint" data-i18n="leaderboard.nameHint">2–16 characters. Leave it empty to stay anonymous.</p>
-            <p id="player-name-status" class="board-name-status" role="status" aria-live="polite"></p>
-          </div>
+          <p class="board-account-note" data-i18n="leaderboard.accountNote">Your username is the name shown on the board.</p>
         </section>
 
-        <!-- 7. Data -->
+        <!-- 7. Account -->
+        <section class="menu-section menu-section--account" aria-labelledby="menu-account-title">
+          <h3 id="menu-account-title" data-i18n="account.title">Account</h3>
+          <p id="account-name" class="account-name"></p>
+          <button type="button" id="auth-logout" class="menu-danger-btn account-logout" data-i18n="account.logout">Log out</button>
+        </section>
+
+        <!-- 8. Data -->
         <section class="menu-section menu-section--data" aria-labelledby="menu-data-title">
           <h3 id="menu-data-title" data-i18n="menu.dataTitle">Your data</h3>
-          <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, settings, and leaderboard name on this device.</p>
+          <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, settings, and sign you out on this device.</p>
           <button type="button" id="reset-data" class="menu-danger-btn" data-armed="false">Reset everything</button>
         </section>
       </div>
@@ -620,6 +610,53 @@
           <span class="lang-option-code">PT</span><span>Português</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Mandatory account gate: the app cannot be used without an account -->
+  <div id="auth-gate" class="onboarding auth-gate" hidden>
+    <div class="onboarding-card auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-mark" aria-hidden="true">🌱</div>
+      <h2 id="auth-title">Create your account</h2>
+      <p id="auth-copy" class="onboarding-copy">Create a free account with a username and password. No email needed.</p>
+      <div class="auth-tabs" role="group" data-i18n-aria-label="auth.tabsLabel" aria-label="Account">
+        <button type="button" class="auth-tab is-active" data-auth-mode="signup" aria-pressed="true" data-i18n="auth.signupTab">Create account</button>
+        <button type="button" class="auth-tab" data-auth-mode="login" aria-pressed="false" data-i18n="auth.loginTab">Log in</button>
+      </div>
+      <form id="auth-form" class="auth-form" novalidate>
+        <label class="auth-field" for="auth-username">
+          <span data-i18n="auth.usernameLabel">Username</span>
+          <input
+            id="auth-username"
+            name="username"
+            type="text"
+            maxlength="16"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            dir="auto"
+            placeholder="e.g. Sara"
+            data-i18n-placeholder="auth.usernamePlaceholder"
+            aria-describedby="auth-username-hint"
+          />
+        </label>
+        <label class="auth-field" for="auth-password">
+          <span data-i18n="auth.passwordLabel">Password</span>
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            maxlength="128"
+            autocomplete="new-password"
+            placeholder="At least 6 characters"
+            data-i18n-placeholder="auth.passwordPlaceholder"
+          />
+        </label>
+        <p id="auth-username-hint" class="auth-hint" data-i18n="auth.usernameHint">2–16 characters. This is the name shown on the leaderboard.</p>
+        <p id="auth-error" class="auth-error" role="alert" hidden></p>
+        <button type="submit" id="auth-submit" class="onboarding-btn auth-submit">Create account</button>
+      </form>
+      <p class="auth-note" data-i18n="auth.dataNote">Your tasks and farm on this device stay as they are.</p>
     </div>
   </div>
 

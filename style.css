@@ -1914,66 +1914,24 @@ html[lang="ar"] .menu-section h3 {
   font-weight: 700;
 }
 
-.board-name {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-}
-
-.board-name label {
-  display: block;
-  margin-bottom: 5px;
+.board-account-note {
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.board-name input {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: #fbfaf7;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-}
-
-.board-name input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.16);
-}
-
-.board-name input[aria-invalid="true"] {
-  border-color: #d95353;
-  box-shadow: 0 0 0 3px rgba(217, 83, 83, 0.14);
-}
-
-.board-name-hint,
-.board-name-status {
-  margin: 5px 0 0;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   line-height: 1.45;
-  color: var(--muted);
 }
 
-.board-name-status {
-  min-height: 1em;
-}
-
-.board-name-status.is-saved {
-  color: #2f8a52;
+.account-name {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 0.84rem;
   font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-.board-name-status.is-error {
-  color: #c03d3d;
-  font-weight: 700;
-}
-
-.board-name-status.is-saving {
-  color: var(--muted);
+.account-logout {
+  margin-top: 0;
 }
 
 .menu-duration {
@@ -2839,6 +2797,145 @@ html[lang="ar"] .menu-section .songs-head h3 {
   font-weight: 800;
 }
 
+/* ---- Mandatory account gate ---- */
+.auth-gate {
+  z-index: 55;
+}
+
+.auth-card {
+  max-width: 430px;
+}
+
+.auth-mark {
+  margin-bottom: 6px;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.auth-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+
+.auth-card .onboarding-copy {
+  margin-bottom: 14px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f2f0f9;
+}
+
+.auth-tab {
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.auth-tab:hover {
+  color: var(--ink);
+}
+
+.auth-tab.is-active {
+  background: #ffffff;
+  color: var(--accent-strong);
+  box-shadow: 0 2px 8px -2px rgba(35, 33, 43, 0.18);
+}
+
+.auth-tab:focus-visible,
+.auth-submit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-field {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.auth-field span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fbfaf7;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.16);
+}
+
+.auth-field input[aria-invalid="true"] {
+  border-color: #d95353;
+  box-shadow: 0 0 0 3px rgba(217, 83, 83, 0.14);
+}
+
+.auth-hint {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.auth-error {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #b33737;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.auth-submit {
+  margin-top: 2px;
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.auth-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
 /* ---- Timer finish notice (toast) ---- */
 .timer-notice {
   position: fixed;
@@ -2974,6 +3071,7 @@ html[lang="ar"] .timer-mode-label {
 
 html[lang="ar"] .app-header h1,
 html[lang="ar"] .onboarding-card h2,
+html[lang="ar"] .auth-card h2,
 html[lang="ar"] .farm-header h2,
 html[lang="ar"] .timer-head h2,
 html[lang="ar"] .songs-head h2,
@@ -3057,6 +3155,7 @@ html[dir="rtl"] .timer-display {
 .timer-panel,
 .menu-panel,
 .onboarding-card,
+.auth-card,
 .streak-card {
   transition: background-color 0.6s ease, border-color 0.5s ease, color 0.4s ease;
 }
@@ -3538,8 +3637,7 @@ html[dir="rtl"] .timer-display {
 
 /* ---- Leaderboard at night ---- */
 :root[data-theme="dark"] .board-tab,
-:root[data-theme="dark"] .board-retry,
-:root[data-theme="dark"] .board-name input {
+:root[data-theme="dark"] .board-retry {
   background: #171c30;
   border-color: var(--line);
   color: var(--muted);
@@ -3565,7 +3663,7 @@ html[dir="rtl"] .timer-display {
 }
 
 :root[data-theme="dark"] .board-player,
-:root[data-theme="dark"] .board-name input {
+:root[data-theme="dark"] .account-name {
   color: var(--ink);
 }
 
@@ -3581,11 +3679,25 @@ html[dir="rtl"] .timer-display {
   color: #ffb347;
 }
 
-:root[data-theme="dark"] .board-name-status.is-saved {
-  color: #8fd39a;
+/* ---- Account gate at night ---- */
+:root[data-theme="dark"] .auth-tabs {
+  background: #121627;
 }
 
-:root[data-theme="dark"] .board-name-status.is-error {
+:root[data-theme="dark"] .auth-tab.is-active {
+  background: #2e2a5c;
+  color: var(--accent-strong);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .auth-field input {
+  background: #121627;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .auth-error {
+  background: #3a2026;
   color: #ff9c9c;
 }
 

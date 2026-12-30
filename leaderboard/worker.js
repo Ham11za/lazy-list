@@ -1,20 +1,26 @@
-// Lazy List leaderboard API — Cloudflare Worker + D1
+// Lazy List accounts + leaderboard API — Cloudflare Worker + D1
 // Binding expected in the Worker settings: DB -> lazy-list-db
 //
 // Endpoints:
-//   GET  /health                    -> { ok: true }
-//   GET  /leaderboard?range=week|all&secret=... -> top 10 + your own rank
-//   POST /session                   -> credit one finished focus session
-//   POST /profile                   -> save / clear your public name
+//   GET  /health                                   -> { ok: true }
+//   POST /auth/signup  { username, password }      -> { token, user }
+//   POST /auth/login   { username, password }      -> { token, user }
+//   POST /auth/logout  (Authorization: Bearer ...) -> { ok: true }
+//   GET  /me           (Authorization: Bearer ...) -> { user, player }
+//   GET  /leaderboard?range=week|all (optional Bearer) -> top 10 + your own rank
+//   POST /session      (Authorization: Bearer ...) { sessionId, minutes, streak? }
 //
-// The browser never sends a user id, only a random device secret. The Worker
-// hashes it (SHA-256) before touching the database, so the raw secret is never
-// stored. Scores are only added on the server, one small session at a time,
-// with a daily cap, so nobody can send a huge fake score.
+// Accounts are username + password. Passwords are never stored in clear:
+// each one is hashed with PBKDF2 (random salt). Login returns a random token
+// and only the SHA-256 of that token is stored in D1. Scores are only added
+// on the server, one small session at a time, with a daily cap.
 
 const MAX_MINUTES = 180;
 const MAX_DAILY_MINUTES = 720; // 12 hours a day, counted in UTC days
 const TOP_LIMIT = 10;
+const MIN_PASSWORD = 6;
+const MAX_PASSWORD = 128;
+const PBKDF2_ITERATIONS = 10000;
 
 const BANNED_WORDS = [
   "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
@@ -25,7 +31,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
   };
 }
@@ -45,28 +51,66 @@ function errorJson(status, code) {
   return json({ ok: false, error: code }, status);
 }
 
-function isSecret(value) {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{32,128}$/.test(value);
-}
-
 function isSessionId(value) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(value);
 }
 
-async function hashId(secret) {
-  const data = new TextEncoder().encode("lazy-list-player:" + secret);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest))
+function isTokenShape(value) {
+  return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+}
+
+function toHex(bytes) {
+  return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
 
-function cleanName(raw) {
+function hexToBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+function randomHex(bytes) {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return toHex(arr);
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return toHex(new Uint8Array(digest));
+}
+
+async function hashPassword(password, saltHex) {
+  const material = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+    material,
+    256
+  );
+  return toHex(new Uint8Array(bits));
+}
+
+function sameString(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function cleanUsername(raw) {
   if (typeof raw !== "string") return "";
   return raw.normalize("NFKC").replace(/\s+/g, " ").trim();
 }
 
-function isValidName(name) {
+function isValidUsername(name) {
   if (name.length < 2 || name.length > 16) return false;
   if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name)) return false;
   if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) return false;
@@ -120,6 +164,37 @@ function publicState(player) {
   };
 }
 
+function bearerToken(request) {
+  const header = request.headers.get("Authorization") || "";
+  const match = /^Bearer\s+([0-9a-f]{64})$/.exec(header.trim());
+  return match ? match[1] : null;
+}
+
+// Returns the logged-in user for this request, or null when no valid token.
+async function authenticate(request, env) {
+  const token = bearerToken(request);
+  if (!token) return null;
+  const tokenHash = await sha256Hex(token);
+  const row = await env.DB.prepare(
+    `SELECT u.id AS id, u.username AS username
+       FROM auth_tokens t JOIN users u ON u.id = t.user_id
+      WHERE t.token_hash = ?`
+  )
+    .bind(tokenHash)
+    .first();
+  if (!row) return null;
+  return { id: row.id, username: row.username, tokenHash };
+}
+
+async function issueToken(env, userId) {
+  const token = randomHex(32);
+  const tokenHash = await sha256Hex(token);
+  await env.DB.prepare("INSERT INTO auth_tokens (token_hash, user_id, created_at) VALUES (?, ?, ?)")
+    .bind(tokenHash, userId, Date.now())
+    .run();
+  return token;
+}
+
 async function rankInfo(env, player, range, weekKey) {
   if (!player) return null;
   if (range === "all") {
@@ -163,10 +238,91 @@ async function rankInfo(env, player, range, weekKey) {
   };
 }
 
-async function handleSession(request, env) {
+async function handleSignup(request, env) {
   const body = await readJson(request);
   if (!body) return errorJson(400, "bad_json");
-  if (!isSecret(body.secret)) return errorJson(400, "bad_secret");
+  const username = cleanUsername(body.username);
+  if (!isValidUsername(username)) return errorJson(422, "invalid_username");
+  const password = body.password;
+  if (typeof password !== "string" || password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) {
+    return errorJson(422, "weak_password");
+  }
+
+  const salt = randomHex(16);
+  const passwordHash = await hashPassword(password, salt);
+  const userId = randomHex(16);
+  const now = Date.now();
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO users (id, username, username_lower, salt, password_hash, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+      .bind(userId, username, username.toLowerCase(), salt, passwordHash, now)
+      .run();
+  } catch (err) {
+    const again = await env.DB.prepare("SELECT id FROM users WHERE username_lower = ?")
+      .bind(username.toLowerCase())
+      .first();
+    if (again) return errorJson(409, "username_taken");
+    throw err;
+  }
+
+  const token = await issueToken(env, userId);
+  return json({ ok: true, token, user: { username } });
+}
+
+async function handleLogin(request, env) {
+  const body = await readJson(request);
+  if (!body) return errorJson(400, "bad_json");
+  const username = cleanUsername(body.username);
+  const password = typeof body.password === "string" ? body.password : "";
+
+  const user = username
+    ? await env.DB.prepare("SELECT * FROM users WHERE username_lower = ?")
+        .bind(username.toLowerCase())
+        .first()
+    : null;
+
+  // Always run the hash so a missing username takes as long as a wrong password.
+  const salt = user ? user.salt : "00000000000000000000000000000000";
+  const attempt = await hashPassword(password, salt);
+  if (!user || !sameString(attempt, user.password_hash)) {
+    return errorJson(401, "invalid_credentials");
+  }
+
+  const token = await issueToken(env, user.id);
+  return json({ ok: true, token, user: { username: user.username } });
+}
+
+async function handleLogout(request, env) {
+  const token = bearerToken(request);
+  if (token) {
+    const tokenHash = await sha256Hex(token);
+    await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
+  }
+  return json({ ok: true });
+}
+
+async function handleMe(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const player = await findPlayer(env, auth.id);
+  return json({
+    ok: true,
+    user: { username: auth.username },
+    player: player
+      ? publicState(player)
+      : { name: auth.username, totalMinutes: 0, weekMinutes: 0, streak: 0 },
+  });
+}
+
+async function handleSession(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+
+  const body = await readJson(request);
+  if (!body) return errorJson(400, "bad_json");
   if (!isSessionId(body.sessionId)) return errorJson(400, "bad_session");
 
   const minutes = Math.round(Number(body.minutes));
@@ -174,7 +330,8 @@ async function handleSession(request, env) {
     return errorJson(422, "bad_minutes");
   }
   const streak = clampInt(body.streak, 0, 100000);
-  const id = await hashId(body.secret);
+  const id = auth.id;
+  const name = auth.username;
 
   // One session can only be credited once, even if the app retries it.
   const seen = await env.DB.prepare("SELECT id FROM sessions WHERE id = ?").bind(body.sessionId).first();
@@ -190,7 +347,7 @@ async function handleSession(request, env) {
   const existing = await findPlayer(env, id);
   const player = existing || {
     id,
-    name: "",
+    name,
     total_minutes: 0,
     week_minutes: 0,
     week_key: weekKey,
@@ -205,14 +362,6 @@ async function handleSession(request, env) {
   const remaining = Math.max(0, MAX_DAILY_MINUTES - dayMinutes);
   if (remaining <= 0) return errorJson(429, "daily_limit");
   const credited = Math.min(minutes, remaining);
-
-  // A missing or invalid name never blocks the minutes: the old name stays.
-  let name = typeof player.name === "string" ? player.name : "";
-  if (typeof body.name === "string") {
-    const cleaned = cleanName(body.name);
-    if (cleaned === "") name = "";
-    else if (isValidName(cleaned)) name = cleaned;
-  }
 
   const total = (Number(player.total_minutes) || 0) + credited;
   weekMinutes += credited;
@@ -272,38 +421,17 @@ async function handleSession(request, env) {
   });
 }
 
-async function handleProfile(request, env) {
-  const body = await readJson(request);
-  if (!body) return errorJson(400, "bad_json");
-  if (!isSecret(body.secret)) return errorJson(400, "bad_secret");
-  if (typeof body.name !== "string") return errorJson(422, "invalid_name");
-
-  const name = cleanName(body.name);
-  if (name !== "" && !isValidName(name)) return errorJson(422, "invalid_name");
-
-  const id = await hashId(body.secret);
-  const now = Date.now();
-  const date = new Date(now);
-  const existing = await findPlayer(env, id);
-  if (existing) {
-    // updated_at is the tie-breaker for equal minutes, so renaming must not move it.
-    await env.DB.prepare("UPDATE players SET name = ? WHERE id = ?").bind(name, id).run();
-  } else {
-    await env.DB.prepare(
-      `INSERT INTO players
-         (id, name, total_minutes, week_minutes, week_key, day_minutes, day_key, streak, updated_at)
-       VALUES (?, ?, 0, 0, ?, 0, ?, 0, ?)`
-    )
-      .bind(id, name, isoWeekKey(date), utcDayKey(date), now)
-      .run();
-  }
-  return json({ ok: true, name: name || null });
-}
-
-async function handleLeaderboard(url, env) {
+async function handleLeaderboard(request, url, env) {
   const range = url.searchParams.get("range") === "all" ? "all" : "week";
-  const secret = url.searchParams.get("secret");
   const weekKey = isoWeekKey(new Date());
+
+  let me = null;
+  if (request.headers.get("Authorization")) {
+    const auth = await authenticate(request, env);
+    if (!auth) return errorJson(401, "unauthorized");
+    const player = await findPlayer(env, auth.id);
+    me = await rankInfo(env, player, range, weekKey);
+  }
 
   let rows;
   if (range === "all") {
@@ -330,13 +458,6 @@ async function handleLeaderboard(url, env) {
     minutes: Number(row.minutes) || 0,
     streak: Number(row.streak) || 0,
   }));
-
-  let me = null;
-  if (isSecret(secret)) {
-    const id = await hashId(secret);
-    const player = await findPlayer(env, id);
-    me = await rankInfo(env, player, range, weekKey);
-  }
 
   const count = await env.DB.prepare(
     range === "all"
@@ -365,14 +486,23 @@ export default {
       if ((url.pathname === "/" || url.pathname === "/health") && request.method === "GET") {
         return json({ ok: true, service: "lazy-list-leaderboard" });
       }
+      if (url.pathname === "/auth/signup" && request.method === "POST") {
+        return await handleSignup(request, env);
+      }
+      if (url.pathname === "/auth/login" && request.method === "POST") {
+        return await handleLogin(request, env);
+      }
+      if (url.pathname === "/auth/logout" && request.method === "POST") {
+        return await handleLogout(request, env);
+      }
+      if (url.pathname === "/me" && request.method === "GET") {
+        return await handleMe(request, env);
+      }
       if (url.pathname === "/leaderboard" && request.method === "GET") {
-        return await handleLeaderboard(url, env);
+        return await handleLeaderboard(request, url, env);
       }
       if (url.pathname === "/session" && request.method === "POST") {
         return await handleSession(request, env);
-      }
-      if (url.pathname === "/profile" && request.method === "POST") {
-        return await handleProfile(request, env);
       }
       return errorJson(404, "not_found");
     } catch (err) {
