@@ -3,6 +3,9 @@
 //
 // Endpoints:
 //   GET  /health                                   -> { ok: true }
+//
+// The account tables (users, auth_tokens) are created automatically the first
+// time an API request arrives, so no manual SQL step is required.
 //   POST /auth/signup  { username, password }      -> { token, user }
 //   POST /auth/login   { username, password }      -> { token, user }
 //   POST /auth/logout  (Authorization: Bearer ...) -> { ok: true }
@@ -149,6 +152,39 @@ async function readJson(request) {
   } catch {
     return null;
   }
+}
+
+// Create the account tables on first use (safe to run many times). This saves
+// an extra manual step in the Cloudflare dashboard.
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    username TEXT NOT NULL,
+    username_lower TEXT NOT NULL UNIQUE,
+    salt TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS auth_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS idx_auth_tokens_user ON auth_tokens (user_id)",
+];
+let schemaReady = null;
+function ensureSchema(env) {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      for (const sql of SCHEMA_STATEMENTS) {
+        await env.DB.prepare(sql).run();
+      }
+    })().catch((err) => {
+      schemaReady = null; // try again on the next request
+      throw err;
+    });
+  }
+  return schemaReady;
 }
 
 function findPlayer(env, id) {
@@ -485,6 +521,16 @@ export default {
     try {
       if ((url.pathname === "/" || url.pathname === "/health") && request.method === "GET") {
         return json({ ok: true, service: "lazy-list-leaderboard" });
+      }
+      if (
+        url.pathname === "/auth/signup" ||
+        url.pathname === "/auth/login" ||
+        url.pathname === "/auth/logout" ||
+        url.pathname === "/me" ||
+        url.pathname === "/leaderboard" ||
+        url.pathname === "/session"
+      ) {
+        await ensureSchema(env);
       }
       if (url.pathname === "/auth/signup" && request.method === "POST") {
         return await handleSignup(request, env);

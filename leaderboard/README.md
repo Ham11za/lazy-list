@@ -9,13 +9,14 @@ a weekly and an all-time top 10.
 
 ## Setup
 
-1. Open the D1 database **lazy-list-db** in the Cloudflare dashboard → **Console**.
-   - Fresh database: paste [`schema.sql`](schema.sql) statement by statement.
-   - Existing leaderboard database: paste [`migrate-accounts.sql`](migrate-accounts.sql)
-     (adds the `users` and `auth_tokens` tables).
-2. Open the Worker **lazy-list-api** → **Edit code**, replace the code with
+1. Open the Worker **lazy-list-api** → **Edit code**, replace the code with
    [`worker.js`](worker.js), and click **Deploy**.
-3. Health check: <https://lazy-list-api.itismehamza65232.workers.dev/health>
+   - The Worker creates the account tables (`users`, `auth_tokens`) by itself
+     on the first API request, so no manual SQL step is needed.
+   - For a brand-new D1 database, the leaderboard tables can also be created
+     from [`schema.sql`](schema.sql); existing databases can add the account
+     tables with [`migrate-accounts.sql`](migrate-accounts.sql) (optional).
+2. Health check: <https://lazy-list-api.itismehamza65232.workers.dev/health>
    should return `{"ok":true,"service":"lazy-list-leaderboard"}`.
 
 No secrets are needed: passwords are stored as PBKDF2-SHA256 hashes with a
