@@ -148,6 +148,14 @@ const TRANSLATIONS = {
     "character.idle": "Ready when you are!",
     "character.focus": "You've got this!",
     "character.rest": "Enjoy your break!",
+    "menu.title": "Menu",
+    "menu.open": "Open menu",
+    "menu.close": "Close menu",
+    "menu.timerTitle": "Study timer lengths",
+    "menu.dataTitle": "Your data",
+    "menu.resetHint": "Erase your tasks, farm, and settings on this device.",
+    "menu.reset": "Reset everything",
+    "menu.resetConfirm": "Tap again to erase everything",
   },
   ar: {
     "app.title": "Lazy List — المهام",
@@ -288,6 +296,14 @@ const TRANSLATIONS = {
     "character.idle": "بانتظارك!",
     "character.focus": "بالتوفيق!",
     "character.rest": "استراحة سعيدة!",
+    "menu.title": "القائمة",
+    "menu.open": "افتح القائمة",
+    "menu.close": "أغلق القائمة",
+    "menu.timerTitle": "مدة مؤقت الدراسة",
+    "menu.dataTitle": "بياناتك",
+    "menu.resetHint": "امسح مهامك ومزرعتك وإعداداتك من هذا الجهاز.",
+    "menu.reset": "إعادة تعيين كل شيء",
+    "menu.resetConfirm": "اضغط مرة أخرى لمسح كل شيء",
   },
   fr: {
     "app.title": "Lazy List — À faire",
@@ -428,6 +444,14 @@ const TRANSLATIONS = {
     "character.idle": "Quand vous voulez !",
     "character.focus": "Vous allez y arriver !",
     "character.rest": "Profitez de la pause !",
+    "menu.title": "Menu",
+    "menu.open": "Ouvrir le menu",
+    "menu.close": "Fermer le menu",
+    "menu.timerTitle": "Durées du minuteur d'étude",
+    "menu.dataTitle": "Vos données",
+    "menu.resetHint": "Effacez vos tâches, votre ferme et vos réglages sur cet appareil.",
+    "menu.reset": "Tout réinitialiser",
+    "menu.resetConfirm": "Appuyez encore pour tout effacer",
   },
   pt: {
     "app.title": "Lazy List — Tarefas",
@@ -568,6 +592,14 @@ const TRANSLATIONS = {
     "character.idle": "Vamos nessa?",
     "character.focus": "Você consegue!",
     "character.rest": "Aproveite a pausa!",
+    "menu.title": "Menu",
+    "menu.open": "Abrir o menu",
+    "menu.close": "Fechar o menu",
+    "menu.timerTitle": "Durações do timer de estudo",
+    "menu.dataTitle": "Seus dados",
+    "menu.resetHint": "Apague suas tarefas, sua fazenda e suas configurações neste dispositivo.",
+    "menu.reset": "Redefinir tudo",
+    "menu.resetConfirm": "Toque novamente para apagar tudo",
   },
 };
 
@@ -1040,6 +1072,11 @@ const companionEl = document.getElementById("farm-companion");
 const companionArtEl = document.getElementById("companion-art");
 const companionBubbleEl = document.getElementById("companion-bubble");
 
+const appMenu = document.getElementById("app-menu");
+const menuOpenBtn = document.getElementById("menu-open");
+const menuCloseBtn = document.getElementById("menu-close");
+const resetDataBtn = document.getElementById("reset-data");
+
 // ---- State ----
 // Each task looks like:
 // { id: "abc123", text: "Buy milk", done: false, due: "2026-12-31" | null, created: "2026-12-29" }
@@ -1062,6 +1099,8 @@ let focusSessionMinutes = null; // planned minutes of the current focus session 
 let noticeFinishedMode = null; // "focus" | "break" while the finish notice is visible
 let noticeHarvest = null; // { type, harvested, upgrades } for the farm line in the notice
 let noticeTimeoutId = null;
+let menuResetArmed = false; // first click on "Reset everything" only arms the button
+let menuResetTimer = null;
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -2388,6 +2427,81 @@ function applyLanguage(lang) {
   updateSoundUI();
   if (noticeFinishedMode) renderTimerNotice();
   applyTheme();
+  syncResetButton();
+}
+
+// ---- Settings menu ----
+// Everything that changes how the app looks or behaves lives in one menu list:
+// language, character, appearance, calm sounds, timer lengths and data.
+
+function syncResetButton() {
+  if (!resetDataBtn) return;
+  resetDataBtn.textContent = t(menuResetArmed ? "menu.resetConfirm" : "menu.reset");
+  resetDataBtn.classList.toggle("is-armed", menuResetArmed);
+  resetDataBtn.dataset.armed = String(menuResetArmed);
+}
+
+function disarmResetButton() {
+  if (menuResetTimer) clearTimeout(menuResetTimer);
+  menuResetTimer = null;
+  menuResetArmed = false;
+  syncResetButton();
+}
+
+function openMenu() {
+  if (!appMenu) return;
+  appMenu.hidden = false;
+  document.body.classList.add("is-menu-open");
+  if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "true");
+  disarmResetButton();
+  if (menuCloseBtn) menuCloseBtn.focus();
+}
+
+function closeMenu() {
+  if (!appMenu || appMenu.hidden) return;
+  appMenu.hidden = true;
+  document.body.classList.remove("is-menu-open");
+  if (menuOpenBtn) {
+    menuOpenBtn.setAttribute("aria-expanded", "false");
+    menuOpenBtn.focus();
+  }
+  disarmResetButton();
+}
+
+// Reset everything on this device: clear saved tasks, farm, settings and timer
+// and return to the very first screen (language gate + onboarding step 1).
+function resetEverything() {
+  stopTimer();
+  hideTimerNotice();
+  stopAmbient();
+  clearHarvestFx();
+  if (waterFxTimer) {
+    clearTimeout(waterFxTimer);
+    waterFxTimer = null;
+  }
+  if (farmGardenEl) farmGardenEl.classList.remove("is-watering");
+  if (farmWaterBtn) farmWaterBtn.classList.remove("is-watering");
+  try {
+    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY].forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // ignore storage errors
+  }
+  tasks = [];
+  farm = loadFarm();
+  settings = loadSettings();
+  currentTopic = "today";
+  todayFilter = "active";
+  taskErrorKey = null;
+  editingId = null;
+  timerMode = "focus";
+  timerEndAt = null;
+  focusSessionMinutes = null;
+  remainingSeconds = getTimerMinutes("focus") * 60;
+  closeMenu();
+  applyTimerModeUI();
+  applyLanguage("en");
+  languageGate.hidden = false;
+  showOnboardingStep(1);
 }
 
 // ---- Rendering: tasks ----
@@ -2826,6 +2940,34 @@ themeButtons.forEach((btn) => {
     applyTheme();
   });
 });
+
+// ---- Events: settings menu ----
+
+if (menuOpenBtn) menuOpenBtn.addEventListener("click", openMenu);
+if (menuCloseBtn) menuCloseBtn.addEventListener("click", closeMenu);
+if (appMenu) {
+  appMenu.addEventListener("click", (event) => {
+    if (event.target.closest("[data-menu-close]") || event.target === appMenu) closeMenu();
+  });
+  // Clicking a language or character choice keeps the menu open while the
+  // whole app (including the menu itself) updates behind it.
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && appMenu && !appMenu.hidden) closeMenu();
+});
+if (resetDataBtn) {
+  resetDataBtn.addEventListener("click", () => {
+    if (!menuResetArmed) {
+      menuResetArmed = true;
+      syncResetButton();
+      if (menuResetTimer) clearTimeout(menuResetTimer);
+      menuResetTimer = setTimeout(disarmResetButton, 4000);
+      return;
+    }
+    disarmResetButton();
+    resetEverything();
+  });
+}
 
 // ---- Events: language ----
 

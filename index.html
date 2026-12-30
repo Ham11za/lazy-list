@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- ===== Top bar: real local time + appearance + language ===== -->
+  <!-- ===== Top bar: real local time + menu ===== -->
   <header class="topbar">
     <div
       class="sky-status"
@@ -48,19 +48,20 @@
       <span id="sky-label" class="sky-label">Auto · Day</span>
       <span id="sky-clock" class="sky-clock">--:--</span>
     </div>
-    <div class="topbar-controls">
-      <div class="theme-switch" role="group" data-i18n-aria-label="topbar.appearance" aria-label="Appearance">
-        <button type="button" class="theme-btn is-active" data-theme-mode="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
-        <button type="button" class="theme-btn" data-theme-mode="day" aria-pressed="false" data-i18n="theme.day">☀️ Day</button>
-        <button type="button" class="theme-btn" data-theme-mode="night" aria-pressed="false" data-i18n="theme.night">🌙 Night</button>
-      </div>
-      <div class="lang-switch" role="group" data-i18n-aria-label="lang.label" aria-label="Language">
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">English</button>
-        <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
-        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
-        <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false" lang="pt">Português</button>
-      </div>
-    </div>
+    <!-- All settings (language, character, appearance, sounds, timer lengths, data) live in one menu -->
+    <button
+      type="button"
+      id="menu-open"
+      class="menu-open-btn"
+      aria-haspopup="dialog"
+      aria-controls="app-menu"
+      aria-expanded="false"
+      data-i18n-aria-label="menu.open"
+      aria-label="Open menu"
+    >
+      <span class="menu-open-icon" aria-hidden="true">☰</span>
+      <span data-i18n="menu.title">Menu</span>
+    </button>
   </header>
 
   <!-- Visible alert shown when a focus/break period finishes -->
@@ -159,19 +160,7 @@
     <section class="farm" aria-labelledby="farm-title">
       <div class="farm-header">
         <h2 id="farm-title">My Farm</h2>
-        <div class="farm-header-tools">
-          <div class="character-switch" role="group" data-i18n-aria-label="character.pick" aria-label="Choose your character">
-            <button type="button" class="character-btn" data-character-choice="male" aria-pressed="false">
-              <span class="character-btn-art" data-character-art="male" aria-hidden="true"></span>
-              <span class="character-btn-name" data-i18n="character.male">Milo</span>
-            </button>
-            <button type="button" class="character-btn" data-character-choice="female" aria-pressed="false">
-              <span class="character-btn-art" data-character-art="female" aria-hidden="true"></span>
-              <span class="character-btn-name" data-i18n="character.female">Luna</span>
-            </button>
-          </div>
-          <span id="farm-count" class="farm-count">Fruits: 0</span>
-        </div>
+        <span id="farm-count" class="farm-count">Fruits: 0</span>
       </div>
       <div class="farm-scene" id="farm-scene">
         <span class="farm-glow" id="farm-glow" aria-hidden="true"></span>
@@ -321,19 +310,6 @@
           <button type="button" id="timer-reset" class="timer-btn" data-i18n="timer.reset">Reset</button>
         </div>
 
-        <div class="timer-duration" data-i18n-aria-label="timer.durationLabel" aria-label="Timer length in minutes">
-          <label class="duration-field">
-            <span data-i18n="timer.focus">Focus</span>
-            <input id="focus-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="25" data-i18n-aria-label="timer.focusMinutesAria" aria-label="Focus minutes" />
-            <span data-i18n="timer.minutes">min</span>
-          </label>
-          <label class="duration-field">
-            <span data-i18n="timer.break">Break</span>
-            <input id="break-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" data-i18n-aria-label="timer.breakMinutesAria" aria-label="Break minutes" />
-            <span data-i18n="timer.minutes">min</span>
-          </label>
-        </div>
-
         <div class="streak-card is-locked" id="streak-card" data-state="locked">
           <span class="streak-flame" aria-hidden="true">
             <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -362,42 +338,127 @@
           </div>
         </div>
       </section>
-
-      <section class="songs-panel" aria-labelledby="songs-title">
-        <div class="songs-head">
-          <h2 id="songs-title" data-i18n="songs.title">Calm Sounds</h2>
-          <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false">🔊 Sound on</button>
-        </div>
-        <div class="song-choices" id="song-choices">
-          <button type="button" class="song-btn" data-sound="rain">
-            <span class="song-emoji">🌧️</span><span data-i18n="sound.rain">Rain</span>
-          </button>
-          <button type="button" class="song-btn" data-sound="ocean">
-            <span class="song-emoji">🌊</span><span data-i18n="sound.ocean">Ocean</span>
-          </button>
-          <button type="button" class="song-btn" data-sound="fire">
-            <span class="song-emoji">🔥</span><span data-i18n="sound.fire">Flaming Woods</span>
-          </button>
-          <button
-            type="button"
-            class="song-btn"
-            data-sound="8hz"
-            data-i18n-title="sound.8hzHint"
-            title="8 Hz binaural theta wave — best with headphones"
-          >
-            <span class="song-emoji">🎧</span><span data-i18n="sound.8hz">8 Hz</span>
-          </button>
-          <button type="button" class="song-btn" data-sound="night">
-            <span class="song-emoji">🌙</span><span data-i18n="sound.night">Night</span>
-          </button>
-        </div>
-        <p class="songs-hint" id="songs-hint" data-i18n="songs.hint">Tap a sound to study with.</p>
-        <p class="songs-credits">
-          <a href="sounds/CREDITS.md" target="_blank" rel="noopener" data-i18n="songs.credits">Real recordings · Sound credits</a>
-        </p>
-      </section>
     </aside>
   </main>
+
+  <!-- ===== Settings menu: language, character, appearance, sounds, timer lengths, data ===== -->
+  <div id="app-menu" class="menu-overlay" hidden>
+    <div class="menu-backdrop" data-menu-close></div>
+    <section class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <header class="menu-head">
+        <h2 id="menu-title" data-i18n="menu.title">Menu</h2>
+        <button
+          type="button"
+          id="menu-close"
+          class="menu-close"
+          aria-label="Close menu"
+          data-i18n-aria-label="menu.close"
+        >×</button>
+      </header>
+      <div class="menu-body">
+        <!-- 1. Language -->
+        <section class="menu-section" aria-labelledby="menu-lang-title">
+          <h3 id="menu-lang-title" data-i18n="lang.label">Language</h3>
+          <div class="lang-switch menu-lang-grid" role="group" data-i18n-aria-label="lang.label" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
+            <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false" lang="pt">Português</button>
+          </div>
+        </section>
+
+        <!-- 2. Character -->
+        <section class="menu-section" aria-labelledby="menu-char-title">
+          <h3 id="menu-char-title" data-i18n="character.pick">Choose your character</h3>
+          <div class="character-options menu-character-options" role="group" data-i18n-aria-label="character.pick" aria-label="Choose your character">
+            <button type="button" class="character-option" data-character-choice="male" aria-pressed="false">
+              <span class="character-option-art" data-character-art="male" aria-hidden="true"></span>
+              <span class="character-option-text">
+                <span class="character-option-name" data-i18n="character.male">Milo</span>
+                <span class="character-option-tag" data-i18n="character.maleTag">Boy</span>
+              </span>
+            </button>
+            <button type="button" class="character-option" data-character-choice="female" aria-pressed="false">
+              <span class="character-option-art" data-character-art="female" aria-hidden="true"></span>
+              <span class="character-option-text">
+                <span class="character-option-name" data-i18n="character.female">Luna</span>
+                <span class="character-option-tag" data-i18n="character.femaleTag">Girl</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Appearance / time of day -->
+        <section class="menu-section" aria-labelledby="menu-appearance-title">
+          <h3 id="menu-appearance-title" data-i18n="topbar.appearance">Appearance</h3>
+          <div class="theme-switch menu-theme-switch" role="group" data-i18n-aria-label="topbar.appearance" aria-label="Appearance">
+            <button type="button" class="theme-btn is-active" data-theme-mode="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
+            <button type="button" class="theme-btn" data-theme-mode="day" aria-pressed="false" data-i18n="theme.day">☀️ Day</button>
+            <button type="button" class="theme-btn" data-theme-mode="night" aria-pressed="false" data-i18n="theme.night">🌙 Night</button>
+          </div>
+        </section>
+
+        <!-- 4. Calm sounds -->
+        <section class="menu-section" aria-labelledby="songs-title">
+          <div class="songs-head">
+            <h3 id="songs-title" data-i18n="songs.title">Calm Sounds</h3>
+            <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false">🔊 Sound on</button>
+          </div>
+          <div class="song-choices" id="song-choices">
+            <button type="button" class="song-btn" data-sound="rain">
+              <span class="song-emoji">🌧️</span><span data-i18n="sound.rain">Rain</span>
+            </button>
+            <button type="button" class="song-btn" data-sound="ocean">
+              <span class="song-emoji">🌊</span><span data-i18n="sound.ocean">Ocean</span>
+            </button>
+            <button type="button" class="song-btn" data-sound="fire">
+              <span class="song-emoji">🔥</span><span data-i18n="sound.fire">Flaming Woods</span>
+            </button>
+            <button
+              type="button"
+              class="song-btn"
+              data-sound="8hz"
+              data-i18n-title="sound.8hzHint"
+              title="8 Hz binaural theta wave — best with headphones"
+            >
+              <span class="song-emoji">🎧</span><span data-i18n="sound.8hz">8 Hz</span>
+            </button>
+            <button type="button" class="song-btn" data-sound="night">
+              <span class="song-emoji">🌙</span><span data-i18n="sound.night">Night</span>
+            </button>
+          </div>
+          <p class="songs-hint" id="songs-hint" data-i18n="songs.hint">Tap a sound to study with.</p>
+          <p class="songs-credits">
+            <a href="sounds/CREDITS.md" target="_blank" rel="noopener" data-i18n="songs.credits">Real recordings · Sound credits</a>
+          </p>
+        </section>
+
+        <!-- 5. Study timer lengths -->
+        <section class="menu-section" aria-labelledby="menu-timer-title">
+          <h3 id="menu-timer-title" data-i18n="menu.timerTitle">Study timer lengths</h3>
+          <div class="timer-duration menu-duration" data-i18n-aria-label="timer.durationLabel" aria-label="Timer length in minutes">
+            <label class="duration-field">
+              <span data-i18n="timer.focus">Focus</span>
+              <input id="focus-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="25" data-i18n-aria-label="timer.focusMinutesAria" aria-label="Focus minutes" />
+              <span data-i18n="timer.minutes">min</span>
+            </label>
+            <label class="duration-field">
+              <span data-i18n="timer.break">Break</span>
+              <input id="break-minutes" type="number" min="1" max="180" step="1" inputmode="numeric" value="5" data-i18n-aria-label="timer.breakMinutesAria" aria-label="Break minutes" />
+              <span data-i18n="timer.minutes">min</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 6. Data -->
+        <section class="menu-section menu-section--data" aria-labelledby="menu-data-title">
+          <h3 id="menu-data-title" data-i18n="menu.dataTitle">Your data</h3>
+          <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, and settings on this device.</p>
+          <button type="button" id="reset-data" class="menu-danger-btn" data-armed="false">Reset everything</button>
+        </section>
+      </div>
+    </section>
+  </div>
 
   <!-- First-visit setup -->
   <div id="onboarding" class="onboarding" hidden>
@@ -511,10 +572,10 @@
         <span lang="pt" dir="ltr">Escolha seu idioma</span>
       </p>
       <p class="onboarding-copy lang-copy">
-        <span lang="en" dir="ltr">You can change it later from the top bar.</span><br />
-        <span lang="ar" dir="rtl">يمكنك تغييره لاحقًا من الشريط العلوي.</span><br />
-        <span lang="fr" dir="ltr">Vous pourrez le changer plus tard dans la barre supérieure.</span><br />
-        <span lang="pt" dir="ltr">Você pode mudar depois na barra superior.</span>
+        <span lang="en" dir="ltr">You can change it later from the menu.</span><br />
+        <span lang="ar" dir="rtl">يمكنك تغييره لاحقًا من القائمة.</span><br />
+        <span lang="fr" dir="ltr">Vous pourrez le changer plus tard dans le menu.</span><br />
+        <span lang="pt" dir="ltr">Você pode mudar depois no menu.</span>
       </p>
       <div class="lang-options">
         <button type="button" class="lang-option" data-gate-lang="en" lang="en" dir="ltr">
