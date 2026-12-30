@@ -162,6 +162,7 @@ const TRANSLATIONS = {
     "leaderboard.accountNote": "Your username is the name shown on the board.",
     "leaderboard.loading": "Loading…",
     "leaderboard.error": "Couldn't load the leaderboard. Check your connection and try again.",
+    "leaderboard.errorServer": "The server had a problem loading the leaderboard. Try again in a moment.",
     "leaderboard.retry": "Try again",
     "leaderboard.empty": "No one is on the board yet. Be the first!",
     "leaderboard.anonymous": "Anonymous",
@@ -194,11 +195,13 @@ const TRANSLATIONS = {
     "auth.signingUp": "Creating account…",
     "auth.loggingIn": "Logging in…",
     "auth.usernameInvalid": "Use 2–16 letters or numbers, without links.",
+    "auth.usernameBanned": "That name contains a word that isn't allowed. Try another one.",
     "auth.passwordTooShort": "Password must be at least 6 characters.",
     "auth.usernameTaken": "That username is already taken. Try another one.",
     "auth.badCredentials": "Wrong username or password.",
     "auth.sessionExpired": "Your session ended. Please log in again.",
     "auth.offline": "Couldn't reach the server. Check your connection and try again.",
+    "auth.serverError": "The server had a problem. Please try again in a moment.",
     "auth.dataNote": "Your tasks and farm on this device stay as they are.",
   },
   ar: {
@@ -354,6 +357,7 @@ const TRANSLATIONS = {
     "leaderboard.accountNote": "اسم المستخدم بتاعك هو اللي بيظهر في القائمة.",
     "leaderboard.loading": "جارٍ التحميل…",
     "leaderboard.error": "تعذّر تحميل المتصدرين. تحقق من اتصالك وحاول مرة أخرى.",
+    "leaderboard.errorServer": "حدثت مشكلة في الخادم أثناء تحميل المتصدرين. حاول مرة أخرى بعد قليل.",
     "leaderboard.retry": "حاول مرة أخرى",
     "leaderboard.empty": "لا أحد على القائمة بعد. كن الأول!",
     "leaderboard.anonymous": "مجهول",
@@ -386,11 +390,13 @@ const TRANSLATIONS = {
     "auth.signingUp": "جارٍ إنشاء الحساب…",
     "auth.loggingIn": "جارٍ تسجيل الدخول…",
     "auth.usernameInvalid": "استخدم من حرفين إلى 16 حرفًا أو رقمًا، بدون روابط.",
+    "auth.usernameBanned": "الاسم ده فيه كلمة غير مسموحة. جرّب اسمًا آخر.",
     "auth.passwordTooShort": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
     "auth.usernameTaken": "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
     "auth.badCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
     "auth.sessionExpired": "انتهت جلستك. سجّل الدخول مرة أخرى.",
     "auth.offline": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+    "auth.serverError": "حدثت مشكلة في الخادم. حاول مرة أخرى بعد قليل.",
     "auth.dataNote": "مهامك ومزرعتك على هذا الجهاز ستبقى كما هي.",
   },
   fr: {
@@ -546,6 +552,7 @@ const TRANSLATIONS = {
     "leaderboard.accountNote": "Votre nom d'utilisateur est le nom affiché au classement.",
     "leaderboard.loading": "Chargement…",
     "leaderboard.error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
+    "leaderboard.errorServer": "Le serveur n'a pas pu charger le classement. Réessayez dans un instant.",
     "leaderboard.retry": "Réessayer",
     "leaderboard.empty": "Personne n'est encore au classement. Soyez le premier !",
     "leaderboard.anonymous": "Anonyme",
@@ -578,11 +585,13 @@ const TRANSLATIONS = {
     "auth.signingUp": "Création du compte…",
     "auth.loggingIn": "Connexion…",
     "auth.usernameInvalid": "Utilisez 2 à 16 lettres ou chiffres, sans liens.",
+    "auth.usernameBanned": "Ce nom contient un mot qui n'est pas autorisé. Essayez-en un autre.",
     "auth.passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
     "auth.usernameTaken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
     "auth.badCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
     "auth.sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "auth.offline": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "auth.serverError": "Le serveur a rencontré un problème. Réessayez dans un instant.",
     "auth.dataNote": "Vos tâches et votre ferme sur cet appareil restent intactes.",
   },
   pt: {
@@ -738,6 +747,7 @@ const TRANSLATIONS = {
     "leaderboard.accountNote": "Seu nome de usuário é o nome exibido no ranking.",
     "leaderboard.loading": "Carregando…",
     "leaderboard.error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
+    "leaderboard.errorServer": "O servidor teve um problema ao carregar o ranking. Tente novamente em instantes.",
     "leaderboard.retry": "Tentar novamente",
     "leaderboard.empty": "Ninguém no ranking ainda. Seja o primeiro!",
     "leaderboard.anonymous": "Anônimo",
@@ -770,11 +780,13 @@ const TRANSLATIONS = {
     "auth.signingUp": "Criando conta…",
     "auth.loggingIn": "Entrando…",
     "auth.usernameInvalid": "Use de 2 a 16 letras ou números, sem links.",
+    "auth.usernameBanned": "Esse nome contém uma palavra que não é permitida. Tente outro.",
     "auth.passwordTooShort": "A senha precisa ter pelo menos 6 caracteres.",
     "auth.usernameTaken": "Esse nome de usuário já está em uso. Tente outro.",
     "auth.badCredentials": "Nome de usuário ou senha incorretos.",
     "auth.sessionExpired": "Sua sessão expirou. Entre novamente.",
     "auth.offline": "Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.",
+    "auth.serverError": "O servidor teve um problema. Tente novamente em instantes.",
     "auth.dataNote": "Suas tarefas e fazenda neste dispositivo continuam iguais.",
   },
 };
@@ -1306,6 +1318,7 @@ let authPasswordVisible = false; // true while the password fields show plain te
 let authRequestId = 0; // ignores replies from an older login / before a reset
 let boardRange = "week"; // "week" | "all"
 let boardState = "idle"; // "idle" | "loading" | "loaded" | "error"
+let boardErrorKey = "leaderboard.error"; // which error text to show in the "error" state
 let boardData = null;
 let boardRequestId = 0; // ignores replies from an older request / before a reset
 let pendingFlush = null; // promise while queued sessions are being sent
@@ -2713,8 +2726,14 @@ function isLoggedIn() {
   return Boolean(auth.token);
 }
 
+function apiError(code) {
+  const err = new Error(code);
+  err.code = code;
+  return err;
+}
+
 function apiRequest(path, options = {}) {
-  if (typeof fetch !== "function") return Promise.reject(new Error("no_fetch"));
+  if (typeof fetch !== "function") return Promise.reject(apiError("network"));
   const init = { method: options.method || "GET", headers: {} };
   if (options.body !== undefined) {
     init.headers["Content-Type"] = "application/json";
@@ -2722,21 +2741,31 @@ function apiRequest(path, options = {}) {
   }
   const token = options.token !== undefined ? options.token : auth.token;
   if (token) init.headers["Authorization"] = `Bearer ${token}`;
-  return fetch(LEADERBOARD_API + path, init).then((res) =>
-    res
-      .json()
-      .catch(() => ({}))
-      .then((data) => {
-        if (!res.ok || !data || data.ok !== true) {
-          const code = (data && data.error) || "http_error";
-          const err = new Error(code);
-          err.code = code;
-          throw err;
-        }
-        return data;
-      })
-  );
+  return fetch(LEADERBOARD_API + path, init)
+    .catch(() => {
+      // The browser never got a reply (offline, DNS, CORS, blocked request).
+      throw apiError("network");
+    })
+    .then((res) =>
+      res
+        .json()
+        .catch(() => ({}))
+        .then((data) => {
+          if (!res.ok || !data || data.ok !== true) {
+            const code =
+              (data && data.error) || (res.status >= 500 ? "server_error" : "http_error");
+            throw apiError(code);
+          }
+          return data;
+        })
+    );
 }
+
+// Same list as BANNED_WORDS in leaderboard/worker.js: keep them in sync.
+const BANNED_USERNAME_WORDS = [
+  "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
+  "كس", "شرموط", "خرا", "قحبة", "عاهرة",
+];
 
 let usernamePattern = null;
 try {
@@ -2749,9 +2778,15 @@ function validateUsername(raw) {
   const name = String(raw == null ? "" : raw)
     .replace(/\s+/g, " ")
     .trim();
-  if (name.length < 2 || name.length > 16) return { ok: false, name };
-  if (!usernamePattern.test(name)) return { ok: false, name };
-  if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) return { ok: false, name };
+  if (name.length < 2 || name.length > 16) return { ok: false, key: "auth.usernameInvalid", name };
+  if (!usernamePattern.test(name)) return { ok: false, key: "auth.usernameInvalid", name };
+  if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) {
+    return { ok: false, key: "auth.usernameInvalid", name };
+  }
+  const normalized = name.normalize("NFKC").toLowerCase();
+  if (BANNED_USERNAME_WORDS.some((word) => normalized.includes(word))) {
+    return { ok: false, key: "auth.usernameBanned", name };
+  }
   return { ok: true, name };
 }
 
@@ -2922,7 +2957,7 @@ function handleAuthSubmit() {
   const password = authPasswordInput ? authPasswordInput.value : "";
   if (!usernameResult.ok) {
     if (authUsernameInput) authUsernameInput.setAttribute("aria-invalid", "true");
-    setAuthError("auth.usernameInvalid");
+    setAuthError(usernameResult.key || "auth.usernameInvalid");
     if (authUsernameInput) authUsernameInput.focus();
     return;
   }
@@ -2992,10 +3027,12 @@ function handleAuthSubmit() {
       authBusy = false;
       const code = err && err.code;
       if (code === "username_taken") setAuthError("auth.usernameTaken");
+      else if (code === "username_banned") setAuthError("auth.usernameBanned");
       else if (code === "weak_password") setAuthError("auth.passwordTooShort");
       else if (code === "invalid_username") setAuthError("auth.usernameInvalid");
       else if (code === "invalid_credentials") setAuthError("auth.badCredentials");
-      else setAuthError("auth.offline");
+      else if (code === "network" || code === "no_fetch") setAuthError("auth.offline");
+      else setAuthError("auth.serverError");
       renderAuthGate();
     });
 }
@@ -3091,6 +3128,10 @@ function loadLeaderboard(range = boardRange, options = {}) {
       }
       if (silent) return; // keep showing the last good board
       boardState = "error";
+      boardErrorKey =
+        err && (err.code === "network" || err.code === "no_fetch")
+          ? "leaderboard.error"
+          : "leaderboard.errorServer";
       boardData = null;
       renderLeaderboard();
     });
@@ -3111,7 +3152,7 @@ function renderLeaderboard() {
     const wrap = document.createElement("div");
     wrap.className = "board-message";
     const p = document.createElement("p");
-    p.textContent = t("leaderboard.error");
+    p.textContent = t(boardErrorKey);
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "board-retry";

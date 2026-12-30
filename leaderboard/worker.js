@@ -116,13 +116,15 @@ function cleanUsername(raw) {
   return raw.normalize("NFKC").replace(/\s+/g, " ").trim();
 }
 
-function isValidUsername(name) {
-  if (name.length < 2 || name.length > 16) return false;
-  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name)) return false;
-  if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) return false;
+// Returns "" when the username is fine, or the error code to send back.
+// A forbidden word gets its own code so the app can show a clearer message.
+function usernameError(name) {
+  if (name.length < 2 || name.length > 16) return "invalid_username";
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name)) return "invalid_username";
+  if (/(https?:|www\.|\.com|\.net|\.org|@)/i.test(name)) return "invalid_username";
   const lower = name.toLowerCase();
-  if (BANNED_WORDS.some((word) => lower.includes(word))) return false;
-  return true;
+  if (BANNED_WORDS.some((word) => lower.includes(word))) return "username_banned";
+  return "";
 }
 
 function clampInt(value, min, max) {
@@ -328,7 +330,8 @@ async function handleSignup(request, env) {
   const body = await readJson(request);
   if (!body) return errorJson(400, "bad_json");
   const username = cleanUsername(body.username);
-  if (!isValidUsername(username)) return errorJson(422, "invalid_username");
+  const usernameErrorCode = usernameError(username);
+  if (usernameErrorCode) return errorJson(422, usernameErrorCode);
   const password = body.password;
   if (typeof password !== "string" || password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) {
     return errorJson(422, "weak_password");

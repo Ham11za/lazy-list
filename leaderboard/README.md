@@ -39,8 +39,9 @@ original `created_at`).
 | `GET` | `/leaderboard` | `range=week\|all`, optional `Authorization` | Top 10 + your rank |
 | `POST` | `/session` | `Authorization`, `{ sessionId, minutes, streak? }` | Credit one finished focus session |
 
-Rules: usernames 2–16 letters/numbers (spaces, `.`, `_`, `-` allowed; links and a
-few banned words rejected, unique ignoring case); passwords 6–128 characters;
+Rules: usernames 2–16 letters/numbers (spaces, `.`, `_`, `-` allowed; links
+rejected as `invalid_username`, a few banned words rejected as
+`username_banned`, unique ignoring case); passwords 6–128 characters;
 tokens expire after 30 days (the app asks the user to log in again);
 1–180 minutes per session; at most 720 credited minutes per UTC day; one credit
 per `sessionId`. Scores are only increased by the Worker; the browser never
