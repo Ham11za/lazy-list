@@ -8,12 +8,15 @@
  *   or the browser reports offline, the cached copy answers instead.
  * - Activate removes older `lazy-list-shell-*` caches, then takes control of
  *   open tabs so the app can reload itself once an update is ready.
+ * - The admin panel (admin.html + its css/js) is intentionally left out of the
+ *   cache and bypasses this worker, so it is fetched from the network and an
+ *   offline visit never falls back to the main app shell.
  *
  * Bump CACHE_VERSION when changing this file's caching rules or the precache
  * list. (Content updates are also picked up at runtime by the network-first
  * strategy, but a bump makes every device refresh its offline copy cleanly.)
  */
-const CACHE_VERSION = "1";
+const CACHE_VERSION = "2";
 const CACHE_PREFIX = "lazy-list-shell-";
 const CACHE_NAME = CACHE_PREFIX + "v" + CACHE_VERSION;
 
@@ -40,6 +43,14 @@ const AUDIO_FILES = [
   "./sounds/8hz.mp3",
   "./sounds/night.mp3",
 ];
+
+// Paths relative to the service worker scope that bypass the SW completely.
+const ADMIN_ASSETS = new Set([
+  "admin.html",
+  "admin.css",
+  "admin.js",
+  "admin-i18n.js",
+]);
 
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
@@ -150,6 +161,11 @@ self.addEventListener("fetch", (event) => {
   // Leave the API, GoatCounter and every other cross-origin request alone.
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(SCOPE_PATH)) return;
+
+  // Never cache or intercept the admin panel: it must always be fresh, and an
+  // offline navigation to admin.html must not be answered with index.html.
+  const scopeRelative = url.pathname.slice(SCOPE_PATH.length);
+  if (ADMIN_ASSETS.has(scopeRelative)) return;
 
   event.respondWith(
     (async () => {

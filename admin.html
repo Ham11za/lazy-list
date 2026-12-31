@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F4F1EA" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Lazy List — Admin</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    // Apply the saved language/theme before paint so there is no flash.
+    (function () {
+      try {
+        var prefs = JSON.parse(localStorage.getItem("lazy-list-admin-prefs") || "{}");
+        var main = JSON.parse(localStorage.getItem("lazy-list-settings") || "{}");
+        var lang = ["en", "ar", "fr", "pt"].indexOf(prefs.lang) !== -1
+          ? prefs.lang
+          : (["en", "ar", "fr", "pt"].indexOf(main.lang) !== -1 ? main.lang : "en");
+        var theme = prefs.theme === "dark" || prefs.theme === "light" ? prefs.theme : "";
+        if (!theme) {
+          var hour = new Date().getHours();
+          var mainTheme = main.themeMode === "night" ? "night" : (main.themeMode === "day" ? "day" : "auto");
+          theme = mainTheme === "day" || (mainTheme === "auto" && hour >= 6 && hour < 18) ? "light" : "dark";
+        }
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.lang = lang;
+        root.dir = lang === "ar" ? "rtl" : "ltr";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#0D1020" : "#F4F1EA");
+      } catch (e) {
+        var h = new Date().getHours();
+        document.documentElement.dataset.theme = h >= 6 && h < 18 ? "light" : "dark";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <a class="brand" href="./" aria-label="Lazy List">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-text">
+          <strong>Lazy List</strong>
+          <span class="brand-badge" data-i18n="admin.badge">Admin</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <label class="lang-wrap">
+          <span class="sr-only" data-i18n="admin.language">Language</span>
+          <select id="admin-lang" class="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="pt">Português</option>
+          </select>
+        </label>
+        <button id="theme-toggle" type="button" class="ghost-btn theme-btn">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Night</span>
+        </button>
+        <a class="ghost-btn back-link" href="./" data-i18n="admin.backToApp">Back to app</a>
+      </div>
+    </header>
+
+    <main id="admin-main">
+      <!-- Admin key gate -->
+      <section id="login-view" class="login-view">
+        <form id="login-form" class="login-card" novalidate>
+          <div class="login-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="11" rx="3"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              <circle cx="12" cy="15.5" r="1.4"></circle>
+              <path d="M12 16.9v1.6"></path>
+            </svg>
+          </div>
+          <h1 data-i18n="admin.login.title">Admin access</h1>
+          <p class="login-copy" data-i18n="admin.login.copy">Sign in with the admin key from your Cloudflare Worker to inspect accounts, focus stats, and session history.</p>
+
+          <div class="field">
+            <label for="admin-key" data-i18n="admin.login.keyLabel">Admin key</label>
+            <div class="key-field">
+              <input
+                id="admin-key"
+                name="admin-key"
+                type="password"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="256"
+                placeholder="Paste ADMIN_KEY"
+                data-i18n-placeholder="admin.login.keyPlaceholder"
+                aria-describedby="login-error login-help"
+              />
+              <button id="key-toggle" type="button" class="key-toggle" aria-label="Show admin key" data-i18n-aria-label="admin.login.showAria">
+                <span id="key-toggle-label" data-i18n="admin.login.show">Show</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="form-msg error" role="alert" hidden></p>
+
+          <button id="login-submit" type="submit" class="primary-btn login-submit">
+            <span id="login-submit-label" data-i18n="admin.login.submit">Open admin panel</span>
+          </button>
+
+          <p id="login-help" class="login-help" data-i18n="admin.login.help">The key stays in this browser tab and is sent only to lazy-list-api.</p>
+
+          <details class="setup-note">
+            <summary data-i18n="admin.setup.title">First time? Set up your admin key</summary>
+            <ol>
+              <li data-i18n="admin.setup.step1">Open Cloudflare dashboard → Workers &amp; Pages → lazy-list-api → Settings → Variables and Secrets.</li>
+              <li data-i18n="admin.setup.step2">Add a Secret named ADMIN_KEY with a random value of at least 16 characters (32+ recommended).</li>
+              <li data-i18n="admin.setup.step3">Deploy the latest worker.js, then paste the same key above.</li>
+            </ol>
+          </details>
+        </form>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="dashboard-view" class="dashboard" hidden>
+        <div class="dash-head">
+          <div>
+            <h1 data-i18n="admin.dash.title">User explorer</h1>
+            <p class="dash-subtitle" data-i18n="admin.dash.subtitle">Read-only view of every account stored in lazy-list-api.</p>
+          </div>
+          <div class="dash-actions">
+            <button id="dash-refresh" type="button" class="ghost-btn">
+              <span class="btn-icon" aria-hidden="true">↻</span>
+              <span id="dash-refresh-label" data-i18n="admin.refresh">Refresh</span>
+            </button>
+            <button id="lock-btn" type="button" class="ghost-btn danger">
+              <span class="btn-icon" aria-hidden="true">⎋</span>
+              <span data-i18n="admin.lock">Lock panel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid overview-grid" aria-live="polite">
+          <div class="stat-card">
+            <span class="stat-label" data-i18n="admin.stats.users">Total users</span>
+            <strong class="stat-value" id="stat-users">—</strong>
+            <span class="stat-hint" data-i18n="admin.stats.usersHint">Registered accounts</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label" data-i18n="admin.stats.totalMinutes">Total focus time</span>
+            <strong class="stat-value" id="stat-total-minutes">—</strong>
+            <span class="stat-hint" data-i18n="admin.stats.totalMinutesHint">Credited across all users</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label" data-i18n="admin.stats.activeWeek">Active this week</span>
+            <strong class="stat-value" id="stat-active-week">—</strong>
+            <span class="stat-hint" id="stat-active-week-hint">With focus in this UTC week</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label" data-i18n="admin.stats.sessions30d">Sessions · 30 days</span>
+            <strong class="stat-value" id="stat-sessions-30d">—</strong>
+            <span class="stat-hint" id="stat-sessions-30d-hint">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label" data-i18n="admin.stats.activeTokens">Active sign-ins</span>
+            <strong class="stat-value" id="stat-active-tokens">—</strong>
+            <span class="stat-hint" data-i18n="admin.stats.activeTokensHint">Unexpired login tokens</span>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <aside class="panel users-panel" aria-labelledby="users-heading">
+            <div class="panel-head">
+              <h2 id="users-heading" data-i18n="admin.users.title">Users</h2>
+              <span id="users-count" class="muted count-text"></span>
+            </div>
+            <form id="search-form" class="search-form" role="search">
+              <label class="sr-only" for="search-input" data-i18n="admin.search.label">Search users</label>
+              <input
+                id="search-input"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="64"
+                placeholder="Search username or ID…"
+                data-i18n-placeholder="admin.search.placeholder"
+              />
+              <button type="submit" class="small-btn primary" data-i18n="admin.search.submit">Search</button>
+              <button type="button" id="search-clear" class="small-btn" data-i18n="admin.search.clear" hidden>Clear</button>
+            </form>
+            <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
+            <div id="users-error" class="error-box" role="alert" hidden>
+              <p id="users-error-text"></p>
+              <button id="users-error-retry" type="button" class="small-btn" data-i18n="admin.retry">Try again</button>
+            </div>
+            <ul id="users-list" class="users-list"></ul>
+            <button id="users-more" type="button" class="ghost-btn load-more" hidden data-i18n="admin.users.loadMore">Load more users</button>
+          </aside>
+
+          <section class="panel detail-panel" id="detail-panel" aria-live="polite">
+            <div id="detail-placeholder" class="detail-placeholder">
+              <div class="placeholder-icon" aria-hidden="true">👤</div>
+              <h2 data-i18n="admin.detail.placeholderTitle">Select a user</h2>
+              <p data-i18n="admin.detail.placeholderCopy">Pick a user from the list to see their account record, focus totals, sign-ins, and session history.</p>
+            </div>
+
+            <div id="detail-loading" class="detail-placeholder" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <p data-i18n="admin.detail.loading">Loading user details…</p>
+            </div>
+
+            <div id="detail-error" class="detail-placeholder error-state" role="alert" hidden>
+              <div class="placeholder-icon" aria-hidden="true">⚠️</div>
+              <h2 data-i18n="admin.error.title">Couldn't load this</h2>
+              <p id="detail-error-text"></p>
+              <button id="detail-error-retry" type="button" class="primary-btn compact" data-i18n="admin.retry">Try again</button>
+            </div>
+
+            <div id="detail-content" hidden>
+              <div class="detail-head">
+                <div class="avatar avatar-lg" id="detail-avatar" aria-hidden="true"></div>
+                <div class="detail-title">
+                  <h2 id="detail-username"></h2>
+                  <code id="detail-id" class="mono id-chip"></code>
+                </div>
+                <div class="detail-head-actions">
+                  <button id="copy-id" type="button" class="small-btn" data-i18n="admin.detail.copyId">Copy ID</button>
+                  <button id="detail-refresh" type="button" class="small-btn" data-i18n="admin.detail.refresh">Refresh user</button>
+                </div>
+              </div>
+              <p class="detail-subline">
+                <span><span data-i18n="admin.detail.joined">Joined</span>: <strong id="detail-joined"></strong></span>
+                <span class="dot-sep" aria-hidden="true">·</span>
+                <span><span data-i18n="admin.detail.lastActive">Last active</span>: <strong id="detail-last-active"></strong></span>
+              </p>
+
+              <div class="stats-grid detail-stats">
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.total">Total focus</span>
+                  <strong class="stat-value" id="tile-total"></strong>
+                  <span class="stat-hint" data-i18n="admin.tile.totalSub">All-time credited</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.week">This week</span>
+                  <strong class="stat-value" id="tile-week"></strong>
+                  <span class="stat-hint" id="tile-week-sub"></span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.today">Today (UTC)</span>
+                  <strong class="stat-value" id="tile-today"></strong>
+                  <span class="stat-hint" id="tile-today-sub"></span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.streak">Current streak</span>
+                  <strong class="stat-value" id="tile-streak"></strong>
+                  <span class="stat-hint" id="tile-streak-sub"></span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.sessions">Sessions kept</span>
+                  <strong class="stat-value" id="tile-sessions"></strong>
+                  <span class="stat-hint" id="tile-sessions-sub"></span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.logins">Active sign-ins</span>
+                  <strong class="stat-value" id="tile-logins"></strong>
+                  <span class="stat-hint" id="tile-logins-sub"></span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.rankAll">All-time rank</span>
+                  <strong class="stat-value" id="tile-rank-all"></strong>
+                  <span class="stat-hint" id="tile-rank-all-sub"></span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" data-i18n="admin.tile.rankWeek">Weekly rank</span>
+                  <strong class="stat-value" id="tile-rank-week"></strong>
+                  <span class="stat-hint" id="tile-rank-week-sub"></span>
+                </div>
+              </div>
+
+              <section class="record-card">
+                <div class="section-head">
+                  <h3 data-i18n="admin.account.title">Stored account record</h3>
+                  <p data-i18n="admin.account.copy">Every field kept in the users and players tables, except secrets.</p>
+                </div>
+                <dl class="record-grid">
+                  <div><dt data-i18n="admin.account.userId">User ID</dt><dd id="record-user-id" class="mono"></dd></div>
+                  <div><dt data-i18n="admin.account.username">Username</dt><dd id="record-username"></dd></div>
+                  <div><dt data-i18n="admin.account.created">Account created</dt><dd id="record-created"></dd></div>
+                  <div><dt data-i18n="admin.account.playerName">Player name</dt><dd id="record-player-name"></dd></div>
+                  <div><dt data-i18n="admin.account.playerUpdated">Player updated</dt><dd id="record-player-updated"></dd></div>
+                  <div><dt data-i18n="admin.account.weekKey">Week key</dt><dd id="record-week-key" class="mono"></dd></div>
+                  <div><dt data-i18n="admin.account.weekMinutes">Stored week minutes</dt><dd id="record-week-minutes"></dd></div>
+                  <div><dt data-i18n="admin.account.dayKey">Day key</dt><dd id="record-day-key" class="mono"></dd></div>
+                  <div><dt data-i18n="admin.account.dayMinutes">Stored day minutes</dt><dd id="record-day-minutes"></dd></div>
+                  <div><dt data-i18n="admin.account.streak">Stored streak</dt><dd id="record-streak"></dd></div>
+                  <div><dt data-i18n="admin.account.streakDay">Streak day</dt><dd id="record-streak-day"></dd></div>
+                </dl>
+                <p class="record-note" data-i18n="admin.account.secretNote">Password hashes, salts, login tokens, and token hashes are never sent to this page.</p>
+              </section>
+
+              <section class="record-card">
+                <div class="section-head inline">
+                  <div>
+                    <h3 data-i18n="admin.tokens.title">Sign-ins</h3>
+                    <p data-i18n="admin.tokens.note">Only login metadata is shown here; raw tokens and token hashes are never exposed.</p>
+                  </div>
+                  <span id="tokens-summary" class="summary-pill"></span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th data-i18n="admin.tokens.created">Created</th>
+                        <th data-i18n="admin.tokens.expires">Expires</th>
+                        <th data-i18n="admin.tokens.status">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tokens-body"></tbody>
+                  </table>
+                </div>
+                <p id="tokens-empty" class="empty-line" data-i18n="admin.tokens.empty" hidden>No sign-ins recorded for this user.</p>
+              </section>
+
+              <section class="record-card">
+                <div class="section-head inline">
+                  <div>
+                    <h3 data-i18n="admin.sessions.title">Focus sessions</h3>
+                    <p data-i18n="admin.sessions.note">Sessions older than 90 days are deleted automatically. All-time totals above still include them.</p>
+                  </div>
+                  <span id="sessions-summary" class="summary-pill"></span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th data-i18n="admin.sessions.when">Synced at</th>
+                        <th data-i18n="admin.sessions.minutes">Minutes</th>
+                        <th data-i18n="admin.sessions.id">Session ID</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sessions-body"></tbody>
+                  </table>
+                </div>
+                <p id="sessions-empty" class="empty-line" data-i18n="admin.sessions.empty" hidden>No sessions stored in the last 90 days.</p>
+                <button id="sessions-more" type="button" class="ghost-btn load-more" hidden data-i18n="admin.sessions.loadMore">Load more sessions</button>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="admin-footer" data-i18n="admin.page.footer">Lazy List admin · Read-only · Passwords and tokens are never exposed.</footer>
+  </div>
+
+  <script src="admin-i18n.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

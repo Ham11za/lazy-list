@@ -19,8 +19,10 @@ a weekly and an all-time top 10.
 2. Health check: <https://lazy-list-api.itismehamza65232.workers.dev/health>
    should return `{"ok":true,"service":"lazy-list-leaderboard"}`.
 
-No secrets are needed: passwords are stored as PBKDF2-SHA256 hashes with a
-random salt, and login tokens are stored as SHA-256 hashes in D1. Each token
+No secrets are needed for the app itself: passwords are stored as
+PBKDF2-SHA256 hashes with a random salt, and login tokens are stored as
+SHA-256 hashes in D1. The optional `ADMIN_KEY` secret only unlocks the
+read-only admin page described below. Each token
 is valid for 30 days; logging in again keeps at most the 10 newest tokens per
 account, and expired tokens are cleaned up automatically. Databases created
 before token expiry existed are updated by the Worker itself on the first
@@ -50,6 +52,44 @@ Old `sessions` rows are deleted automatically after 90 days: they are only
 needed for duplicate protection and recent stats, while player totals and
 streaks live in `players`.
 
+## Admin page (read-only)
+
+The admin page lives at <https://ham11za.github.io/lazy-list/admin.html>. It
+shows every account stored in D1: the full `users` row (id, username, created
+time), the matching `players` row (name, totals, week/day counters, streak),
+all-time and weekly ranks, the player's login metadata (created/expiry times
+and whether each token is still active), and the last 90 days of focus
+sessions. Password hashes, salts, token hashes, and raw tokens are never
+returned by the admin API and never reach the page. Tasks and the farm are
+still stored only on each device and are not visible here.
+
+One-time setup:
+
+1. In Cloudflare → Workers & Pages → **lazy-list-api** → **Settings** →
+   **Variables and Secrets**, add a **Secret** named `ADMIN_KEY` with a random
+   value. It must be 16–256 characters with no spaces (32+ random characters
+   is recommended; for example run `openssl rand -hex 24`).
+2. Deploy the current [`worker.js`](worker.js) with **Deploy**.
+3. Open <https://ham11za.github.io/lazy-list/admin.html> and paste the same
+   key. It is kept only in that browser tab's `sessionStorage`, sent only to
+   the Worker as `Authorization: Bearer <ADMIN_KEY>`, and cleared when you
+   click **Lock panel** or close the tab.
+
+Security notes:
+
+- Without `ADMIN_KEY` (or with a value shorter than 16 characters) every
+  admin route answers `503 admin_not_configured`.
+- Wrong or missing keys answer `401 invalid_admin_key`. Failed attempts are
+  rate-limited per hashed IP (`admin:ip:<sha256>`): 20 failures per 15 minutes,
+  then `429 rate_limited` with a `Retry-After` header. A valid key does not
+  count against the limit.
+- Both admin endpoints are `GET` only; there are no admin write routes.
+- Admin responses send `Cache-Control: no-store`. The page is marked
+  `noindex, nofollow` and bypasses the PWA cache/offline shell, so it is never
+  served from the offline app cache.
+- Anyone with the key can read every account's data, so treat it like a
+  password and rotate it by updating the Worker secret if it leaks.
+
 ## API
 
 | Method | Path | Body / query | Purpose |
@@ -64,6 +104,8 @@ streaks live in `players`.
 | `GET` | `/me` | `Authorization: Bearer <token>` | Current user + totals |
 | `GET` | `/leaderboard` | `range=week\|all`, optional `Authorization` | Top 10 + your rank |
 | `POST` | `/session` | `Authorization`, `{ sessionId, minutes, finishedAt? }` | Credit one finished focus session |
+| `GET` | `/admin/users` | `Authorization: Bearer <ADMIN_KEY>`, `q`, `limit` (default 50, max 100), `offset` | Overview totals + users matching `q` (username or ID substring), newest first |
+| `GET` | `/admin/user` | `Authorization: Bearer <ADMIN_KEY>`, `id` (32 hex), `sessionLimit` (default 100, max 200), `sessionOffset` | One user's record, player stats, ranks, token metadata and paginated sessions |
 
 Rules: usernames 2–16 letters/numbers (spaces, `.`, `_`, `-` allowed; links
 rejected as `invalid_username`, a few banned words rejected as

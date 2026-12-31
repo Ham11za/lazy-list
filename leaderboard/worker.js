@@ -15,7 +15,12 @@
 //   GET  /me           (Authorization: Bearer ...) -> { user, player }
 //   GET  /leaderboard?range=week|all (optional Bearer) -> top 10 + your own rank
 //   POST /session      (Authorization: Bearer ...) { sessionId, minutes, finishedAt? }
+//   GET  /admin/users?q=&limit=&offset=  (Authorization: Bearer <ADMIN_KEY>) -> user list + totals
+//   GET  /admin/user?id=&sessionLimit=&sessionOffset= (Authorization: Bearer <ADMIN_KEY>) -> one user in full
 //
+// Admin endpoints are read-only and require a Worker secret named ADMIN_KEY
+// (at least 16 characters). Password hashes, salts, token hashes and raw tokens
+// are never returned by the admin API.
 // Accounts are username + password. Passwords are never stored in clear:
 // each one is hashed with PBKDF2 (random salt). Login returns a random token
 // and only the SHA-256 of that token is stored in D1. Tokens are valid for
@@ -46,6 +51,17 @@ const SIGNUP_IP_LIMIT = 10; // new accounts per IP
 const SIGNUP_IP_WINDOW_MS = 60 * 60 * 1000;
 const CONFIRM_USER_LIMIT = 10; // wrong current-password checks per account
 const CONFIRM_USER_WINDOW_MS = 15 * 60 * 1000;
+
+// Read-only admin API. Set ADMIN_KEY as a Worker secret (at least 16 chars).
+const ADMIN_KEY_MIN_LENGTH = 16;
+const ADMIN_KEY_MAX_LENGTH = 256;
+const ADMIN_IP_LIMIT = 20; // failed admin-key attempts per IP
+const ADMIN_IP_WINDOW_MS = 15 * 60 * 1000;
+const ADMIN_USERS_DEFAULT_LIMIT = 50;
+const ADMIN_USERS_MAX_LIMIT = 100;
+const ADMIN_SESSIONS_DEFAULT_LIMIT = 100;
+const ADMIN_SESSIONS_MAX_LIMIT = 200;
+const USER_ID_PATTERN = /^[a-f0-9]{32}$/;
 
 const BANNED_WORDS = [
   "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
@@ -801,6 +817,263 @@ async function handleSession(request, env) {
   });
 }
 
+// ---- Admin API (read-only) ----
+
+function clampInt(value, fallback, min, max) {
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+// Accepts any non-whitespace key (unlike login tokens, which are 64 hex chars).
+function adminBearer(request) {
+  const header = request.headers.get("Authorization") || "";
+  const match = /^Bearer\s+(\S+)$/.exec(header.trim());
+  return match ? match[1] : null;
+}
+
+// Returns { ok: true } or { error: Response }. Wrong keys are counted per hashed
+// IP; a valid key never touches the counter. 503 when the secret is missing or
+// too short, so a blank/short ADMIN_KEY can never be guessed.
+async function requireAdmin(request, env) {
+  const configured = typeof env.ADMIN_KEY === "string" ? env.ADMIN_KEY : "";
+  if (configured.length < ADMIN_KEY_MIN_LENGTH || configured.length > ADMIN_KEY_MAX_LENGTH) {
+    return { error: errorJson(503, "admin_not_configured") };
+  }
+  const ipKey = await clientIpKey(request);
+  const limitKey = `admin:ip:${ipKey}`;
+  const limit = await checkRateLimit(env, limitKey, ADMIN_IP_LIMIT);
+  if (limit.limited) return { error: rateLimitJson(limit.retryAfter) };
+
+  const provided = adminBearer(request);
+  let valid = false;
+  if (provided && provided.length <= ADMIN_KEY_MAX_LENGTH) {
+    const [providedHash, configuredHash] = await Promise.all([
+      sha256Hex(provided),
+      sha256Hex(configured),
+    ]);
+    valid = sameString(providedHash, configuredHash);
+  }
+  if (!valid) {
+    await hitRateLimit(env, limitKey, ADMIN_IP_LIMIT, ADMIN_IP_WINDOW_MS);
+    return { error: errorJson(401, "invalid_admin_key") };
+  }
+  return { ok: true };
+}
+
+// Only the fields an admin needs, with no password hash/salt.
+function adminPlayer(row) {
+  if (!row) return null;
+  return {
+    name: row.name || "",
+    totalMinutes: Number(row.total_minutes) || 0,
+    weekMinutes: Number(row.week_minutes) || 0,
+    weekKey: row.week_key || "",
+    dayMinutes: Number(row.day_minutes) || 0,
+    dayKey: row.day_key || "",
+    streak: Number(row.streak) || 0,
+    streakDay: row.streak_day || "",
+    updatedAt: Number(row.updated_at) || 0,
+  };
+}
+
+async function handleAdminUsers(request, url, env) {
+  const gate = await requireAdmin(request, env);
+  if (gate.error) return gate.error;
+
+  const now = Date.now();
+  const weekKey = isoWeekKey(new Date(now));
+  const query = (url.searchParams.get("q") || "").trim().slice(0, 64);
+  const limit = clampInt(
+    url.searchParams.get("limit"),
+    ADMIN_USERS_DEFAULT_LIMIT,
+    1,
+    ADMIN_USERS_MAX_LIMIT
+  );
+  const offset = clampInt(url.searchParams.get("offset"), 0, 0, 1000000);
+
+  let whereSql = "";
+  let whereParams = [];
+  if (query) {
+    // Treat % and _ as plain characters in the search box.
+    const pattern = `%${query.toLowerCase().replace(/[\\%_]/g, "\\$&")}%`;
+    whereSql = "WHERE u.username_lower LIKE ? ESCAPE '\\' OR u.id LIKE ? ESCAPE '\\'";
+    whereParams = [pattern, pattern];
+  }
+
+  const totalRow = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM users u ${whereSql}`
+  )
+    .bind(...whereParams)
+    .first();
+  const total = Number(totalRow && totalRow.n) || 0;
+
+  const listResult = await env.DB.prepare(
+    `SELECT u.id AS id, u.username AS username, u.created_at AS created_at,
+            p.id AS player_id,
+            COALESCE(p.total_minutes, 0) AS total_minutes,
+            COALESCE(p.week_minutes, 0) AS week_minutes,
+            COALESCE(p.week_key, '') AS week_key,
+            COALESCE(p.day_minutes, 0) AS day_minutes,
+            COALESCE(p.day_key, '') AS day_key,
+            COALESCE(p.streak, 0) AS streak,
+            COALESCE(p.streak_day, '') AS streak_day,
+            COALESCE(p.updated_at, 0) AS updated_at,
+            (SELECT COUNT(*) FROM sessions s WHERE s.player_id = u.id) AS session_count,
+            (SELECT COUNT(*) FROM auth_tokens t WHERE t.user_id = u.id) AS token_count,
+            (SELECT COUNT(*) FROM auth_tokens t WHERE t.user_id = u.id AND t.expires_at > ?) AS active_tokens,
+            (SELECT MAX(t.created_at) FROM auth_tokens t WHERE t.user_id = u.id) AS last_token_at
+       FROM users u
+       LEFT JOIN players p ON p.id = u.id
+       ${whereSql}
+      ORDER BY u.created_at DESC, u.id DESC
+      LIMIT ? OFFSET ?`
+  )
+    .bind(now, ...whereParams, limit, offset)
+    .all();
+
+  const users = ((listResult && listResult.results) || []).map((row) => ({
+    id: row.id,
+    username: row.username,
+    createdAt: Number(row.created_at) || 0,
+    hasPlayer: Boolean(row.player_id),
+    totalMinutes: Number(row.total_minutes) || 0,
+    weekMinutes: Number(row.week_minutes) || 0,
+    weekKey: row.week_key || "",
+    dayMinutes: Number(row.day_minutes) || 0,
+    dayKey: row.day_key || "",
+    streak: Number(row.streak) || 0,
+    streakDay: row.streak_day || "",
+    updatedAt: Number(row.updated_at) || 0,
+    sessionCount: Number(row.session_count) || 0,
+    tokenCount: Number(row.token_count) || 0,
+    activeTokens: Number(row.active_tokens) || 0,
+    lastActiveAt: Math.max(Number(row.updated_at) || 0, Number(row.last_token_at) || 0),
+  }));
+
+  const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
+  const statsRow = await env.DB.prepare(
+    `SELECT
+       (SELECT COUNT(*) FROM users) AS users,
+       (SELECT COALESCE(SUM(total_minutes), 0) FROM players) AS total_minutes,
+       (SELECT COUNT(*) FROM players WHERE week_key = ? AND week_minutes > 0) AS active_this_week,
+       (SELECT COUNT(*) FROM sessions WHERE created_at >= ?) AS sessions_30d,
+       (SELECT COALESCE(SUM(minutes), 0) FROM sessions WHERE created_at >= ?) AS minutes_30d,
+       (SELECT COUNT(*) FROM auth_tokens WHERE expires_at > ?) AS active_tokens`
+  )
+    .bind(weekKey, thirtyDaysAgo, thirtyDaysAgo, now)
+    .first();
+
+  return json({
+    ok: true,
+    serverTime: now,
+    weekKey,
+    query,
+    total,
+    limit,
+    offset,
+    users,
+    stats: {
+      users: Number(statsRow && statsRow.users) || 0,
+      totalMinutes: Number(statsRow && statsRow.total_minutes) || 0,
+      activeThisWeek: Number(statsRow && statsRow.active_this_week) || 0,
+      sessions30d: Number(statsRow && statsRow.sessions_30d) || 0,
+      minutes30d: Number(statsRow && statsRow.minutes_30d) || 0,
+      activeTokens: Number(statsRow && statsRow.active_tokens) || 0,
+    },
+  });
+}
+
+async function handleAdminUser(request, url, env) {
+  const gate = await requireAdmin(request, env);
+  if (gate.error) return gate.error;
+
+  const id = (url.searchParams.get("id") || "").trim();
+  if (!USER_ID_PATTERN.test(id)) return errorJson(400, "bad_user_id");
+  const now = Date.now();
+  const weekKey = isoWeekKey(new Date(now));
+
+  const user = await env.DB.prepare(
+    "SELECT id, username, created_at FROM users WHERE id = ?"
+  )
+    .bind(id)
+    .first();
+  if (!user) return errorJson(404, "user_not_found");
+
+  const playerRow = await findPlayer(env, id);
+  const tokenRows = await env.DB.prepare(
+    `SELECT created_at, expires_at FROM auth_tokens
+      WHERE user_id = ? ORDER BY created_at DESC, expires_at DESC`
+  )
+    .bind(id)
+    .all();
+  // token_hash is deliberately not even selected: only login metadata is shown.
+  const tokens = ((tokenRows && tokenRows.results) || []).map((row) => {
+    const expiresAt = Number(row.expires_at) || 0;
+    return { createdAt: Number(row.created_at) || 0, expiresAt, active: expiresAt > now };
+  });
+
+  const sessionLimit = clampInt(
+    url.searchParams.get("sessionLimit"),
+    ADMIN_SESSIONS_DEFAULT_LIMIT,
+    1,
+    ADMIN_SESSIONS_MAX_LIMIT
+  );
+  const sessionOffset = clampInt(url.searchParams.get("sessionOffset"), 0, 0, 1000000);
+  const sessionStats = await env.DB.prepare(
+    `SELECT COUNT(*) AS n, COALESCE(SUM(minutes), 0) AS minutes,
+            MIN(created_at) AS first_at, MAX(created_at) AS last_at
+       FROM sessions WHERE player_id = ?`
+  )
+    .bind(id)
+    .first();
+  const sessionRows = await env.DB.prepare(
+    `SELECT id, minutes, created_at FROM sessions
+      WHERE player_id = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`
+  )
+    .bind(id, sessionLimit, sessionOffset)
+    .all();
+  const sessions = ((sessionRows && sessionRows.results) || []).map((row) => ({
+    id: row.id,
+    minutes: Number(row.minutes) || 0,
+    createdAt: Number(row.created_at) || 0,
+  }));
+
+  let ranks = { all: null, week: null };
+  if (playerRow) {
+    ranks.all = await rankInfo(env, playerRow, "all", weekKey);
+    ranks.week = await rankInfo(env, playerRow, "week", weekKey);
+  }
+
+  return json({
+    ok: true,
+    serverTime: now,
+    weekKey,
+    user: {
+      id: user.id,
+      username: user.username,
+      createdAt: Number(user.created_at) || 0,
+    },
+    player: adminPlayer(playerRow),
+    ranks,
+    tokens: {
+      items: tokens,
+      total: tokens.length,
+      active: tokens.filter((token) => token.active).length,
+    },
+    sessions: {
+      items: sessions,
+      total: Number(sessionStats && sessionStats.n) || 0,
+      minutes: Number(sessionStats && sessionStats.minutes) || 0,
+      firstAt: sessionStats && sessionStats.first_at ? Number(sessionStats.first_at) : 0,
+      lastAt: sessionStats && sessionStats.last_at ? Number(sessionStats.last_at) : 0,
+      limit: sessionLimit,
+      offset: sessionOffset,
+      retentionDays: Math.round(SESSION_RETENTION_MS / (24 * 60 * 60 * 1000)),
+    },
+  });
+}
+
 async function handleLeaderboard(request, url, env) {
   const range = url.searchParams.get("range") === "all" ? "all" : "week";
   const weekKey = isoWeekKey(new Date());
@@ -875,7 +1148,9 @@ export default {
         url.pathname === "/auth/delete-account" ||
         url.pathname === "/me" ||
         url.pathname === "/leaderboard" ||
-        url.pathname === "/session"
+        url.pathname === "/session" ||
+        url.pathname === "/admin/users" ||
+        url.pathname === "/admin/user"
       ) {
         await ensureSchema(env);
       }
@@ -905,6 +1180,12 @@ export default {
       }
       if (url.pathname === "/session" && request.method === "POST") {
         return await handleSession(request, env);
+      }
+      if (url.pathname === "/admin/users" && request.method === "GET") {
+        return await handleAdminUsers(request, url, env);
+      }
+      if (url.pathname === "/admin/user" && request.method === "GET") {
+        return await handleAdminUser(request, url, env);
       }
       return errorJson(404, "not_found");
     } catch (err) {
