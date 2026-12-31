@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS players (
   week_key TEXT NOT NULL DEFAULT '',   -- ISO week in UTC, e.g. 2026-W01
   day_minutes INTEGER NOT NULL DEFAULT 0,
   day_key TEXT NOT NULL DEFAULT '',    -- UTC day, e.g. 2026-12-30
-  streak INTEGER NOT NULL DEFAULT 0,   -- days, shown next to the name
+  streak INTEGER NOT NULL DEFAULT 0,   -- days, counted by the Worker
+  streak_day TEXT NOT NULL DEFAULT '', -- UTC day (YYYY-MM-DD) of the last counted day
   updated_at INTEGER NOT NULL DEFAULT 0
 );
 
@@ -51,3 +52,12 @@ CREATE INDEX IF NOT EXISTS idx_auth_tokens_user
 
 CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires
   ON auth_tokens (expires_at);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,                -- e.g. signup:ip:<sha256 prefix> or login:user:<name>
+  count INTEGER NOT NULL,
+  reset_at INTEGER NOT NULL            -- window end in ms since epoch
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limits_reset
+  ON rate_limits (reset_at);

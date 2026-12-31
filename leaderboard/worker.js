@@ -11,13 +11,15 @@
 //   POST /auth/logout  (Authorization: Bearer ...) -> { ok: true }
 //   GET  /me           (Authorization: Bearer ...) -> { user, player }
 //   GET  /leaderboard?range=week|all (optional Bearer) -> top 10 + your own rank
-//   POST /session      (Authorization: Bearer ...) { sessionId, minutes, finishedAt?, streak? }
+//   POST /session      (Authorization: Bearer ...) { sessionId, minutes, finishedAt? }
 //
 // Accounts are username + password. Passwords are never stored in clear:
 // each one is hashed with PBKDF2 (random salt). Login returns a random token
 // and only the SHA-256 of that token is stored in D1. Tokens are valid for
 // 30 days, and old / expired tokens are cleaned up automatically. Scores are
-// only added on the server, one small session at a time, with a daily cap.
+// only added on the server, one small session at a time, with a daily cap and
+// a real-time budget, and the streak is counted by the Worker itself. Auth
+// endpoints are rate-limited in D1 (IPs are stored only as hashes).
 
 const MAX_MINUTES = 180;
 const MAX_DAILY_MINUTES = 720; // 12 hours a day, counted in UTC days
@@ -27,6 +29,17 @@ const MAX_PASSWORD = 128;
 const PBKDF2_ITERATIONS = 10000;
 const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // a login stays valid for 30 days
 const MAX_TOKENS_PER_USER = 10; // newest logins kept, older ones are dropped
+const MAX_SESSION_AGE_MS = 30 * 24 * 60 * 60 * 1000; // finishedAt older than 30 days is clamped
+const FOCUS_BUDGET_GRACE_MINUTES = 2; // small allowance for clock rounding on new accounts
+
+// Simple D1-backed rate limits for the auth endpoints. The IP limits are kept
+// generous because several students can share one school or carrier IP.
+const LOGIN_IP_LIMIT = 60; // login attempts per IP
+const LOGIN_IP_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_USER_LIMIT = 10; // failed logins per username
+const LOGIN_USER_WINDOW_MS = 15 * 60 * 1000;
+const SIGNUP_IP_LIMIT = 10; // new accounts per IP
+const SIGNUP_IP_WINDOW_MS = 60 * 60 * 1000;
 
 const BANNED_WORDS = [
   "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
@@ -55,6 +68,19 @@ function json(data, status = 200) {
 
 function errorJson(status, code) {
   return json({ ok: false, error: code }, status);
+}
+
+function rateLimitJson(retryAfterSeconds) {
+  const retryAfter = Math.max(1, Math.ceil(Number(retryAfterSeconds) || 1));
+  return new Response(JSON.stringify({ ok: false, error: "rate_limited", retryAfter }), {
+    status: 429,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Retry-After": String(retryAfter),
+      ...corsHeaders(),
+    },
+  });
 }
 
 function isSessionId(value) {
@@ -127,12 +153,6 @@ function usernameError(name) {
   return "";
 }
 
-function clampInt(value, min, max) {
-  const n = Math.round(Number(value));
-  if (!Number.isFinite(n)) return min;
-  return Math.min(max, Math.max(min, n));
-}
-
 // ISO week in UTC, e.g. "2026-W01". Every Monday 00:00 UTC the weekly board
 // starts fresh for everyone (old week_minutes rows are simply ignored).
 function isoWeekKey(date) {
@@ -146,6 +166,59 @@ function isoWeekKey(date) {
 
 function utcDayKey(date) {
   return date.toISOString().slice(0, 10);
+}
+
+function dayNumberFromKey(dayKey) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ""));
+  if (!match) return NaN;
+  return Math.floor(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 86400000);
+}
+
+async function clientIpKey(request) {
+  const cf = request.headers.get("CF-Connecting-IP");
+  const forwarded = request.headers.get("X-Forwarded-For");
+  const raw = (cf || (forwarded ? forwarded.split(",")[0] : "") || "unknown").trim();
+  return (await sha256Hex(raw)).slice(0, 32);
+}
+
+// Returns { limited: true, retryAfter } when the key already reached its limit.
+async function checkRateLimit(env, key, limit) {
+  const now = Date.now();
+  const row = await env.DB.prepare("SELECT count, reset_at FROM rate_limits WHERE key = ?")
+    .bind(key)
+    .first();
+  if (!row) return { limited: false, retryAfter: 0 };
+  const resetAt = Number(row.reset_at) || 0;
+  if (resetAt <= now) return { limited: false, retryAfter: 0 };
+  if ((Number(row.count) || 0) >= limit) {
+    return { limited: true, retryAfter: Math.max(1, Math.ceil((resetAt - now) / 1000)) };
+  }
+  return { limited: false, retryAfter: 0 };
+}
+
+// Counts one attempt for a key in a fixed window. Refuses once the limit is reached.
+async function hitRateLimit(env, key, limit, windowMs) {
+  const now = Date.now();
+  const row = await env.DB.prepare("SELECT count, reset_at FROM rate_limits WHERE key = ?")
+    .bind(key)
+    .first();
+  let count = 1;
+  let resetAt = now + windowMs;
+  if (row && Number(row.reset_at) > now) {
+    if ((Number(row.count) || 0) >= limit) {
+      return { limited: true, retryAfter: Math.max(1, Math.ceil((Number(row.reset_at) - now) / 1000)) };
+    }
+    count = (Number(row.count) || 0) + 1;
+    resetAt = Number(row.reset_at);
+  }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM rate_limits WHERE reset_at <= ?").bind(now),
+    env.DB.prepare(
+      `INSERT INTO rate_limits (key, count, reset_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET count = excluded.count, reset_at = excluded.reset_at`
+    ).bind(key, count, resetAt),
+  ]);
+  return { limited: false, retryAfter: 0 };
 }
 
 async function readJson(request) {
@@ -186,6 +259,7 @@ const SCHEMA_STATEMENTS = [
     day_minutes INTEGER NOT NULL DEFAULT 0,
     day_key TEXT NOT NULL DEFAULT '',
     streak INTEGER NOT NULL DEFAULT 0,
+    streak_day TEXT NOT NULL DEFAULT '',
     updated_at INTEGER NOT NULL DEFAULT 0
   )`,
   `CREATE TABLE IF NOT EXISTS sessions (
@@ -194,9 +268,15 @@ const SCHEMA_STATEMENTS = [
     minutes INTEGER NOT NULL,
     created_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS rate_limits (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    reset_at INTEGER NOT NULL
+  )`,
   "CREATE INDEX IF NOT EXISTS idx_players_total ON players (total_minutes DESC, updated_at ASC)",
   "CREATE INDEX IF NOT EXISTS idx_players_week ON players (week_key, week_minutes DESC, updated_at ASC)",
   "CREATE INDEX IF NOT EXISTS idx_sessions_player ON sessions (player_id)",
+  "CREATE INDEX IF NOT EXISTS idx_rate_limits_reset ON rate_limits (reset_at)",
 ];
 
 function isDuplicateColumnError(err) {
@@ -218,6 +298,31 @@ function ensureSchema(env) {
         ).run();
       } catch (err) {
         if (!isDuplicateColumnError(err)) throw err;
+      }
+      // Older player rows get the day of their last counted streak day.
+      try {
+        await env.DB.prepare(
+          "ALTER TABLE players ADD COLUMN streak_day TEXT NOT NULL DEFAULT ''"
+        ).run();
+      } catch (err) {
+        if (!isDuplicateColumnError(err)) throw err;
+      }
+      // Existing streaks stay alive: use the day of the player's latest
+      // recorded session so the next session continues (or breaks) them as usual.
+      const legacyStreaks = await env.DB.prepare(
+        `SELECT p.id AS id, MAX(s.created_at) AS last_at
+           FROM players p JOIN sessions s ON s.player_id = p.id
+          WHERE p.streak > 0 AND (p.streak_day IS NULL OR p.streak_day = '')
+          GROUP BY p.id`
+      ).all();
+      for (const row of (legacyStreaks && legacyStreaks.results) || []) {
+        const lastAt = Number(row.last_at);
+        if (!Number.isFinite(lastAt) || lastAt <= 0) continue;
+        await env.DB.prepare(
+          "UPDATE players SET streak_day = ? WHERE id = ? AND (streak_day IS NULL OR streak_day = '')"
+        )
+          .bind(utcDayKey(new Date(lastAt)), row.id)
+          .run();
       }
       // Tokens issued before this update keep the normal 30-day life, counted
       // from the moment they were created.
@@ -266,7 +371,7 @@ async function authenticate(request, env) {
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    `SELECT u.id AS id, u.username AS username, t.expires_at AS expires_at
+    `SELECT u.id AS id, u.username AS username, u.created_at AS created_at, t.expires_at AS expires_at
        FROM auth_tokens t JOIN users u ON u.id = t.user_id
       WHERE t.token_hash = ?`
   )
@@ -277,7 +382,7 @@ async function authenticate(request, env) {
     await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
     return null;
   }
-  return { id: row.id, username: row.username, tokenHash };
+  return { id: row.id, username: row.username, createdAt: Number(row.created_at) || 0, tokenHash };
 }
 
 async function issueToken(env, userId) {
@@ -350,6 +455,14 @@ async function rankInfo(env, player, range, weekKey) {
 async function handleSignup(request, env) {
   const body = await readJson(request);
   if (!body) return errorJson(400, "bad_json");
+  const ipKey = await clientIpKey(request);
+  const signupLimit = await hitRateLimit(
+    env,
+    `signup:ip:${ipKey}`,
+    SIGNUP_IP_LIMIT,
+    SIGNUP_IP_WINDOW_MS
+  );
+  if (signupLimit.limited) return rateLimitJson(signupLimit.retryAfter);
   const username = cleanUsername(body.username);
   const usernameErrorCode = usernameError(username);
   if (usernameErrorCode) return errorJson(422, usernameErrorCode);
@@ -385,8 +498,16 @@ async function handleSignup(request, env) {
 async function handleLogin(request, env) {
   const body = await readJson(request);
   if (!body) return errorJson(400, "bad_json");
+  const ipKey = await clientIpKey(request);
+  const ipLimit = await hitRateLimit(env, `login:ip:${ipKey}`, LOGIN_IP_LIMIT, LOGIN_IP_WINDOW_MS);
+  if (ipLimit.limited) return rateLimitJson(ipLimit.retryAfter);
   const username = cleanUsername(body.username);
   const password = typeof body.password === "string" ? body.password : "";
+  const userKey = username ? `login:user:${username.toLowerCase()}` : "";
+  if (userKey) {
+    const userLimit = await checkRateLimit(env, userKey, LOGIN_USER_LIMIT);
+    if (userLimit.limited) return rateLimitJson(userLimit.retryAfter);
+  }
 
   const user = username
     ? await env.DB.prepare("SELECT * FROM users WHERE username_lower = ?")
@@ -398,9 +519,14 @@ async function handleLogin(request, env) {
   const salt = user ? user.salt : "00000000000000000000000000000000";
   const attempt = await hashPassword(password, salt);
   if (!user || !sameString(attempt, user.password_hash)) {
+    if (userKey) await hitRateLimit(env, userKey, LOGIN_USER_LIMIT, LOGIN_USER_WINDOW_MS);
     return errorJson(401, "invalid_credentials");
   }
 
+  // A correct login clears the failed-attempt counter for this username.
+  if (userKey) {
+    await env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(userKey).run();
+  }
   const token = await issueToken(env, user.id);
   return json({ ok: true, token, user: { username: user.username } });
 }
@@ -439,7 +565,6 @@ async function handleSession(request, env) {
   if (!Number.isFinite(minutes) || minutes < 1 || minutes > MAX_MINUTES) {
     return errorJson(422, "bad_minutes");
   }
-  const streak = clampInt(body.streak, 0, 100000);
   const id = auth.id;
   const name = auth.username;
 
@@ -453,14 +578,18 @@ async function handleSession(request, env) {
   const now = Date.now();
   // finishedAt is when the focus session really ended on the device. It only
   // decides which week the session counts for: a session finished last week
-  // adds to the all-time total but never moves into the new week's board. The
-  // daily 720-minute cap is counted on the UTC day the session is synced, so a
-  // queued offline backlog can be drained across days.
+  // adds to the all-time total but never moves into the new week's board. Very
+  // old or future values are clamped. The daily 720-minute cap is counted on
+  // the UTC day the session is synced, so a queued offline backlog can drain.
   let finishedAt = Number(body.finishedAt);
   if (!Number.isFinite(finishedAt) || finishedAt <= 0 || finishedAt > now) finishedAt = now;
+  if (finishedAt < now - MAX_SESSION_AGE_MS) finishedAt = now - MAX_SESSION_AGE_MS;
+  const finishedDate = new Date(finishedAt);
+  const sessionDay = utcDayKey(finishedDate);
+  const sessionDayNum = dayNumberFromKey(sessionDay);
   const date = new Date(now);
   const weekKey = isoWeekKey(date);
-  const finishedWeekKey = isoWeekKey(new Date(finishedAt));
+  const finishedWeekKey = isoWeekKey(finishedDate);
   const dayKey = utcDayKey(date);
   const existing = await findPlayer(env, id);
   const player = existing || {
@@ -472,19 +601,48 @@ async function handleSession(request, env) {
     day_minutes: 0,
     day_key: dayKey,
     streak: 0,
+    streak_day: "",
     updated_at: 0,
   };
 
   let dayMinutes = player.day_key === dayKey ? Number(player.day_minutes) || 0 : 0;
   let weekMinutes = player.week_key === weekKey ? Number(player.week_minutes) || 0 : 0;
   const remaining = Math.max(0, MAX_DAILY_MINUTES - dayMinutes);
+  // Real-time budget: an account can never have more credited minutes than
+  // the real time that passed since it was created (plus a tiny allowance).
+  const totalSoFar = Number(player.total_minutes) || 0;
+  const accountAgeMinutes = Math.max(
+    0,
+    Math.floor((now - (Number(auth.createdAt) || 0)) / 60000)
+  );
+  const budgetRemaining = Math.max(
+    0,
+    accountAgeMinutes + FOCUS_BUDGET_GRACE_MINUTES - totalSoFar
+  );
   if (remaining <= 0) return errorJson(429, "daily_limit");
-  const credited = Math.min(minutes, remaining);
+  if (budgetRemaining <= 0) return errorJson(429, "time_limit");
+  const credited = Math.min(minutes, remaining, budgetRemaining);
 
-  const total = (Number(player.total_minutes) || 0) + credited;
+  const total = totalSoFar + credited;
   weekMinutes += finishedWeekKey === weekKey ? credited : 0;
   dayMinutes += credited;
-  const newStreak = body.streak === undefined ? Number(player.streak) || 0 : streak;
+  // The streak is counted by the Worker from distinct UTC days that actually
+  // received credited minutes; the client's streak value is ignored.
+  const lastStreakDay = typeof player.streak_day === "string" ? player.streak_day : "";
+  let newStreak = Number(player.streak) || 0;
+  let streakDay = lastStreakDay;
+  if (!lastStreakDay) {
+    newStreak = 1;
+    streakDay = sessionDay;
+  } else if (sessionDay > lastStreakDay) {
+    const gap = sessionDayNum - dayNumberFromKey(lastStreakDay);
+    newStreak = gap === 1 ? newStreak + 1 : 1;
+    streakDay = sessionDay;
+  } else if (sessionDay < lastStreakDay) {
+    // An older queued session (out of order) must not lower or break the streak.
+    newStreak = Number(player.streak) || 0;
+    streakDay = lastStreakDay;
+  }
 
   try {
     await env.DB.batch([
@@ -496,8 +654,8 @@ async function handleSession(request, env) {
       ),
       env.DB.prepare(
         `INSERT INTO players
-           (id, name, total_minutes, week_minutes, week_key, day_minutes, day_key, streak, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+           (id, name, total_minutes, week_minutes, week_key, day_minutes, day_key, streak, streak_day, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name,
            total_minutes = excluded.total_minutes,
@@ -506,8 +664,9 @@ async function handleSession(request, env) {
            day_minutes = excluded.day_minutes,
            day_key = excluded.day_key,
            streak = excluded.streak,
+           streak_day = excluded.streak_day,
            updated_at = excluded.updated_at`
-      ).bind(id, name, total, weekMinutes, weekKey, dayMinutes, dayKey, newStreak, now),
+      ).bind(id, name, total, weekMinutes, weekKey, dayMinutes, dayKey, newStreak, streakDay, now),
     ]);
   } catch (err) {
     // Two retries of the same session arrived together: credit it once.
@@ -528,6 +687,7 @@ async function handleSession(request, env) {
     day_minutes: dayMinutes,
     day_key: dayKey,
     streak: newStreak,
+    streak_day: streakDay,
     updated_at: now,
   };
   return json({

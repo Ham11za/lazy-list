@@ -202,6 +202,7 @@ const TRANSLATIONS = {
     "auth.sessionExpired": "Your session ended. Please log in again.",
     "auth.offline": "Couldn't reach the server. Check your connection and try again.",
     "auth.serverError": "The server had a problem. Please try again in a moment.",
+    "auth.rateLimited": "Too many attempts. Please wait a few minutes and try again.",
     "auth.dataNote": "Your tasks and farm on this device stay as they are.",
   },
   ar: {
@@ -397,6 +398,7 @@ const TRANSLATIONS = {
     "auth.sessionExpired": "انتهت جلستك. سجّل الدخول مرة أخرى.",
     "auth.offline": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
     "auth.serverError": "حدثت مشكلة في الخادم. حاول مرة أخرى بعد قليل.",
+    "auth.rateLimited": "محاولات كتير جدًا. استنى شوية وحاول مرة أخرى.",
     "auth.dataNote": "مهامك ومزرعتك على هذا الجهاز ستبقى كما هي.",
   },
   fr: {
@@ -592,6 +594,7 @@ const TRANSLATIONS = {
     "auth.sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "auth.offline": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "auth.serverError": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+    "auth.rateLimited": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
     "auth.dataNote": "Vos tâches et votre ferme sur cet appareil restent intactes.",
   },
   pt: {
@@ -787,6 +790,7 @@ const TRANSLATIONS = {
     "auth.sessionExpired": "Sua sessão expirou. Entre novamente.",
     "auth.offline": "Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.",
     "auth.serverError": "O servidor teve um problema. Tente novamente em instantes.",
+    "auth.rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
     "auth.dataNote": "Suas tarefas e fazenda neste dispositivo continuam iguais.",
   },
 };
@@ -3237,6 +3241,7 @@ function handleAuthSubmit() {
       else if (code === "weak_password") setAuthError("auth.passwordTooShort");
       else if (code === "invalid_username") setAuthError("auth.usernameInvalid");
       else if (code === "invalid_credentials") setAuthError("auth.badCredentials");
+      else if (code === "rate_limited") setAuthError("auth.rateLimited");
       else if (code === "network" || code === "no_fetch") setAuthError("auth.offline");
       else setAuthError("auth.serverError");
       renderAuthGate();
