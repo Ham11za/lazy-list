@@ -1,0 +1,5 @@
+# Private local admin panel — never publish these to GitHub Pages.
+/admin.html
+/admin.css
+/admin.js
+/admin-i18n.js

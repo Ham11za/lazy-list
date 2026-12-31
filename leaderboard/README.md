@@ -54,14 +54,24 @@ streaks live in `players`.
 
 ## Admin page (read-only)
 
-The admin page lives at <https://ham11za.github.io/lazy-list/admin.html>. It
-shows every account stored in D1: the full `users` row (id, username, created
-time), the matching `players` row (name, totals, week/day counters, streak),
-all-time and weekly ranks, the player's login metadata (created/expiry times
-and whether each token is still active), and the last 90 days of focus
-sessions. Password hashes, salts, token hashes, and raw tokens are never
-returned by the admin API and never reach the page. Tasks and the farm are
-still stored only on each device and are not visible here.
+The admin page is a private local tool and is **not published** to GitHub
+Pages. Its files (`admin.html`, `admin.css`, `admin.js`, `admin-i18n.js`) live
+only on the operator's machine and are listed in the root `.gitignore`. Serve
+the project folder locally and open it in a browser:
+
+```bash
+cd "/path/to/lazy list"
+python3 -m http.server 8787
+# then open http://localhost:8787/admin.html
+```
+
+It shows every account stored in D1: the full `users` row (id, username,
+created time), the matching `players` row (name, totals, week/day counters,
+streak), all-time and weekly ranks, the player's login metadata
+(created/expiry times and whether each token is still active), and the last
+90 days of focus sessions. Password hashes, salts, token hashes, and raw
+tokens are never returned by the admin API and never reach the page. Tasks
+and the farm are still stored only on each device and are not visible here.
 
 One-time setup:
 
@@ -70,10 +80,10 @@ One-time setup:
    value. It must be 16–256 characters with no spaces (32+ random characters
    is recommended; for example run `openssl rand -hex 24`).
 2. Deploy the current [`worker.js`](worker.js) with **Deploy**.
-3. Open <https://ham11za.github.io/lazy-list/admin.html> and paste the same
-   key. It is kept only in that browser tab's `sessionStorage`, sent only to
-   the Worker as `Authorization: Bearer <ADMIN_KEY>`, and cleared when you
-   click **Lock panel** or close the tab.
+3. Start the local server above, open `http://localhost:8787/admin.html`, and
+   paste the same key. It is kept only in that browser tab's `sessionStorage`,
+   sent only to the Worker as `Authorization: Bearer <ADMIN_KEY>`, and cleared
+   when you click **Lock panel** or close the tab.
 
 Security notes:
 
