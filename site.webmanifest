@@ -2,6 +2,7 @@
   "name": "Lazy List — To-Do",
   "short_name": "Lazy List",
   "description": "A calm to-do list with a study timer, real focus sounds, and a focus farm.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

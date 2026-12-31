@@ -228,6 +228,7 @@ const TRANSLATIONS = {
     "auth.serverError": "The server had a problem. Please try again in a moment.",
     "auth.rateLimited": "Too many attempts. Please wait a few minutes and try again.",
     "auth.dataNote": "Your tasks and farm on this device stay as they are.",
+    "offline.message": "You're offline — Lazy List still works. Focus sessions will sync when you're back online.",
   },
   ar: {
     "app.title": "Lazy List — المهام",
@@ -448,6 +449,7 @@ const TRANSLATIONS = {
     "auth.serverError": "حدثت مشكلة في الخادم. حاول مرة أخرى بعد قليل.",
     "auth.rateLimited": "محاولات كتير جدًا. استنى شوية وحاول مرة أخرى.",
     "auth.dataNote": "مهامك ومزرعتك على هذا الجهاز ستبقى كما هي.",
+    "offline.message": "أنت غير متصل بالإنترنت — Lazy List شغّال عادي. جلسات التركيز هتتزامن أول ما النت يرجع.",
   },
   fr: {
     "app.title": "Lazy List — À faire",
@@ -668,6 +670,7 @@ const TRANSLATIONS = {
     "auth.serverError": "Le serveur a rencontré un problème. Réessayez dans un instant.",
     "auth.rateLimited": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
     "auth.dataNote": "Vos tâches et votre ferme sur cet appareil restent intactes.",
+    "offline.message": "Vous êtes hors ligne — Lazy List fonctionne quand même. Les sessions de concentration seront synchronisées dès votre retour en ligne.",
   },
   pt: {
     "app.title": "Lazy List — Tarefas",
@@ -888,6 +891,7 @@ const TRANSLATIONS = {
     "auth.serverError": "O servidor teve um problema. Tente novamente em instantes.",
     "auth.rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
     "auth.dataNote": "Suas tarefas e fazenda neste dispositivo continuam iguais.",
+    "offline.message": "Você está offline — o Lazy List continua funcionando. As sessões de foco serão sincronizadas quando você voltar a ficar online.",
   },
 };
 
@@ -1346,6 +1350,7 @@ const breakMinutesInput = document.getElementById("break-minutes");
 
 const topbarEl = document.querySelector(".topbar");
 const mainEl = document.querySelector("main.layout");
+const offlineBanner = document.getElementById("offline-banner");
 const timerNotice = document.getElementById("timer-notice");
 const timerNoticeIcon = document.getElementById("timer-notice-icon");
 const timerNoticeTitle = document.getElementById("timer-notice-title");
@@ -4625,10 +4630,12 @@ if (deleteAccountPasswordInput) {
 }
 
 window.addEventListener("online", () => {
+  syncOnlineStatus();
   flushPendingSessions();
   if (isLoggedIn()) verifyAuth();
   if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
 });
+window.addEventListener("offline", syncOnlineStatus);
 
 // ---- Events: language ----
 
@@ -4662,6 +4669,59 @@ if (farmWaterBtn) {
   farmWaterBtn.addEventListener("click", waterPlants);
 }
 
+// ---- PWA: offline status + service worker updates ----
+function syncOnlineStatus() {
+  if (!offlineBanner) return;
+  const offline = typeof navigator.onLine === "boolean" && !navigator.onLine;
+  offlineBanner.hidden = !offline;
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol !== "https:" && location.protocol !== "http:") return;
+
+  let hasController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    // First install claims an uncontrolled page: remember that it is now
+    // controlled but keep the page open. A later update to an already-controlled
+    // page reloads once so the new version applies.
+    if (!hasController) {
+      hasController = Boolean(navigator.serviceWorker.controller);
+      return;
+    }
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  let registration = null;
+  let lastUpdateCheck = 0;
+  const checkForUpdate = (force) => {
+    if (!registration) return;
+    if (typeof navigator.onLine === "boolean" && !navigator.onLine) return;
+    const now = Date.now();
+    if (!force && now - lastUpdateCheck < 5 * 60 * 1000) return;
+    lastUpdateCheck = now;
+    registration.update().catch(() => {});
+  };
+
+  try {
+    navigator.serviceWorker
+      .register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        registration = reg;
+      })
+      .catch(() => {});
+  } catch {
+    return;
+  }
+  window.addEventListener("online", () => checkForUpdate(true));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkForUpdate(false);
+  });
+}
+
 // ---- Start ----
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
 paintGuideIcons(); // draw the small plant icons in the onboarding guide
@@ -4671,6 +4731,8 @@ applyLanguage(settings.lang || "en");
 // Check the saved login in the background and retry unsent focus sessions.
 verifyAuth();
 flushPendingSessions();
+syncOnlineStatus();
+registerServiceWorker();
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset).
 // Re-render the streak too, so a missed day shows up without a reload.

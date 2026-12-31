@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F4F1EA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Lazy List" />
   <title>Lazy List — To-Do</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="any" />
@@ -67,6 +70,12 @@
       <span data-i18n="menu.title">Menu</span>
     </button>
   </header>
+
+  <!-- Shown when the browser reports no connection; the app keeps working offline -->
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    <span class="offline-banner-dot" aria-hidden="true"></span>
+    <span data-i18n="offline.message">You're offline — Lazy List still works. Focus sessions will sync when you're back online.</span>
+  </div>
 
   <!-- Visible alert shown when a focus/break period finishes -->
   <div id="timer-notice" class="timer-notice" role="alert" aria-live="assertive" hidden>
