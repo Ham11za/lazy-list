@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_player
   ON sessions (player_id);
 
+CREATE INDEX IF NOT EXISTS idx_sessions_created
+  ON sessions (created_at);
+
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,                 -- random user id
   username TEXT NOT NULL,              -- display name / leaderboard name

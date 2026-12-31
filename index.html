@@ -466,7 +466,81 @@
         <section class="menu-section menu-section--account" aria-labelledby="menu-account-title">
           <h3 id="menu-account-title" data-i18n="account.title">Account</h3>
           <p id="account-name" class="account-name"></p>
-          <button type="button" id="auth-logout" class="menu-danger-btn account-logout" data-i18n="account.logout">Log out</button>
+          <div class="account-actions">
+            <button type="button" id="auth-logout" class="menu-danger-btn account-logout" data-i18n="account.logout">Log out</button>
+            <button type="button" id="auth-logout-others" class="menu-secondary-btn account-logout-others" data-i18n="account.logoutOthers">Log out of other devices</button>
+          </div>
+          <p id="account-message" class="account-message" role="status" aria-live="polite" hidden></p>
+
+          <details id="change-password-panel" class="account-panel">
+            <summary data-i18n="account.changePassword">Change password</summary>
+            <div class="account-panel-body">
+              <p class="menu-note" data-i18n="account.changePasswordHint">Changing your password signs you out on other devices.</p>
+              <form id="change-password-form" class="account-form" novalidate>
+                <label class="auth-field">
+                  <span data-i18n="account.currentPassword">Current password</span>
+                  <input
+                    id="current-password"
+                    name="current-password"
+                    type="password"
+                    maxlength="128"
+                    autocomplete="current-password"
+                    data-i18n-placeholder="account.currentPasswordPlaceholder"
+                    placeholder="Your current password"
+                  />
+                </label>
+                <label class="auth-field">
+                  <span data-i18n="account.newPassword">New password</span>
+                  <input
+                    id="new-password"
+                    name="new-password"
+                    type="password"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    data-i18n-placeholder="auth.passwordPlaceholder"
+                    placeholder="At least 6 characters"
+                  />
+                </label>
+                <label class="auth-field">
+                  <span data-i18n="account.confirmNewPassword">Confirm new password</span>
+                  <input
+                    id="confirm-new-password"
+                    name="confirm-new-password"
+                    type="password"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    data-i18n-placeholder="auth.confirmPasswordPlaceholder"
+                    placeholder="Type it again"
+                  />
+                </label>
+                <p id="change-password-message" class="account-message" role="alert" hidden></p>
+                <button type="submit" id="change-password-submit" class="menu-secondary-btn account-submit" data-i18n="account.changePasswordBtn">Update password</button>
+              </form>
+            </div>
+          </details>
+
+          <details id="delete-account-panel" class="account-panel account-panel--danger">
+            <summary data-i18n="account.deleteAccount">Delete account</summary>
+            <div class="account-panel-body">
+              <p class="menu-note" data-i18n="account.deleteHint">This permanently deletes your account and focus history on the server. Tasks and farm on this device stay.</p>
+              <form id="delete-account-form" class="account-form" novalidate>
+                <label class="auth-field">
+                  <span data-i18n="auth.passwordLabel">Password</span>
+                  <input
+                    id="delete-account-password"
+                    name="delete-account-password"
+                    type="password"
+                    maxlength="128"
+                    autocomplete="current-password"
+                    data-i18n-placeholder="account.passwordPlaceholder"
+                    placeholder="Enter your password"
+                  />
+                </label>
+                <p id="delete-account-message" class="account-message" role="alert" hidden></p>
+                <button type="submit" id="delete-account-submit" class="menu-danger-btn account-delete-btn" data-i18n="account.deleteAccountBtn">Delete my account</button>
+              </form>
+            </div>
+          </details>
         </section>
 
         <!-- 8. Data -->
@@ -675,6 +749,7 @@
           />
         </div>
         <p id="auth-error" class="auth-error" role="alert" hidden></p>
+        <p id="auth-notice" class="auth-notice" role="status" hidden></p>
         <button type="submit" id="auth-submit" class="onboarding-btn auth-submit">Create account</button>
       </form>
       <p class="auth-note" data-i18n="auth.dataNote">Your tasks and farm on this device stay as they are.</p>

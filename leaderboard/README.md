@@ -31,9 +31,24 @@ backfilled from their latest recorded session so existing streaks continue.
 Auth endpoints are rate-limited in D1 (`rate_limits` table; IPs are stored
 only as SHA-256 hashes): signup allows 10 accounts per IP per hour; login
 allows 60 attempts per IP per 10 minutes and 10 failed attempts per username
-per 15 minutes (a correct login clears that username's failures). Over the
-limit returns `429` with `{ ok: false, error: "rate_limited", retryAfter }`
-and a `Retry-After` header.
+per 15 minutes (a correct login clears that username's failures). Wrong
+current-password checks for changing the password or deleting the account are
+also limited to 10 per account per 15 minutes. Over the limit returns `429`
+with `{ ok: false, error: "rate_limited", retryAfter }` and a `Retry-After`
+header.
+
+Account management (from the app menu):
+
+- **Change password** checks the current password, stores a fresh salted hash,
+  and revokes every other login token so other devices must log in again.
+- **Log out of other devices** revokes every token except the one making the
+  request.
+- **Delete account** checks the password and permanently removes the user,
+  player row, sessions, and tokens. Tasks and the farm on the device stay.
+
+Old `sessions` rows are deleted automatically after 90 days: they are only
+needed for duplicate protection and recent stats, while player totals and
+streaks live in `players`.
 
 ## API
 
@@ -43,6 +58,9 @@ and a `Retry-After` header.
 | `POST` | `/auth/signup` | `{ username, password }` | Create an account and get a token |
 | `POST` | `/auth/login` | `{ username, password }` | Log in and get a token |
 | `POST` | `/auth/logout` | `Authorization: Bearer <token>` | Invalidate the token |
+| `POST` | `/auth/change-password` | `Authorization`, `{ currentPassword, newPassword }` | Change password and sign out other devices |
+| `POST` | `/auth/logout-all` | `Authorization: Bearer <token>` | Sign out every other device |
+| `POST` | `/auth/delete-account` | `Authorization`, `{ password }` | Permanently delete the account and its data |
 | `GET` | `/me` | `Authorization: Bearer <token>` | Current user + totals |
 | `GET` | `/leaderboard` | `range=week\|all`, optional `Authorization` | Top 10 + your rank |
 | `POST` | `/session` | `Authorization`, `{ sessionId, minutes, finishedAt? }` | Credit one finished focus session |

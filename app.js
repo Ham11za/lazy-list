@@ -173,6 +173,27 @@ const TRANSLATIONS = {
     "account.title": "Account",
     "account.signedInAs": "Signed in as {name}",
     "account.logout": "Log out",
+    "account.logoutOthers": "Log out of other devices",
+    "account.logoutOthersBusy": "Signing out…",
+    "account.logoutOthersDone": "Other devices have been signed out.",
+    "account.changePassword": "Change password",
+    "account.changePasswordHint": "Changing your password signs you out on other devices.",
+    "account.currentPassword": "Current password",
+    "account.currentPasswordPlaceholder": "Your current password",
+    "account.newPassword": "New password",
+    "account.confirmNewPassword": "Confirm new password",
+    "account.changePasswordBtn": "Update password",
+    "account.changePasswordBusy": "Updating…",
+    "account.changePasswordDone": "Password changed. Other devices have been signed out.",
+    "account.wrongPassword": "That password is incorrect.",
+    "account.samePassword": "Choose a new password that's different from your current one.",
+    "account.passwordRequired": "Enter your password.",
+    "account.passwordPlaceholder": "Enter your password",
+    "account.deleteAccount": "Delete account",
+    "account.deleteHint": "This permanently deletes your account and focus history on the server. Tasks and farm on this device stay.",
+    "account.deleteAccountBtn": "Delete my account",
+    "account.deleteAccountBusy": "Deleting…",
+    "account.deleted": "Your account was deleted.",
     "auth.tabsLabel": "Account",
     "auth.signupTab": "Create account",
     "auth.loginTab": "Log in",
@@ -369,6 +390,27 @@ const TRANSLATIONS = {
     "account.title": "الحساب",
     "account.signedInAs": "مسجّل الدخول باسم {name}",
     "account.logout": "تسجيل الخروج",
+    "account.logoutOthers": "تسجيل الخروج من الأجهزة الأخرى",
+    "account.logoutOthersBusy": "جارٍ تسجيل الخروج…",
+    "account.logoutOthersDone": "تم تسجيل الخروج من الأجهزة الأخرى.",
+    "account.changePassword": "تغيير كلمة المرور",
+    "account.changePasswordHint": "تغيير كلمة المرور هيسجّل خروجك من الأجهزة التانية.",
+    "account.currentPassword": "كلمة المرور الحالية",
+    "account.currentPasswordPlaceholder": "اكتب كلمة المرور الحالية",
+    "account.newPassword": "كلمة المرور الجديدة",
+    "account.confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+    "account.changePasswordBtn": "حدّث كلمة المرور",
+    "account.changePasswordBusy": "جارٍ التحديث…",
+    "account.changePasswordDone": "تم تغيير كلمة المرور، وتم تسجيل الخروج من الأجهزة التانية.",
+    "account.wrongPassword": "كلمة المرور دي غير صحيحة.",
+    "account.samePassword": "اختار كلمة مرور جديدة مختلفة عن الحالية.",
+    "account.passwordRequired": "اكتب كلمة المرور.",
+    "account.passwordPlaceholder": "اكتب كلمة المرور",
+    "account.deleteAccount": "حذف الحساب",
+    "account.deleteHint": "ده هيمسح حسابك وسجل تركيزك على الخادم نهائيًا. المهام والمزرعة على الجهاز ده هتفضل زي ما هي.",
+    "account.deleteAccountBtn": "احذف حسابي",
+    "account.deleteAccountBusy": "جارٍ الحذف…",
+    "account.deleted": "تم حذف حسابك.",
     "auth.tabsLabel": "الحساب",
     "auth.signupTab": "إنشاء حساب",
     "auth.loginTab": "تسجيل الدخول",
@@ -565,6 +607,27 @@ const TRANSLATIONS = {
     "account.title": "Compte",
     "account.signedInAs": "Connecté en tant que {name}",
     "account.logout": "Se déconnecter",
+    "account.logoutOthers": "Déconnecter les autres appareils",
+    "account.logoutOthersBusy": "Déconnexion…",
+    "account.logoutOthersDone": "Les autres appareils ont été déconnectés.",
+    "account.changePassword": "Changer le mot de passe",
+    "account.changePasswordHint": "Changer votre mot de passe vous déconnecte des autres appareils.",
+    "account.currentPassword": "Mot de passe actuel",
+    "account.currentPasswordPlaceholder": "Votre mot de passe actuel",
+    "account.newPassword": "Nouveau mot de passe",
+    "account.confirmNewPassword": "Confirmer le nouveau mot de passe",
+    "account.changePasswordBtn": "Mettre à jour le mot de passe",
+    "account.changePasswordBusy": "Mise à jour…",
+    "account.changePasswordDone": "Mot de passe modifié. Les autres appareils ont été déconnectés.",
+    "account.wrongPassword": "Ce mot de passe est incorrect.",
+    "account.samePassword": "Choisissez un nouveau mot de passe différent de l'actuel.",
+    "account.passwordRequired": "Saisissez votre mot de passe.",
+    "account.passwordPlaceholder": "Saisissez votre mot de passe",
+    "account.deleteAccount": "Supprimer le compte",
+    "account.deleteHint": "Cela supprime définitivement votre compte et votre historique de concentration sur le serveur. Les tâches et la ferme sur cet appareil restent.",
+    "account.deleteAccountBtn": "Supprimer mon compte",
+    "account.deleteAccountBusy": "Suppression…",
+    "account.deleted": "Votre compte a été supprimé.",
     "auth.tabsLabel": "Compte",
     "auth.signupTab": "Créer un compte",
     "auth.loginTab": "Se connecter",
@@ -761,6 +824,27 @@ const TRANSLATIONS = {
     "account.title": "Conta",
     "account.signedInAs": "Conectado como {name}",
     "account.logout": "Sair",
+    "account.logoutOthers": "Sair dos outros dispositivos",
+    "account.logoutOthersBusy": "Saindo…",
+    "account.logoutOthersDone": "Os outros dispositivos foram desconectados.",
+    "account.changePassword": "Alterar senha",
+    "account.changePasswordHint": "Alterar sua senha desconecta você dos outros dispositivos.",
+    "account.currentPassword": "Senha atual",
+    "account.currentPasswordPlaceholder": "Sua senha atual",
+    "account.newPassword": "Nova senha",
+    "account.confirmNewPassword": "Confirmar nova senha",
+    "account.changePasswordBtn": "Atualizar senha",
+    "account.changePasswordBusy": "Atualizando…",
+    "account.changePasswordDone": "Senha alterada. Os outros dispositivos foram desconectados.",
+    "account.wrongPassword": "Essa senha está incorreta.",
+    "account.samePassword": "Escolha uma senha nova diferente da atual.",
+    "account.passwordRequired": "Digite sua senha.",
+    "account.passwordPlaceholder": "Digite sua senha",
+    "account.deleteAccount": "Excluir conta",
+    "account.deleteHint": "Isso exclui permanentemente sua conta e seu histórico de foco no servidor. As tarefas e a fazenda neste dispositivo continuam.",
+    "account.deleteAccountBtn": "Excluir minha conta",
+    "account.deleteAccountBusy": "Excluindo…",
+    "account.deleted": "Sua conta foi excluída.",
     "auth.tabsLabel": "Conta",
     "auth.signupTab": "Criar conta",
     "auth.loginTab": "Entrar",
@@ -1281,6 +1365,20 @@ const boardListEl = document.getElementById("board-list");
 const boardMeEl = document.getElementById("board-me");
 const accountNameEl = document.getElementById("account-name");
 const authLogoutBtn = document.getElementById("auth-logout");
+const authLogoutOthersBtn = document.getElementById("auth-logout-others");
+const accountMessageEl = document.getElementById("account-message");
+const changePasswordPanel = document.getElementById("change-password-panel");
+const changePasswordForm = document.getElementById("change-password-form");
+const currentPasswordInput = document.getElementById("current-password");
+const newPasswordInput = document.getElementById("new-password");
+const confirmNewPasswordInput = document.getElementById("confirm-new-password");
+const changePasswordMessageEl = document.getElementById("change-password-message");
+const changePasswordSubmitBtn = document.getElementById("change-password-submit");
+const deleteAccountPanel = document.getElementById("delete-account-panel");
+const deleteAccountForm = document.getElementById("delete-account-form");
+const deleteAccountPasswordInput = document.getElementById("delete-account-password");
+const deleteAccountMessageEl = document.getElementById("delete-account-message");
+const deleteAccountSubmitBtn = document.getElementById("delete-account-submit");
 const authGate = document.getElementById("auth-gate");
 const authTitleEl = document.getElementById("auth-title");
 const authCopyEl = document.getElementById("auth-copy");
@@ -1292,6 +1390,7 @@ const authConfirmField = document.getElementById("auth-confirm-field");
 const authConfirmInput = document.getElementById("auth-confirm");
 const authPasswordToggle = document.getElementById("auth-password-toggle");
 const authErrorEl = document.getElementById("auth-error");
+const authNoticeEl = document.getElementById("auth-notice");
 const authSubmitBtn = document.getElementById("auth-submit");
 
 // ---- State ----
@@ -1324,8 +1423,13 @@ let auth = loadAuth(); // { token, username } for the required account
 let authMode = "signup"; // "signup" | "login"
 let authBusy = false; // true while a signup/login request is on its way
 let authErrorKey = ""; // translation key shown on the account gate
+let authNoticeKey = ""; // status line shown on the account gate (e.g. account deleted)
 let authPasswordVisible = false; // true while the password fields show plain text
 let authRequestId = 0; // ignores replies from an older login / before a reset
+let accountBusy = ""; // "logoutAll" | "changePassword" | "deleteAccount" while a request runs
+let accountMessage = null; // { key, error } under the account buttons
+let changePasswordMessage = null; // { key, error } inside the change-password form
+let deleteAccountMessage = null; // { key, error } inside the delete-account form
 let boardRange = "week"; // "week" | "all"
 let boardState = "idle"; // "idle" | "loading" | "loaded" | "error"
 let boardErrorKey = "leaderboard.error"; // which error text to show in the "error" state
@@ -3060,13 +3164,104 @@ function renderAuthGate() {
     authSubmitBtn.disabled = authBusy;
   }
   renderAuthError();
+  if (authNoticeEl) {
+    if (authNoticeKey) {
+      authNoticeEl.textContent = t(authNoticeKey);
+      authNoticeEl.hidden = false;
+    } else {
+      authNoticeEl.textContent = "";
+      authNoticeEl.hidden = true;
+    }
+  }
   syncModalState();
+}
+
+// One small status/error line in the menu or on the account gate.
+function renderAccountMessage(el, message) {
+  if (!el) return;
+  if (!message || !message.key) {
+    el.textContent = "";
+    el.hidden = true;
+    el.classList.remove("is-error");
+    return;
+  }
+  el.textContent = t(message.key);
+  el.hidden = false;
+  el.classList.toggle("is-error", Boolean(message.error));
 }
 
 function renderAccountUI() {
   if (!accountNameEl) return;
-  accountNameEl.textContent = isLoggedIn() ? t("account.signedInAs", { name: auth.username }) : "";
-  if (authLogoutBtn) authLogoutBtn.disabled = !isLoggedIn();
+  const loggedIn = isLoggedIn();
+  accountNameEl.textContent = loggedIn ? t("account.signedInAs", { name: auth.username }) : "";
+  if (authLogoutBtn) authLogoutBtn.disabled = !loggedIn || Boolean(accountBusy);
+  if (authLogoutOthersBtn) {
+    authLogoutOthersBtn.disabled = !loggedIn || Boolean(accountBusy);
+    authLogoutOthersBtn.textContent = t(
+      accountBusy === "logoutAll" ? "account.logoutOthersBusy" : "account.logoutOthers"
+    );
+  }
+  if (changePasswordSubmitBtn) {
+    changePasswordSubmitBtn.disabled = !loggedIn || Boolean(accountBusy);
+    changePasswordSubmitBtn.textContent = t(
+      accountBusy === "changePassword" ? "account.changePasswordBusy" : "account.changePasswordBtn"
+    );
+  }
+  if (deleteAccountSubmitBtn) {
+    deleteAccountSubmitBtn.disabled = !loggedIn || Boolean(accountBusy);
+    deleteAccountSubmitBtn.textContent = t(
+      accountBusy === "deleteAccount" ? "account.deleteAccountBusy" : "account.deleteAccountBtn"
+    );
+  }
+  // Close the account panels whenever there is nobody signed in.
+  if (!loggedIn) {
+    if (changePasswordPanel) changePasswordPanel.open = false;
+    if (deleteAccountPanel) deleteAccountPanel.open = false;
+  }
+  renderAccountMessage(accountMessageEl, accountMessage);
+  renderAccountMessage(changePasswordMessageEl, changePasswordMessage);
+  renderAccountMessage(deleteAccountMessageEl, deleteAccountMessage);
+}
+
+function resetAccountForms() {
+  [currentPasswordInput, newPasswordInput, confirmNewPasswordInput, deleteAccountPasswordInput].forEach(
+    (input) => {
+      if (!input) return;
+      input.value = "";
+      input.removeAttribute("aria-invalid");
+    }
+  );
+  if (changePasswordPanel) changePasswordPanel.open = false;
+  if (deleteAccountPanel) deleteAccountPanel.open = false;
+  accountMessage = null;
+  changePasswordMessage = null;
+  deleteAccountMessage = null;
+}
+
+function setChangePasswordMessage(key, isError) {
+  changePasswordMessage = key ? { key, error: Boolean(isError) } : null;
+  renderAccountMessage(changePasswordMessageEl, changePasswordMessage);
+}
+
+function setDeleteAccountMessage(key, isError) {
+  deleteAccountMessage = key ? { key, error: Boolean(isError) } : null;
+  renderAccountMessage(deleteAccountMessageEl, deleteAccountMessage);
+}
+
+function setAccountMessage(key, isError) {
+  accountMessage = key ? { key, error: Boolean(isError) } : null;
+  renderAccountMessage(accountMessageEl, accountMessage);
+}
+
+// Maps Worker error codes for account actions to the text shown in the menu.
+function accountErrorKey(err) {
+  const code = err && err.code;
+  if (code === "wrong_password") return "account.wrongPassword";
+  if (code === "same_password") return "account.samePassword";
+  if (code === "weak_password") return "auth.passwordTooShort";
+  if (code === "rate_limited") return "auth.rateLimited";
+  if (code === "network" || code === "no_fetch") return "auth.offline";
+  return "auth.serverError";
 }
 
 function setAuthError(key) {
@@ -3074,10 +3269,19 @@ function setAuthError(key) {
   renderAuthError();
 }
 
+function setAuthNotice(key) {
+  authNoticeKey = key || "";
+  if (authNoticeEl) {
+    authNoticeEl.textContent = authNoticeKey ? t(authNoticeKey) : "";
+    authNoticeEl.hidden = !authNoticeKey;
+  }
+}
+
 function setAuthMode(mode) {
   if (authBusy) return;
   authMode = mode === "login" ? "login" : "signup";
   authErrorKey = "";
+  setAuthNotice("");
   if (authUsernameInput) authUsernameInput.removeAttribute("aria-invalid");
   if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
   if (authConfirmInput) {
@@ -3097,6 +3301,8 @@ function clearAuthState() {
   auth = { token: "", username: "" };
   authBusy = false;
   authErrorKey = "";
+  accountBusy = "";
+  resetAccountForms();
   if (authConfirmInput) {
     authConfirmInput.value = "";
     authConfirmInput.removeAttribute("aria-invalid");
@@ -3122,10 +3328,165 @@ function logout() {
     apiRequest("/auth/logout", { method: "POST", token }).catch(() => {});
   }
   authMode = "login";
+  setAuthNotice("");
   clearAuthState();
   closeMenu();
   renderAuthGate();
   if (authGate && !authGate.hidden && authUsernameInput) authUsernameInput.focus();
+}
+
+// Sign out every other device while keeping this one logged in.
+function logoutOtherDevices() {
+  if (!isLoggedIn() || accountBusy) return;
+  const token = auth.token;
+  accountBusy = "logoutAll";
+  setAccountMessage("");
+  renderAccountUI();
+  apiRequest("/auth/logout-all", { method: "POST", body: {} })
+    .then(() => {
+      if (auth.token !== token) return;
+      accountBusy = "";
+      setAccountMessage("account.logoutOthersDone");
+      renderAccountUI();
+    })
+    .catch((err) => {
+      if (auth.token !== token) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      accountBusy = "";
+      setAccountMessage(accountErrorKey(err), true);
+      renderAccountUI();
+    });
+}
+
+function handleChangePasswordSubmit(event) {
+  if (event) event.preventDefault();
+  if (!isLoggedIn() || accountBusy) return;
+  const current = currentPasswordInput ? currentPasswordInput.value : "";
+  const next = newPasswordInput ? newPasswordInput.value : "";
+  const confirm = confirmNewPasswordInput ? confirmNewPasswordInput.value : "";
+  [currentPasswordInput, newPasswordInput, confirmNewPasswordInput].forEach((input) => {
+    if (input) input.removeAttribute("aria-invalid");
+  });
+  if (!current) {
+    if (currentPasswordInput) {
+      currentPasswordInput.setAttribute("aria-invalid", "true");
+      currentPasswordInput.focus();
+    }
+    setChangePasswordMessage("account.passwordRequired", true);
+    return;
+  }
+  if (!validatePassword(next)) {
+    if (newPasswordInput) {
+      newPasswordInput.setAttribute("aria-invalid", "true");
+      newPasswordInput.focus();
+    }
+    setChangePasswordMessage("auth.passwordTooShort", true);
+    return;
+  }
+  if (next !== confirm) {
+    if (confirmNewPasswordInput) {
+      confirmNewPasswordInput.setAttribute("aria-invalid", "true");
+      confirmNewPasswordInput.focus();
+    }
+    setChangePasswordMessage("auth.passwordMismatch", true);
+    return;
+  }
+  if (next === current) {
+    if (newPasswordInput) {
+      newPasswordInput.setAttribute("aria-invalid", "true");
+      newPasswordInput.focus();
+    }
+    setChangePasswordMessage("account.samePassword", true);
+    return;
+  }
+  const token = auth.token;
+  accountBusy = "changePassword";
+  setChangePasswordMessage("");
+  setAccountMessage("");
+  renderAccountUI();
+  apiRequest("/auth/change-password", {
+    method: "POST",
+    token,
+    body: { currentPassword: current, newPassword: next },
+  })
+    .then(() => {
+      if (auth.token !== token) return;
+      accountBusy = "";
+      [currentPasswordInput, newPasswordInput, confirmNewPasswordInput].forEach((input) => {
+        if (!input) return;
+        input.value = "";
+        input.removeAttribute("aria-invalid");
+      });
+      if (changePasswordPanel) changePasswordPanel.open = false;
+      setChangePasswordMessage("");
+      setAccountMessage("account.changePasswordDone");
+      renderAccountUI();
+    })
+    .catch((err) => {
+      if (auth.token !== token) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      accountBusy = "";
+      if (err && err.code === "wrong_password" && currentPasswordInput) {
+        currentPasswordInput.setAttribute("aria-invalid", "true");
+        currentPasswordInput.focus();
+      }
+      setChangePasswordMessage(accountErrorKey(err), true);
+      renderAccountUI();
+    });
+}
+
+function handleDeleteAccountSubmit(event) {
+  if (event) event.preventDefault();
+  if (!isLoggedIn() || accountBusy) return;
+  const password = deleteAccountPasswordInput ? deleteAccountPasswordInput.value : "";
+  if (deleteAccountPasswordInput) deleteAccountPasswordInput.removeAttribute("aria-invalid");
+  if (!password) {
+    if (deleteAccountPasswordInput) {
+      deleteAccountPasswordInput.setAttribute("aria-invalid", "true");
+      deleteAccountPasswordInput.focus();
+    }
+    setDeleteAccountMessage("account.passwordRequired", true);
+    return;
+  }
+  const token = auth.token;
+  const username = auth.username;
+  accountBusy = "deleteAccount";
+  setDeleteAccountMessage("");
+  setAccountMessage("");
+  renderAccountUI();
+  apiRequest("/auth/delete-account", { method: "POST", token, body: { password } })
+    .then(() => {
+      if (auth.token !== token) return;
+      // Forget sessions queued for the deleted account so they can never be
+      // credited to a future account with the same username.
+      savePendingSessions(username, []);
+      authMode = "login";
+      authNoticeKey = "account.deleted";
+      clearAuthState();
+      closeMenu();
+      renderAuthGate();
+      if (authGate && !authGate.hidden && authUsernameInput) authUsernameInput.focus();
+    })
+    .catch((err) => {
+      if (auth.token !== token) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      accountBusy = "";
+      if (err && err.code === "wrong_password" && deleteAccountPasswordInput) {
+        deleteAccountPasswordInput.setAttribute("aria-invalid", "true");
+        deleteAccountPasswordInput.focus();
+      }
+      setDeleteAccountMessage(accountErrorKey(err), true);
+      renderAccountUI();
+    });
 }
 
 // The server no longer knows this token (logged out elsewhere, deleted, ...).
@@ -3497,6 +3858,8 @@ function closeMenu() {
   document.body.classList.remove("is-menu-open");
   if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "false");
   disarmResetButton();
+  resetAccountForms();
+  renderAccountUI();
   syncModalState();
   if (menuOpenBtn && !hasBlockingOverlay()) menuOpenBtn.focus();
 }
@@ -3527,6 +3890,7 @@ function resetEverything() {
     // ignore storage errors
   }
   authMode = "signup";
+  setAuthNotice("");
   clearAuthState(); // wipes the saved login (AUTH_KEY) + leaderboard state
   if (authUsernameInput) authUsernameInput.value = "";
   if (authPasswordInput) authPasswordInput.value = "";
@@ -4114,6 +4478,7 @@ if (authForm) {
       authConfirmInput.removeAttribute("aria-invalid");
     }
     if (authErrorKey) setAuthError("");
+    if (authNoticeKey) setAuthNotice("");
   });
 });
 
@@ -4125,6 +4490,28 @@ if (authPasswordToggle) {
 
 if (authLogoutBtn) {
   authLogoutBtn.addEventListener("click", logout);
+}
+if (authLogoutOthersBtn) {
+  authLogoutOthersBtn.addEventListener("click", logoutOtherDevices);
+}
+if (changePasswordForm) {
+  changePasswordForm.addEventListener("submit", handleChangePasswordSubmit);
+}
+if (deleteAccountForm) {
+  deleteAccountForm.addEventListener("submit", handleDeleteAccountSubmit);
+}
+[currentPasswordInput, newPasswordInput, confirmNewPasswordInput].forEach((input) => {
+  if (!input) return;
+  input.addEventListener("input", () => {
+    input.removeAttribute("aria-invalid");
+    if (changePasswordMessage) setChangePasswordMessage("");
+  });
+});
+if (deleteAccountPasswordInput) {
+  deleteAccountPasswordInput.addEventListener("input", () => {
+    deleteAccountPasswordInput.removeAttribute("aria-invalid");
+    if (deleteAccountMessage) setDeleteAccountMessage("");
+  });
 }
 
 window.addEventListener("online", () => {

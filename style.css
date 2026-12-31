@@ -1934,6 +1934,120 @@ html[lang="ar"] .menu-section h3 {
   margin-top: 0;
 }
 
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menu-secondary-btn {
+  padding: 9px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fbfaf7;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.menu-secondary-btn:hover {
+  border-color: var(--accent);
+  background: #f3f0ff;
+}
+
+.menu-secondary-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.menu-secondary-btn:disabled,
+.menu-danger-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.account-panel {
+  margin-top: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fbfaf7;
+}
+
+.account-panel > summary {
+  padding: 10px 14px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-panel[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.account-panel > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.account-panel--danger {
+  border-color: #f0c4c4;
+  background: #fffafa;
+}
+
+.account-panel--danger > summary {
+  color: #b33737;
+}
+
+.account-panel-body {
+  padding: 12px 14px 14px;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-form .auth-field {
+  margin-bottom: 10px;
+}
+
+.account-submit,
+.account-delete-btn {
+  align-self: flex-start;
+  margin-top: 0;
+}
+
+.account-message,
+.auth-notice {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #e9f7ee;
+  color: #1d6b3a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.account-message.is-error,
+.auth-notice.is-error {
+  background: #fdecec;
+  color: #b33737;
+}
+
+.auth-notice {
+  margin: 0 0 10px;
+}
+
+.account-form .account-message {
+  margin: 0 0 10px;
+}
+
 .menu-duration {
   margin-top: 0;
   justify-content: flex-start;
@@ -3701,6 +3815,47 @@ html[dir="rtl"] .timer-display {
 :root[data-theme="dark"] .board-player,
 :root[data-theme="dark"] .account-name {
   color: var(--ink);
+}
+
+:root[data-theme="dark"] .menu-secondary-btn {
+  background: #171c30;
+  border-color: var(--line);
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .menu-secondary-btn:hover {
+  background: #1d2340;
+  border-color: #5a52a8;
+}
+
+:root[data-theme="dark"] .account-panel {
+  background: #171c30;
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .account-panel[open] > summary {
+  border-bottom-color: var(--line);
+}
+
+:root[data-theme="dark"] .account-panel--danger {
+  background: #2a1a1f;
+  border-color: #6b3038;
+}
+
+:root[data-theme="dark"] .account-panel--danger > summary {
+  color: #ff9c9c;
+}
+
+:root[data-theme="dark"] .account-message,
+:root[data-theme="dark"] .auth-notice {
+  background: #173326;
+  color: #9be8b8;
+}
+
+:root[data-theme="dark"] .account-message.is-error,
+:root[data-theme="dark"] .auth-notice.is-error {
+  background: #3a2026;
+  color: #ff9c9c;
 }
 
 :root[data-theme="dark"] .board-retry {

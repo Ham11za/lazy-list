@@ -9,6 +9,9 @@
 //   POST /auth/signup  { username, password }      -> { token, user }
 //   POST /auth/login   { username, password }      -> { token, user }
 //   POST /auth/logout  (Authorization: Bearer ...) -> { ok: true }
+//   POST /auth/change-password (Authorization) { currentPassword, newPassword } -> { ok: true }
+//   POST /auth/logout-all      (Authorization) -> { ok: true, revoked }
+//   POST /auth/delete-account  (Authorization) { password } -> { ok: true }
 //   GET  /me           (Authorization: Bearer ...) -> { user, player }
 //   GET  /leaderboard?range=week|all (optional Bearer) -> top 10 + your own rank
 //   POST /session      (Authorization: Bearer ...) { sessionId, minutes, finishedAt? }
@@ -31,6 +34,7 @@ const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // a login stays valid for 30 day
 const MAX_TOKENS_PER_USER = 10; // newest logins kept, older ones are dropped
 const MAX_SESSION_AGE_MS = 30 * 24 * 60 * 60 * 1000; // finishedAt older than 30 days is clamped
 const FOCUS_BUDGET_GRACE_MINUTES = 2; // small allowance for clock rounding on new accounts
+const SESSION_RETENTION_MS = 90 * 24 * 60 * 60 * 1000; // old session ids only matter for dedup/cleanup
 
 // Simple D1-backed rate limits for the auth endpoints. The IP limits are kept
 // generous because several students can share one school or carrier IP.
@@ -40,6 +44,8 @@ const LOGIN_USER_LIMIT = 10; // failed logins per username
 const LOGIN_USER_WINDOW_MS = 15 * 60 * 1000;
 const SIGNUP_IP_LIMIT = 10; // new accounts per IP
 const SIGNUP_IP_WINDOW_MS = 60 * 60 * 1000;
+const CONFIRM_USER_LIMIT = 10; // wrong current-password checks per account
+const CONFIRM_USER_WINDOW_MS = 15 * 60 * 1000;
 
 const BANNED_WORDS = [
   "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
@@ -276,6 +282,7 @@ const SCHEMA_STATEMENTS = [
   "CREATE INDEX IF NOT EXISTS idx_players_total ON players (total_minutes DESC, updated_at ASC)",
   "CREATE INDEX IF NOT EXISTS idx_players_week ON players (week_key, week_minutes DESC, updated_at ASC)",
   "CREATE INDEX IF NOT EXISTS idx_sessions_player ON sessions (player_id)",
+  "CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions (created_at)",
   "CREATE INDEX IF NOT EXISTS idx_rate_limits_reset ON rate_limits (reset_at)",
 ];
 
@@ -337,6 +344,12 @@ function ensureSchema(env) {
       await env.DB.prepare(
         "CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires ON auth_tokens (expires_at)"
       ).run();
+      // Housekeeping: session ids are only needed for duplicate protection and
+      // recent stats, so drop rows older than 90 days (player totals/streaks
+      // are stored separately and are not touched).
+      await env.DB.prepare("DELETE FROM sessions WHERE created_at < ?")
+        .bind(Date.now() - SESSION_RETENTION_MS)
+        .run();
     })().catch((err) => {
       schemaReady = null; // try again on the next request
       throw err;
@@ -537,6 +550,95 @@ async function handleLogout(request, env) {
     const tokenHash = await sha256Hex(token);
     await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
   }
+  return json({ ok: true });
+}
+
+async function handleChangePassword(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const body = await readJson(request);
+  if (!body) return errorJson(400, "bad_json");
+  const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
+  const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+  const confirmKey = `confirm:user:${auth.id}`;
+  const confirmLimit = await checkRateLimit(env, confirmKey, CONFIRM_USER_LIMIT);
+  if (confirmLimit.limited) return rateLimitJson(confirmLimit.retryAfter);
+  if (newPassword.length < MIN_PASSWORD || newPassword.length > MAX_PASSWORD) {
+    return errorJson(422, "weak_password");
+  }
+  const user = await env.DB.prepare(
+    "SELECT id, username_lower, salt, password_hash FROM users WHERE id = ?"
+  )
+    .bind(auth.id)
+    .first();
+  if (!user) return errorJson(401, "unauthorized");
+  const attempt = await hashPassword(currentPassword, user.salt);
+  if (!sameString(attempt, user.password_hash)) {
+    await hitRateLimit(env, confirmKey, CONFIRM_USER_LIMIT, CONFIRM_USER_WINDOW_MS);
+    return errorJson(403, "wrong_password");
+  }
+  // The current password was proven correct, so reset the confirmation counter.
+  await env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(confirmKey).run();
+  if (currentPassword === newPassword) return errorJson(422, "same_password");
+
+  const salt = randomHex(16);
+  const passwordHash = await hashPassword(newPassword, salt);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET salt = ?, password_hash = ? WHERE id = ?").bind(
+      salt,
+      passwordHash,
+      auth.id
+    ),
+    // Keep only the token that made this change: every other device must log in again.
+    env.DB.prepare("DELETE FROM auth_tokens WHERE user_id = ? AND token_hash != ?").bind(
+      auth.id,
+      auth.tokenHash
+    ),
+    env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`login:user:${user.username_lower}`),
+  ]);
+  return json({ ok: true });
+}
+
+async function handleLogoutAll(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const result = await env.DB.prepare(
+    "DELETE FROM auth_tokens WHERE user_id = ? AND token_hash != ?"
+  )
+    .bind(auth.id, auth.tokenHash)
+    .run();
+  const revoked = Number(result && result.meta && result.meta.changes) || 0;
+  return json({ ok: true, revoked });
+}
+
+async function handleDeleteAccount(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const body = await readJson(request);
+  if (!body) return errorJson(400, "bad_json");
+  const password = typeof body.password === "string" ? body.password : "";
+  const confirmKey = `confirm:user:${auth.id}`;
+  const confirmLimit = await checkRateLimit(env, confirmKey, CONFIRM_USER_LIMIT);
+  if (confirmLimit.limited) return rateLimitJson(confirmLimit.retryAfter);
+  const user = await env.DB.prepare(
+    "SELECT id, username_lower, salt, password_hash FROM users WHERE id = ?"
+  )
+    .bind(auth.id)
+    .first();
+  if (!user) return errorJson(401, "unauthorized");
+  const attempt = await hashPassword(password, user.salt);
+  if (!sameString(attempt, user.password_hash)) {
+    await hitRateLimit(env, confirmKey, CONFIRM_USER_LIMIT, CONFIRM_USER_WINDOW_MS);
+    return errorJson(403, "wrong_password");
+  }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE player_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM players WHERE id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM auth_tokens WHERE user_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`login:user:${user.username_lower}`),
+    env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(confirmKey),
+    env.DB.prepare("DELETE FROM users WHERE id = ?").bind(auth.id),
+  ]);
   return json({ ok: true });
 }
 
@@ -768,6 +870,9 @@ export default {
         url.pathname === "/auth/signup" ||
         url.pathname === "/auth/login" ||
         url.pathname === "/auth/logout" ||
+        url.pathname === "/auth/change-password" ||
+        url.pathname === "/auth/logout-all" ||
+        url.pathname === "/auth/delete-account" ||
         url.pathname === "/me" ||
         url.pathname === "/leaderboard" ||
         url.pathname === "/session"
@@ -782,6 +887,15 @@ export default {
       }
       if (url.pathname === "/auth/logout" && request.method === "POST") {
         return await handleLogout(request, env);
+      }
+      if (url.pathname === "/auth/change-password" && request.method === "POST") {
+        return await handleChangePassword(request, env);
+      }
+      if (url.pathname === "/auth/logout-all" && request.method === "POST") {
+        return await handleLogoutAll(request, env);
+      }
+      if (url.pathname === "/auth/delete-account" && request.method === "POST") {
+        return await handleDeleteAccount(request, env);
       }
       if (url.pathname === "/me" && request.method === "GET") {
         return await handleMe(request, env);
