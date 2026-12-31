@@ -98,6 +98,8 @@ const TRANSLATIONS = {
     "streak.keepToday": "You focused today — keep the flame alive tomorrow!",
     "streak.keepTomorrow": "Focus today to keep your streak alive.",
     "streak.broken": "Streak broken — finish a focus session today to start again.",
+    "streak.bestOne": "Best streak: 1 day",
+    "streak.best": "Best streak: {n} days",
     "streak.aria": "Focus streak progress",
     "water.title": "Farm pond",
     "water.lockedHint": "Complete your streak to unlock the water · {done}/{goal} min",
@@ -160,6 +162,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "This week",
     "leaderboard.all": "All time",
     "leaderboard.accountNote": "Your username is the name shown on the board.",
+    "leaderboard.timeNote": "The daily limit and weekly board reset at 00:00 UTC. Your farm streak follows your device's date; the leaderboard streak uses UTC.",
     "leaderboard.loading": "Loading…",
     "leaderboard.error": "Couldn't load the leaderboard. Check your connection and try again.",
     "leaderboard.errorServer": "The server had a problem loading the leaderboard. Try again in a moment.",
@@ -315,6 +318,8 @@ const TRANSLATIONS = {
     "streak.keepToday": "ركّزت اليوم — حافظ على السلسلة غدًا!",
     "streak.keepTomorrow": "ركّز اليوم لتبقى سلسلتك مستمرة.",
     "streak.broken": "انقطعت السلسلة — أنهِ جلسة تركيز اليوم لتبدأ من جديد.",
+    "streak.bestOne": "أطول سلسلة: يوم واحد",
+    "streak.best": "أطول سلسلة: {n} أيام",
     "streak.aria": "تقدّم سلسلة التركيز",
     "water.title": "بركة المزرعة",
     "water.lockedHint": "أكمل سلسلة التركيز لفتح الماء · {done}/{goal} دقيقة",
@@ -377,6 +382,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "هذا الأسبوع",
     "leaderboard.all": "كل الأوقات",
     "leaderboard.accountNote": "اسم المستخدم بتاعك هو اللي بيظهر في القائمة.",
+    "leaderboard.timeNote": "الحد اليومي ولوحة الأسبوع بيتصفّروا الساعة 12 بالليل بتوقيت UTC. سلسلة مزرعتك بتتبع تاريخ جهازك، وسلسلة المتصدرين بتستخدم UTC.",
     "leaderboard.loading": "جارٍ التحميل…",
     "leaderboard.error": "تعذّر تحميل المتصدرين. تحقق من اتصالك وحاول مرة أخرى.",
     "leaderboard.errorServer": "حدثت مشكلة في الخادم أثناء تحميل المتصدرين. حاول مرة أخرى بعد قليل.",
@@ -532,6 +538,8 @@ const TRANSLATIONS = {
     "streak.keepToday": "Vous vous êtes concentré aujourd'hui — gardez la flamme demain !",
     "streak.keepTomorrow": "Concentrez-vous aujourd'hui pour garder votre série.",
     "streak.broken": "Série interrompue — terminez une session de concentration aujourd'hui pour recommencer.",
+    "streak.bestOne": "Meilleure série : 1 jour",
+    "streak.best": "Meilleure série : {n} jours",
     "streak.aria": "Progression de la série de concentration",
     "water.title": "Étang de la ferme",
     "water.lockedHint": "Terminez votre série pour débloquer l'eau · {done}/{goal} min",
@@ -594,6 +602,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "Cette semaine",
     "leaderboard.all": "Depuis le début",
     "leaderboard.accountNote": "Votre nom d'utilisateur est le nom affiché au classement.",
+    "leaderboard.timeNote": "La limite quotidienne et le classement hebdomadaire se réinitialisent à 00:00 UTC. Votre série de ferme suit la date de votre appareil ; la série du classement utilise UTC.",
     "leaderboard.loading": "Chargement…",
     "leaderboard.error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
     "leaderboard.errorServer": "Le serveur n'a pas pu charger le classement. Réessayez dans un instant.",
@@ -749,6 +758,8 @@ const TRANSLATIONS = {
     "streak.keepToday": "Você focou hoje — mantenha a chama acesa amanhã!",
     "streak.keepTomorrow": "Foque hoje para manter sua sequência viva.",
     "streak.broken": "Sequência quebrada — conclua uma sessão de foco hoje para recomeçar.",
+    "streak.bestOne": "Melhor sequência: 1 dia",
+    "streak.best": "Melhor sequência: {n} dias",
     "streak.aria": "Progresso da sequência de foco",
     "water.title": "Lago da fazenda",
     "water.lockedHint": "Complete sua sequência para liberar a água · {done}/{goal} min",
@@ -811,6 +822,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "Esta semana",
     "leaderboard.all": "Todo o período",
     "leaderboard.accountNote": "Seu nome de usuário é o nome exibido no ranking.",
+    "leaderboard.timeNote": "O limite diário e o ranking semanal são reiniciados às 00:00 UTC. Sua sequência da fazenda segue a data do seu dispositivo; a sequência do ranking usa UTC.",
     "leaderboard.loading": "Carregando…",
     "leaderboard.error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
     "leaderboard.errorServer": "O servidor teve um problema ao carregar o ranking. Tente novamente em instantes.",
@@ -883,7 +895,12 @@ let currentLang = "en";
 
 function t(key, vars = {}) {
   const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-  let text = key in dict ? dict[key] : key;
+  const translated = typeof dict[key] === "string" && dict[key] !== "" ? dict[key] : "";
+  const english =
+    typeof TRANSLATIONS.en[key] === "string" && TRANSLATIONS.en[key] !== ""
+      ? TRANSLATIONS.en[key]
+      : "";
+  let text = translated || english || key;
   for (const name in vars) text = text.replaceAll(`{${name}}`, String(vars[name]));
   return text;
 }
@@ -895,6 +912,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // matches r="88" in the SVG ring
 const SETTINGS_KEY = "lazy-list-settings";
 const TIMER_KEY = "lazy-list-timer";
 const AUTH_KEY = "lazy-list-auth";
+const RETURNING_KEY = "lazy-list-returning"; // remembers this device has logged in before
 const PENDING_KEY = "lazy-list-pending"; // unsent focus sessions, kept per username
 const LEADERBOARD_API = "https://lazy-list-api.itismehamza65232.workers.dev";
 const API_TIMEOUT_MS = 15000; // give up on a request after 15 seconds
@@ -1338,6 +1356,7 @@ const timerNoticeClose = document.getElementById("timer-notice-close");
 const streakCard = document.getElementById("streak-card");
 const streakValue = document.getElementById("streak-value");
 const streakHint = document.getElementById("streak-hint");
+const streakBestEl = document.getElementById("streak-best");
 const streakProgress = document.getElementById("streak-progress");
 const streakProgressFill = document.getElementById("streak-progress-fill");
 
@@ -1346,6 +1365,7 @@ const skyStatus = document.getElementById("sky-status");
 const skyIcon = document.getElementById("sky-icon");
 const skyLabel = document.getElementById("sky-label");
 const skyClock = document.getElementById("sky-clock");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
 const langButtons = document.querySelectorAll(".lang-btn");
 const languageGate = document.getElementById("language-gate");
@@ -1420,7 +1440,7 @@ let menuResetArmed = false; // first click on "Reset everything" only arms the b
 let menuResetTimer = null;
 
 let auth = loadAuth(); // { token, username } for the required account
-let authMode = "signup"; // "signup" | "login"
+let authMode = defaultAuthMode(); // "signup" | "login"
 let authBusy = false; // true while a signup/login request is on its way
 let authErrorKey = ""; // translation key shown on the account gate
 let authNoticeKey = ""; // status line shown on the account gate (e.g. account deleted)
@@ -1877,18 +1897,38 @@ function daysBetweenKeys(fromKey, toKey) {
   return Math.round((dayKeyTime(toKey) - dayKeyTime(fromKey)) / 86400000);
 }
 
+// A saved farm name that is just one of the built-in "My Farm" defaults should
+// keep following the current language instead of being frozen in one language.
+function isDefaultFarmName(name) {
+  const cleaned = String(name || "").trim();
+  if (!cleaned) return false;
+  return LANGUAGES.some((lang) => {
+    const dict = TRANSLATIONS[lang];
+    return Boolean(dict) && cleaned === dict["farm.defaultName"];
+  });
+}
+
+function readOnboardingStep(value) {
+  const step = Number(value);
+  return step === 2 || step === 3 ? step : 1;
+}
+
 function loadFarm() {
   try {
     const raw = localStorage.getItem(FARM_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     if (parsed && typeof parsed === "object") {
+      const savedName = typeof parsed.name === "string" ? parsed.name : "";
+      const onboarded = Boolean(parsed.onboarded);
       return {
-        name: typeof parsed.name === "string" ? parsed.name : "",
+        name: isDefaultFarmName(savedName) ? "" : savedName,
         sound: typeof parsed.sound === "string" && parsed.sound in SOUND_TRACKS ? parsed.sound : null,
         soundOn: parsed.soundOn !== false, // sound is on by default once chosen
         // Older farms have no saved character: fall back to Milo (male).
         character: CHARACTERS.includes(parsed.character) ? parsed.character : DEFAULT_CHARACTER,
-        onboarded: Boolean(parsed.onboarded),
+        onboarded,
+        // Remember how far the visitor got in onboarding so a reload resumes there.
+        onboardingStep: onboarded ? 1 : readOnboardingStep(parsed.onboardingStep),
         // Old farms (growth/rewarded) simply start with empty plants and fruits.
         plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
         fruits: readCounts(parsed.fruits),
@@ -1908,6 +1948,7 @@ function loadFarm() {
     soundOn: true,
     character: DEFAULT_CHARACTER,
     onboarded: false,
+    onboardingStep: 1,
     plants: freshCounts(),
     fruits: freshCounts(),
     streak: freshStreak(),
@@ -2068,8 +2109,9 @@ function getStreakView(today = localDayKey()) {
   const streak = (farm && farm.streak) || freshStreak();
   const total = toSafeCount(streak.totalMinutes);
   const goal = STREAK_UNLOCK_MINUTES;
+  const savedBest = toSafeCount(streak.best);
   if (total < goal) {
-    return { unlocked: false, state: "locked", days: 0, total, done: total, goal };
+    return { unlocked: false, state: "locked", days: 0, best: savedBest, total, done: total, goal };
   }
   let days = toSafeCount(streak.days);
   let state = "active";
@@ -2088,7 +2130,7 @@ function getStreakView(today = localDayKey()) {
       state = "broken";
     }
   }
-  return { unlocked: true, state, days, total, done: goal, goal };
+  return { unlocked: true, state, days, best: Math.max(savedBest, days), total, done: goal, goal };
 }
 
 // The pond under the plants opens once the focus streak is complete (the
@@ -2182,6 +2224,16 @@ function renderStreak() {
 
   if (streakValue) streakValue.textContent = valueText;
   if (streakHint) streakHint.textContent = hintText;
+  if (streakBestEl) {
+    const best = toSafeCount(view.best);
+    if (best > 0) {
+      streakBestEl.textContent = best === 1 ? t("streak.bestOne") : t("streak.best", { n: best });
+      streakBestEl.hidden = false;
+    } else {
+      streakBestEl.textContent = "";
+      streakBestEl.hidden = true;
+    }
+  }
   if (streakProgress) {
     const clamped = Math.min(view.goal, Math.max(0, view.done));
     streakProgress.hidden = on;
@@ -2312,6 +2364,19 @@ function renderCharacter() {
 
 // ---- Onboarding ----
 
+function syncOnboardingSoundUI() {
+  soundChoiceBtns.forEach((btn) => {
+    btn.classList.toggle("is-selected", Boolean(farm.sound) && btn.dataset.sound === farm.sound);
+  });
+  if (soundContinueBtn) soundContinueBtn.hidden = !farm.sound;
+}
+
+function onboardingResumeStep() {
+  const step = readOnboardingStep(farm && farm.onboardingStep);
+  if (step === 3) return farm.sound ? 3 : 2;
+  return step;
+}
+
 function showOnboardingStep(step) {
   // Never show the onboarding picker behind the account gate.
   if (!isLoggedIn()) {
@@ -2320,6 +2385,7 @@ function showOnboardingStep(step) {
     return;
   }
   onboardingEl.hidden = false;
+  syncOnboardingSoundUI();
   onboardingSteps.forEach((el) => {
     el.hidden = Number(el.dataset.step) !== step;
   });
@@ -2748,6 +2814,9 @@ function updateFarmSky(date = new Date()) {
 function applyTheme() {
   const theme = resolvedTheme();
   document.documentElement.dataset.theme = theme;
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", theme === "dark" ? "#0D1126" : "#F4F1EA");
+  }
   updateFarmSky(new Date());
 
   skyIcon.textContent = theme === "dark" ? "🌙" : "☀️";
@@ -2968,6 +3037,39 @@ function saveAuth() {
 
 function isLoggedIn() {
   return Boolean(auth.token);
+}
+
+function hasReturningAccount() {
+  try {
+    return localStorage.getItem(RETURNING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markReturningAccount() {
+  try {
+    localStorage.setItem(RETURNING_KEY, "1");
+  } catch {
+    // ignore storage errors
+  }
+}
+
+// Fresh device -> offer account creation. If this device already has tasks, a
+// farm, progress through onboarding, or has logged in before -> show the log-in
+// tab first.
+function defaultAuthMode() {
+  if (
+    tasks.length > 0 ||
+    farm.onboarded ||
+    farm.name ||
+    farm.sound ||
+    farm.onboardingStep > 1 ||
+    hasReturningAccount()
+  ) {
+    return "login";
+  }
+  return "signup";
 }
 
 function apiError(code) {
@@ -3505,6 +3607,7 @@ function verifyAuth() {
   return apiRequest("/me")
     .then((data) => {
       if (auth !== activeAuth) return;
+      markReturningAccount();
       const username = data.user && typeof data.user.username === "string" ? data.user.username : "";
       if (username && username !== auth.username) {
         auth.username = username;
@@ -3572,6 +3675,7 @@ function handleAuthSubmit() {
       pendingSessions = loadPendingSessions(username);
       pendingFlush = null;
       saveAuth();
+      markReturningAccount();
       if (authPasswordInput) authPasswordInput.value = "";
       if (authConfirmInput) {
         authConfirmInput.value = "";
@@ -3584,9 +3688,9 @@ function handleAuthSubmit() {
       renderAccountUI();
       renderAuthGate();
       renderLeaderboard();
-      // Existing tasks and farm on this device stay; fresh visitors see onboarding.
+      // Existing tasks and farm on this device stay; unfinished onboarding resumes.
       if (!farm.onboarded) {
-        showOnboardingStep(1);
+        showOnboardingStep(onboardingResumeStep());
       } else if (input) {
         input.focus();
       }
@@ -3885,7 +3989,9 @@ function resetEverything() {
   if (farmGardenEl) farmGardenEl.classList.remove("is-watering");
   if (farmWaterBtn) farmWaterBtn.classList.remove("is-watering");
   try {
-    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, "lazy-list-profile"].forEach((k) => localStorage.removeItem(k));
+    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, RETURNING_KEY, "lazy-list-profile"].forEach((k) =>
+      localStorage.removeItem(k)
+    );
   } catch {
     // ignore storage errors
   }
@@ -4268,7 +4374,10 @@ characterChoiceBtns.forEach((btn) => {
 farmNameForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = farmNameInput.value.trim();
-  farm.name = name || t("farm.defaultName");
+  // An empty name means "use the localized My Farm default", so it can keep
+  // following the language if the visitor switches later.
+  farm.name = isDefaultFarmName(name) ? "" : name;
+  farm.onboardingStep = 2;
   saveFarm();
   showOnboardingStep(2);
 });
@@ -4279,20 +4388,21 @@ soundChoiceBtns.forEach((btn) => {
     farm.soundOn = true;
     saveFarm();
 
-    soundChoiceBtns.forEach((b) => b.classList.toggle("is-selected", b === btn));
-    soundContinueBtn.hidden = false;
-
+    syncOnboardingSoundUI();
     startAmbient(farm.sound); // preview the sound right away
   });
 });
 
 soundContinueBtn.addEventListener("click", () => {
   if (!farm.sound) return;
+  farm.onboardingStep = 3;
+  saveFarm();
   showOnboardingStep(3);
 });
 
 introDoneBtn.addEventListener("click", () => {
   farm.onboarded = true;
+  farm.onboardingStep = 1;
   saveFarm();
   onboardingEl.hidden = true;
   renderFarm();
@@ -4576,7 +4686,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 if (!farm.onboarded) {
-  showOnboardingStep(1);
+  showOnboardingStep(onboardingResumeStep());
 }
 if (!settings.lang) {
   // No saved choice yet: block the page with the language gate

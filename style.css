@@ -2432,6 +2432,18 @@ html[lang="ar"] .menu-section .songs-head h3 {
   color: #8a6231;
 }
 
+.streak-best {
+  margin: 3px 0 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #77738f;
+}
+
+.streak-card.is-on .streak-best {
+  color: #a35a12;
+}
+
 /* ---- Calm sounds (inside the menu) ---- */
 .songs-head {
   display: flex;
@@ -3728,6 +3740,14 @@ html[dir="rtl"] .timer-display {
 
 :root[data-theme="dark"] .streak-card.is-on .streak-hint {
   color: #e0b98a;
+}
+
+:root[data-theme="dark"] .streak-best {
+  color: #c2bedf;
+}
+
+:root[data-theme="dark"] .streak-card.is-on .streak-best {
+  color: #ffc46b;
 }
 
 /* ---- Settings menu at night ---- */
