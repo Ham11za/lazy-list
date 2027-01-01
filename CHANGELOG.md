@@ -47,6 +47,9 @@
   every change writes before/after details to `admin_audit`.
 - Fixed large `/farm` request bodies by allowing up to `MAX_FARM_BYTES + 1024`
   only on that route; other JSON bodies remain limited to 4 KB.
+- Fixed automatic schema upgrades for older D1 databases: missing columns are
+  added before indexes are created, so upgrading an existing database no
+  longer makes API requests fail with `server_error`.
 
 ### App features & UX (localized in en / ar / fr / pt / es)
 - Split all UI strings into `translations.js` with full 387-key parity for

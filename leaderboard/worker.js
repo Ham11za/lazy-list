@@ -411,6 +411,12 @@ const SCHEMA_STATEMENTS = [
     line INTEGER NOT NULL DEFAULT 0,
     at INTEGER NOT NULL
   )`,
+];
+
+// Indexes are created after every old table has been upgraded with its missing
+// columns. Creating an index on a column that an older database does not have
+// yet (for example month_key on players) would make every API request fail.
+const INDEX_STATEMENTS = [
   "CREATE INDEX IF NOT EXISTS idx_players_total ON players (total_minutes DESC, updated_at ASC)",
   "CREATE INDEX IF NOT EXISTS idx_players_week ON players (week_key, week_minutes DESC, updated_at ASC)",
   "CREATE INDEX IF NOT EXISTS idx_sessions_player ON sessions (player_id)",
@@ -478,6 +484,10 @@ function ensureSchema(env) {
         } catch (err) {
           if (!isDuplicateColumnError(err)) throw err;
         }
+      }
+      // Only now that every old table has all its columns, add the indexes.
+      for (const sql of INDEX_STATEMENTS) {
+        await env.DB.prepare(sql).run();
       }
       // Existing streaks stay alive: use the day of the player's latest
       // recorded session so the next session continues (or breaks) them as usual.
