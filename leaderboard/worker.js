@@ -17,10 +17,11 @@
 //   POST /session      (Authorization: Bearer ...) { sessionId, minutes, finishedAt? }
 //   GET  /admin/users?q=&limit=&offset=  (Authorization: Bearer <ADMIN_KEY>) -> user list + totals
 //   GET  /admin/user?id=&sessionLimit=&sessionOffset= (Authorization: Bearer <ADMIN_KEY>) -> one user in full
+//   POST /admin/delete-user (Authorization: Bearer <ADMIN_KEY>) { id, confirmUsername } -> { ok: true }
 //
-// Admin endpoints are read-only and require a Worker secret named ADMIN_KEY
-// (at least 16 characters). Password hashes, salts, token hashes and raw tokens
-// are never returned by the admin API.
+// Admin endpoints require a Worker secret named ADMIN_KEY (at least 16
+// characters). Password hashes, salts, token hashes and raw tokens are never
+// returned by the admin API.
 // Accounts are username + password. Passwords are never stored in clear:
 // each one is hashed with PBKDF2 (random salt). Login returns a random token
 // and only the SHA-256 of that token is stored in D1. Tokens are valid for
@@ -52,7 +53,7 @@ const SIGNUP_IP_WINDOW_MS = 60 * 60 * 1000;
 const CONFIRM_USER_LIMIT = 10; // wrong current-password checks per account
 const CONFIRM_USER_WINDOW_MS = 15 * 60 * 1000;
 
-// Read-only admin API. Set ADMIN_KEY as a Worker secret (at least 16 chars).
+// Admin API. Set ADMIN_KEY as a Worker secret (at least 16 chars).
 const ADMIN_KEY_MIN_LENGTH = 16;
 const ADMIN_KEY_MAX_LENGTH = 256;
 const ADMIN_IP_LIMIT = 20; // failed admin-key attempts per IP
@@ -62,6 +63,7 @@ const ADMIN_USERS_MAX_LIMIT = 100;
 const ADMIN_SESSIONS_DEFAULT_LIMIT = 100;
 const ADMIN_SESSIONS_MAX_LIMIT = 200;
 const USER_ID_PATTERN = /^[a-f0-9]{32}$/;
+const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
 
 const BANNED_WORDS = [
   "fuck", "shit", "bitch", "asshole", "dick", "porn", "slut", "whore",
@@ -203,6 +205,26 @@ async function clientIpKey(request) {
   return (await sha256Hex(raw)).slice(0, 32);
 }
 
+// ISO 3166-1 alpha-2 code from Cloudflare's IP geolocation. "XX" (unknown)
+// and anything malformed are stored as an empty string.
+function normalizeCountry(value) {
+  const code = String(value || "").trim().toUpperCase();
+  if (!COUNTRY_CODE_PATTERN.test(code) || code === "XX") return "";
+  return code;
+}
+
+function storedCountry(value) {
+  return normalizeCountry(value);
+}
+
+// Cloudflare always provides request.cf.country at the edge. The header is a
+// fallback for local/test requests where request.cf is not populated.
+function requestCountry(request) {
+  const cf = request.cf;
+  if (cf && typeof cf.country === "string") return normalizeCountry(cf.country);
+  return normalizeCountry(request.headers.get("CF-IPCountry"));
+}
+
 // Returns { limited: true, retryAfter } when the key already reached its limit.
 async function checkRateLimit(env, key, limit) {
   const now = Date.now();
@@ -264,7 +286,8 @@ const SCHEMA_STATEMENTS = [
     username_lower TEXT NOT NULL UNIQUE,
     salt TEXT NOT NULL,
     password_hash TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    country TEXT NOT NULL DEFAULT ''
   )`,
   `CREATE TABLE IF NOT EXISTS auth_tokens (
     token_hash TEXT PRIMARY KEY,
@@ -326,6 +349,15 @@ function ensureSchema(env) {
       try {
         await env.DB.prepare(
           "ALTER TABLE players ADD COLUMN streak_day TEXT NOT NULL DEFAULT ''"
+        ).run();
+      } catch (err) {
+        if (!isDuplicateColumnError(err)) throw err;
+      }
+      // Older accounts get a country column; it is filled on their next login
+      // or when the app opens (/me), using Cloudflare's country geolocation.
+      try {
+        await env.DB.prepare(
+          "ALTER TABLE users ADD COLUMN country TEXT NOT NULL DEFAULT ''"
         ).run();
       } catch (err) {
         if (!isDuplicateColumnError(err)) throw err;
@@ -400,7 +432,8 @@ async function authenticate(request, env) {
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    `SELECT u.id AS id, u.username AS username, u.created_at AS created_at, t.expires_at AS expires_at
+    `SELECT u.id AS id, u.username AS username, u.created_at AS created_at,
+            u.country AS country, t.expires_at AS expires_at
        FROM auth_tokens t JOIN users u ON u.id = t.user_id
       WHERE t.token_hash = ?`
   )
@@ -411,7 +444,13 @@ async function authenticate(request, env) {
     await env.DB.prepare("DELETE FROM auth_tokens WHERE token_hash = ?").bind(tokenHash).run();
     return null;
   }
-  return { id: row.id, username: row.username, createdAt: Number(row.created_at) || 0, tokenHash };
+  return {
+    id: row.id,
+    username: row.username,
+    createdAt: Number(row.created_at) || 0,
+    country: storedCountry(row.country),
+    tokenHash,
+  };
 }
 
 async function issueToken(env, userId) {
@@ -504,13 +543,14 @@ async function handleSignup(request, env) {
   const passwordHash = await hashPassword(password, salt);
   const userId = randomHex(16);
   const now = Date.now();
+  const country = requestCountry(request);
 
   try {
     await env.DB.prepare(
-      `INSERT INTO users (id, username, username_lower, salt, password_hash, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO users (id, username, username_lower, salt, password_hash, created_at, country)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(userId, username, username.toLowerCase(), salt, passwordHash, now)
+      .bind(userId, username, username.toLowerCase(), salt, passwordHash, now, country)
       .run();
   } catch (err) {
     const again = await env.DB.prepare("SELECT id FROM users WHERE username_lower = ?")
@@ -555,6 +595,13 @@ async function handleLogin(request, env) {
   // A correct login clears the failed-attempt counter for this username.
   if (userKey) {
     await env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(userKey).run();
+  }
+  // Refresh the country from Cloudflare on every successful login when known.
+  const loginCountry = requestCountry(request);
+  if (loginCountry && loginCountry !== storedCountry(user.country)) {
+    await env.DB.prepare("UPDATE users SET country = ? WHERE id = ?")
+      .bind(loginCountry, user.id)
+      .run();
   }
   const token = await issueToken(env, user.id);
   return json({ ok: true, token, user: { username: user.username } });
@@ -661,6 +708,13 @@ async function handleDeleteAccount(request, env) {
 async function handleMe(request, env) {
   const auth = await authenticate(request, env);
   if (!auth) return errorJson(401, "unauthorized");
+  // Existing accounts learn their country the first time the app opens.
+  const meCountry = requestCountry(request);
+  if (meCountry && meCountry !== auth.country) {
+    await env.DB.prepare("UPDATE users SET country = ? WHERE id = ?")
+      .bind(meCountry, auth.id)
+      .run();
+  }
   const player = await findPlayer(env, auth.id);
   return json({
     ok: true,
@@ -910,6 +964,7 @@ async function handleAdminUsers(request, url, env) {
 
   const listResult = await env.DB.prepare(
     `SELECT u.id AS id, u.username AS username, u.created_at AS created_at,
+            u.country AS country,
             p.id AS player_id,
             COALESCE(p.total_minutes, 0) AS total_minutes,
             COALESCE(p.week_minutes, 0) AS week_minutes,
@@ -935,6 +990,7 @@ async function handleAdminUsers(request, url, env) {
   const users = ((listResult && listResult.results) || []).map((row) => ({
     id: row.id,
     username: row.username,
+    country: storedCountry(row.country),
     createdAt: Number(row.created_at) || 0,
     hasPlayer: Boolean(row.player_id),
     totalMinutes: Number(row.total_minutes) || 0,
@@ -964,6 +1020,16 @@ async function handleAdminUsers(request, url, env) {
     .bind(weekKey, thirtyDaysAgo, thirtyDaysAgo, now)
     .first();
 
+  const countryResult = await env.DB.prepare(
+    `SELECT country, COUNT(*) AS n FROM users
+      GROUP BY country
+      ORDER BY n DESC, CASE WHEN country = '' THEN 1 ELSE 0 END, country ASC`
+  ).all();
+  const countries = ((countryResult && countryResult.results) || []).map((row) => ({
+    code: storedCountry(row.country),
+    count: Number(row.n) || 0,
+  }));
+
   return json({
     ok: true,
     serverTime: now,
@@ -980,6 +1046,7 @@ async function handleAdminUsers(request, url, env) {
       sessions30d: Number(statsRow && statsRow.sessions_30d) || 0,
       minutes30d: Number(statsRow && statsRow.minutes_30d) || 0,
       activeTokens: Number(statsRow && statsRow.active_tokens) || 0,
+      countries,
     },
   });
 }
@@ -994,7 +1061,7 @@ async function handleAdminUser(request, url, env) {
   const weekKey = isoWeekKey(new Date(now));
 
   const user = await env.DB.prepare(
-    "SELECT id, username, created_at FROM users WHERE id = ?"
+    "SELECT id, username, created_at, country FROM users WHERE id = ?"
   )
     .bind(id)
     .first();
@@ -1052,6 +1119,7 @@ async function handleAdminUser(request, url, env) {
     user: {
       id: user.id,
       username: user.username,
+      country: storedCountry(user.country),
       createdAt: Number(user.created_at) || 0,
     },
     player: adminPlayer(playerRow),
@@ -1072,6 +1140,42 @@ async function handleAdminUser(request, url, env) {
       retentionDays: Math.round(SESSION_RETENTION_MS / (24 * 60 * 60 * 1000)),
     },
   });
+}
+
+async function handleAdminDeleteUser(request, env) {
+  const gate = await requireAdmin(request, env);
+  if (gate.error) return gate.error;
+
+  const body = await readJson(request);
+  if (!body) return errorJson(400, "bad_json");
+  const id = typeof body.id === "string" ? body.id.trim() : "";
+  if (!USER_ID_PATTERN.test(id)) return errorJson(400, "bad_user_id");
+
+  const user = await env.DB.prepare(
+    "SELECT id, username, username_lower FROM users WHERE id = ?"
+  )
+    .bind(id)
+    .first();
+  if (!user) return errorJson(404, "user_not_found");
+
+  // The operator must confirm the exact username shown in the panel. This
+  // protects against stale selections and accidental wrong-ID requests.
+  const confirmUsername = cleanUsername(
+    typeof body.confirmUsername === "string" ? body.confirmUsername : ""
+  );
+  if (!confirmUsername || confirmUsername.toLowerCase() !== user.username_lower) {
+    return errorJson(400, "confirm_mismatch");
+  }
+
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE player_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM players WHERE id = ?").bind(id),
+    env.DB.prepare("DELETE FROM auth_tokens WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`login:user:${user.username_lower}`),
+    env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`confirm:user:${id}`),
+    env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),
+  ]);
+  return json({ ok: true, id: user.id, username: user.username });
 }
 
 async function handleLeaderboard(request, url, env) {
@@ -1150,7 +1254,8 @@ export default {
         url.pathname === "/leaderboard" ||
         url.pathname === "/session" ||
         url.pathname === "/admin/users" ||
-        url.pathname === "/admin/user"
+        url.pathname === "/admin/user" ||
+        url.pathname === "/admin/delete-user"
       ) {
         await ensureSchema(env);
       }
@@ -1186,6 +1291,9 @@ export default {
       }
       if (url.pathname === "/admin/user" && request.method === "GET") {
         return await handleAdminUser(request, url, env);
+      }
+      if (url.pathname === "/admin/delete-user" && request.method === "POST") {
+        return await handleAdminDeleteUser(request, env);
       }
       return errorJson(404, "not_found");
     } catch (err) {

@@ -21,14 +21,17 @@ a weekly and an all-time top 10.
 
 No secrets are needed for the app itself: passwords are stored as
 PBKDF2-SHA256 hashes with a random salt, and login tokens are stored as
-SHA-256 hashes in D1. The optional `ADMIN_KEY` secret only unlocks the
-read-only admin page described below. Each token
+SHA-256 hashes in D1. The optional `ADMIN_KEY` secret only unlocks the admin
+page described below. Each token
 is valid for 30 days; logging in again keeps at most the 10 newest tokens per
 account, and expired tokens are cleaned up automatically. Databases created
 before token expiry existed are updated by the Worker itself on the first
 request (`expires_at` is added and existing tokens get 30 days from their
 original `created_at`). Older player rows also get `streak_day` added and
 backfilled from their latest recorded session so existing streaks continue.
+Older `users` rows also get a `country` column added; it is filled with
+Cloudflare's country code on the account's next login or when the app opens
+(`/me`). New accounts store the country at sign-up.
 
 Auth endpoints are rate-limited in D1 (`rate_limits` table; IPs are stored
 only as SHA-256 hashes): signup allows 10 accounts per IP per hour; login
@@ -52,7 +55,7 @@ Old `sessions` rows are deleted automatically after 90 days: they are only
 needed for duplicate protection and recent stats, while player totals and
 streaks live in `players`.
 
-## Admin page (read-only)
+## Admin page
 
 The admin page is a private local tool and is **not published** to GitHub
 Pages. Its files (`admin.html`, `admin.css`, `admin.js`, `admin-i18n.js`) live
@@ -66,12 +69,26 @@ python3 -m http.server 8787
 ```
 
 It shows every account stored in D1: the full `users` row (id, username,
-created time), the matching `players` row (name, totals, week/day counters,
-streak), all-time and weekly ranks, the player's login metadata
+country, created time), the matching `players` row (name, totals, week/day
+counters, streak), all-time and weekly ranks, the player's login metadata
 (created/expiry times and whether each token is still active), and the last
 90 days of focus sessions. Password hashes, salts, token hashes, and raw
 tokens are never returned by the admin API and never reach the page. Tasks
 and the farm are still stored only on each device and are not visible here.
+
+The overview also shows a **Users by country** card: the country Cloudflare
+detects on sign-up/login (or the next app open for older accounts), with a
+flag, localized country name and user count per country. Users with no
+detected country are grouped under **Unknown**. The user list and account
+detail show the same flag and country name.
+
+Each selected user has a **Delete account** button. It opens a confirmation
+dialog naming the account and warning that deletion is permanent. Confirming
+calls `POST /admin/delete-user` with the admin key plus the account's id and
+exact username, then refreshes the list and stats. Deletion removes the
+`users` row, `players` row, `sessions`, `auth_tokens`, and that account's
+login/confirmation rate-limit rows; the user disappears from the leaderboard
+and can no longer log in. Other accounts and the admin key are untouched.
 
 One-time setup:
 
@@ -93,12 +110,16 @@ Security notes:
   rate-limited per hashed IP (`admin:ip:<sha256>`): 20 failures per 15 minutes,
   then `429 rate_limited` with a `Retry-After` header. A valid key does not
   count against the limit.
-- Both admin endpoints are `GET` only; there are no admin write routes.
+- Admin read routes are `GET` only (`/admin/users`, `/admin/user`); the only
+  admin write route is `POST /admin/delete-user`. Deletion requires the exact
+  current username in `confirmUsername` (otherwise `400 confirm_mismatch`),
+  so a stale selection or wrong id cannot delete the wrong account.
 - Admin responses send `Cache-Control: no-store`. The page is marked
   `noindex, nofollow` and bypasses the PWA cache/offline shell, so it is never
   served from the offline app cache.
-- Anyone with the key can read every account's data, so treat it like a
-  password and rotate it by updating the Worker secret if it leaks.
+- Anyone with the key can read every account's data and delete accounts, so
+  treat it like a password and rotate it by updating the Worker secret if it
+  leaks.
 
 ## API
 
@@ -114,8 +135,9 @@ Security notes:
 | `GET` | `/me` | `Authorization: Bearer <token>` | Current user + totals |
 | `GET` | `/leaderboard` | `range=week\|all`, optional `Authorization` | Top 10 + your rank |
 | `POST` | `/session` | `Authorization`, `{ sessionId, minutes, finishedAt? }` | Credit one finished focus session |
-| `GET` | `/admin/users` | `Authorization: Bearer <ADMIN_KEY>`, `q`, `limit` (default 50, max 100), `offset` | Overview totals + users matching `q` (username or ID substring), newest first |
-| `GET` | `/admin/user` | `Authorization: Bearer <ADMIN_KEY>`, `id` (32 hex), `sessionLimit` (default 100, max 200), `sessionOffset` | One user's record, player stats, ranks, token metadata and paginated sessions |
+| `GET` | `/admin/users` | `Authorization: Bearer <ADMIN_KEY>`, `q`, `limit` (default 50, max 100), `offset` | Overview totals + users by country + users matching `q` (username or ID substring), newest first; each user includes `country` |
+| `GET` | `/admin/user` | `Authorization: Bearer <ADMIN_KEY>`, `id` (32 hex), `sessionLimit` (default 100, max 200), `sessionOffset` | One user's record (including `country`), player stats, ranks, token metadata and paginated sessions |
+| `POST` | `/admin/delete-user` | `Authorization: Bearer <ADMIN_KEY>`, `{ id, confirmUsername }` | Permanently delete one account and its data (`user_not_found` 404, `confirm_mismatch` 400) |
 
 Rules: usernames 2–16 letters/numbers (spaces, `.`, `_`, `-` allowed; links
 rejected as `invalid_username`, a few banned words rejected as

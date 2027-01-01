@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS users (
   username_lower TEXT NOT NULL UNIQUE, -- lowercase username, used for login + uniqueness
   salt TEXT NOT NULL,                  -- random salt for the password hash
   password_hash TEXT NOT NULL,         -- PBKDF2-SHA256(password, salt)
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  country TEXT NOT NULL DEFAULT ''     -- ISO 3166-1 alpha-2 code from Cloudflare (empty = unknown)
 );
 
 CREATE TABLE IF NOT EXISTS auth_tokens (
