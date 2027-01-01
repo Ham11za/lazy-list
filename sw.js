@@ -19,7 +19,7 @@
  * list. (Content updates are also picked up at runtime by the network-first
  * strategy, but a bump makes every device refresh its offline copy cleanly.)
  */
-const CACHE_VERSION = "4";
+const CACHE_VERSION = "5";
 const CACHE_PREFIX = "lazy-list-shell-";
 const CACHE_NAME = CACHE_PREFIX + "v" + CACHE_VERSION;
 
@@ -51,8 +51,6 @@ const AUDIO_FILES = [
   "./sounds/fire.mp3?v=2",
   "./sounds/8hz.mp3",
   "./sounds/night.mp3",
-  "./sounds/white.mp3",
-  "./sounds/brown.mp3",
 ];
 
 // Paths relative to the service worker scope that bypass the SW completely.

@@ -68,6 +68,18 @@ const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data on
 const TIMER_MODES = ["focus", "break"];
 const THEME_MODES = ["auto", "day", "night", "sepia", "rose"];
 const ACCENT_MODES = ["violet", "forest", "ocean", "sunset"];
+const ACCENT_SEASONS = {
+  violet: "spring",
+  forest: "summer",
+  ocean: "winter",
+  sunset: "autumn",
+};
+const SEASON_PARTICLES = {
+  spring: ["🌸", "🌼", "🌷", "🌸", "✿", "🌺"],
+  summer: ["🦋", "✨", "🐝", "🌿", "✨", "🦋"],
+  autumn: ["🍂", "🍁", "🍂", "🍃", "🍁", "🍂"],
+  winter: ["❄️", "❄️", "•", "❄️", "✦", "❄️"],
+};
 const LANGUAGES = ["en", "ar", "fr", "pt", "es"];
 // Date / clock locales per language. Arabic dates stay in Arabic while the
 // clock uses Latin digits (ar-u-nu-latn) so the timer and sky stay easy to read.
@@ -87,8 +99,6 @@ const SOUND_TRACKS = {
   fire: { key: "sound.fire", emoji: "🔥", file: "sounds/fire.mp3?v=2" },
   "8hz": { key: "sound.8hz", emoji: "🎧", file: "sounds/8hz.mp3" },
   night: { key: "sound.night", emoji: "🌙", file: "sounds/night.mp3" },
-  white: { key: "sound.white", emoji: "⚪", file: "sounds/white.mp3" },
-  brown: { key: "sound.brown", emoji: "🟤", file: "sounds/brown.mp3" },
 };
 
 const INTRO_VIDEO_FILES = {
@@ -329,7 +339,7 @@ function needsIntroVideo() {
 // Each finished focus session upgrades that plant by 1. The plant has 3 visible
 // growth levels (sprout, growing, almost ripe) and at 10/10 it turns into its
 // fruit, which is kept forever in the farm basket. The plant then starts over.
-const PLANT_TYPES = ["apple", "banana", "orange", "cherry", "grape"];
+const PLANT_TYPES = ["apple", "banana", "orange"];
 const PLANT_MAX_UPGRADES = 10;
 const APPLE_MIN_MINUTES = 10; // apple needs 10-19 min of focus; under 10 grows no plant
 
@@ -341,102 +351,6 @@ function svgWrap(viewBox, body, className = "") {
 }
 
 function plantArt(type, stage) {
-  if (type === "cherry" || type === "grape") {
-    const ripe = stage === 4;
-    const glow = ripe ? `<circle cx="60" cy="58" r="56" fill="#ffe27a" opacity=".2"/>` : "";
-    const trunk = `
-      <path d="M52 112 C55 98 54 86 52 74 L68 74 C66 86 66 98 69 112 Z" fill="#7c4f2a"/>
-      <path d="M56 111 C57 96 57 86 57 78 L61 78 C61 90 63 100 62 111 Z" fill="#9e6c3e" opacity=".7"/>`;
-    if (stage === 0) return "";
-    if (stage === 1) {
-      if (type === "grape") {
-        return `
-          <path d="M60 112 C60 98 59 88 60 76" fill="none" stroke="#5d9c3c" stroke-width="5" stroke-linecap="round"/>
-          <path d="M60 94 C46 96 34 88 28 72 C44 68 56 78 60 94 Z" fill="#4caa4f"/>
-          <path d="M60 86 C72 88 84 80 90 64 C74 62 62 72 60 86 Z" fill="#3d9846"/>
-          <path d="M60 88 C58 76 62 66 70 60 C72 72 68 82 60 88 Z" fill="#78c96f" opacity=".8"/>`;
-      }
-      return `
-        <path d="M60 112 C61 100 59 90 60 78" fill="none" stroke="#6a9c42" stroke-width="5" stroke-linecap="round"/>
-        <path d="M60 92 C47 94 34 86 29 70 C45 67 57 76 60 92 Z" fill="#58b157"/>
-        <path d="M60 86 C72 88 84 80 88 65 C73 63 62 72 60 86 Z" fill="#469c4c"/>
-        <circle cx="60" cy="84" r="3" fill="#d94a55" opacity=".7"/>`;
-    }
-    if (stage === 2) {
-      if (type === "grape") {
-        return `
-          <path d="M34 112 L36 48 M86 112 L84 48 M32 54 H88" fill="none" stroke="#8a623a" stroke-width="5" stroke-linecap="round"/>
-          <path d="M60 112 C62 94 58 76 60 56" fill="none" stroke="#5c8f3e" stroke-width="6" stroke-linecap="round"/>
-          <path d="M60 84 C42 88 26 76 20 56 C40 52 56 64 60 84 Z" fill="#4eab52"/>
-          <path d="M60 74 C78 78 94 66 100 46 C80 42 64 54 60 74 Z" fill="#3c9248"/>
-          <path d="M60 96 C48 100 34 92 28 78 C44 74 56 82 60 96 Z" fill="#66bf64" opacity=".85"/>
-          <path d="M60 66 C72 62 82 50 86 36 C72 38 62 50 60 66 Z" fill="#77cd73"/>`;
-      }
-      return trunk + `
-        <circle cx="60" cy="58" r="26" fill="#3d9646"/>
-        <circle cx="39" cy="64" r="16" fill="#52b25a"/>
-        <circle cx="81" cy="64" r="16" fill="#348440"/>
-        <circle cx="60" cy="41" r="17" fill="#69c067"/>
-        <circle cx="50" cy="52" r="11" fill="#7ad074" opacity=".55"/>
-        <circle cx="44" cy="66" r="3.4" fill="#e25762" opacity=".8"/>
-        <circle cx="74" cy="70" r="3.4" fill="#d94a55" opacity=".8"/>`;
-    }
-    if (stage === 3 || stage === 4) {
-      if (type === "grape") {
-        const fruit = ripe ? `
-          <g fill="#7b4bb3">
-            <circle cx="42" cy="74" r="6"/><circle cx="52" cy="72" r="6"/><circle cx="62" cy="74" r="6"/><circle cx="72" cy="72" r="6"/><circle cx="80" cy="76" r="6"/>
-            <circle cx="47" cy="84" r="6"/><circle cx="57" cy="84" r="6"/><circle cx="67" cy="84" r="6"/><circle cx="76" cy="86" r="6"/>
-            <circle cx="52" cy="94" r="6"/><circle cx="62" cy="94" r="6"/><circle cx="70" cy="96" r="5.5"/>
-            <circle cx="57" cy="104" r="5.5"/><circle cx="65" cy="104" r="5"/>
-          </g>
-          <g fill="#c9a0ef" opacity=".7">
-            <circle cx="40.5" cy="72" r="1.8"/><circle cx="60.5" cy="72" r="1.8"/><circle cx="55.5" cy="82" r="1.8"/><circle cx="60.5" cy="92" r="1.8"/>
-          </g>` : `
-          <g fill="#9bc98a" opacity=".75">
-            <circle cx="52" cy="86" r="4"/><circle cx="62" cy="90" r="4"/><circle cx="70" cy="86" r="3.6"/>
-          </g>`;
-        return glow + `
-          <path d="M34 112 L36 42 M86 112 L84 42 M30 48 H90 M30 70 H90" fill="none" stroke="#8a623a" stroke-width="5.5" stroke-linecap="round"/>
-          <path d="M60 112 C62 92 58 72 60 48" fill="none" stroke="#5c8f3e" stroke-width="6" stroke-linecap="round"/>
-          <path d="M60 82 C42 88 22 78 16 54 C38 48 56 60 60 82 Z" fill="#4aa34e"/>
-          <path d="M60 72 C78 78 98 68 104 44 C82 38 64 50 60 72 Z" fill="#3a8c44"/>
-          <path d="M60 98 C46 102 30 94 24 78 C42 74 56 82 60 98 Z" fill="#65bd63"/>
-          <path d="M60 62 C72 58 82 46 86 30 C72 34 62 46 60 62 Z" fill="#78cd72"/>
-          <path d="M60 70 L58 78 M60 70 L66 76" fill="none" stroke="#3f7a3e" stroke-width="2.6" stroke-linecap="round"/>
-          ${fruit}`;
-      }
-      const canopy = `
-        <circle cx="60" cy="50" r="33" fill="#2f8a45"/>
-        <circle cx="30" cy="62" r="21" fill="#3f9f55"/>
-        <circle cx="90" cy="62" r="21" fill="#287a3d"/>
-        <circle cx="40" cy="34" r="21" fill="#4db264"/>
-        <circle cx="80" cy="34" r="21" fill="#3a9550"/>
-        <circle cx="60" cy="70" r="23" fill="#358e4a"/>
-        <circle cx="48" cy="42" r="13" fill="#6ec97d" opacity=".5"/>
-        <circle cx="72" cy="56" r="10" fill="#58b869" opacity=".45"/>`;
-      if (!ripe) {
-        return trunk + canopy + `
-          <circle cx="42" cy="68" r="3.4" fill="#8fc77f" opacity=".8"/>
-          <circle cx="70" cy="50" r="3.4" fill="#8fc77f" opacity=".8"/>
-          <circle cx="58" cy="74" r="3.2" fill="#8fc77f" opacity=".75"/>`;
-      }
-      return glow + trunk + canopy + `
-        <path d="M42 68 Q45 58 50 54 M50 54 Q48 64 42 68" fill="none" stroke="#4f8f3a" stroke-width="2.2"/>
-        <path d="M70 50 Q73 40 78 36 M78 36 Q76 46 70 50" fill="none" stroke="#4f8f3a" stroke-width="2.2"/>
-        <path d="M58 74 Q61 64 66 60 M66 60 Q64 70 58 74" fill="none" stroke="#4f8f3a" stroke-width="2.2"/>
-        <g>
-          <circle cx="39" cy="73" r="6.2" fill="#e23d4b"/><circle cx="43" cy="72" r="6.2" fill="#f0505d"/>
-          <circle cx="37" cy="70" r="1.9" fill="#ffb3b8"/>
-          <circle cx="67" cy="55" r="6.2" fill="#e23d4b"/><circle cx="71" cy="54" r="6.2" fill="#f0505d"/>
-          <circle cx="65" cy="52" r="1.9" fill="#ffb3b8"/>
-          <circle cx="55" cy="79" r="6" fill="#e23d4b"/><circle cx="59" cy="78" r="6" fill="#f0505d"/>
-          <circle cx="53" cy="76" r="1.8" fill="#ffb3b8"/>
-        </g>`;
-    }
-    return "";
-  }
-
   if (stage === 1) {
     if (type === "banana") {
       return `
@@ -605,29 +519,6 @@ function soilSvg() {
 
 // Fruit icons for the basket (drawn, not emoji, so they stay crisp and match the garden).
 function fruitSvg(type) {
-  if (type === "cherry") {
-    return svgWrap(
-      "0 0 32 32",
-      `<path d="M16 5 C14 12 10 16 9 20 M16 5 C18 11 22 15 23 19" fill="none" stroke="#4d8f3b" stroke-width="2.2" stroke-linecap="round"/>
-       <path d="M16 5 C19 3 23 4 24 6 C21 8 18 8 16 5 Z" fill="#5fb65a"/>
-       <circle cx="9" cy="23" r="6.5" fill="#e23d4b"/><circle cx="7.2" cy="20.8" r="2" fill="#ffb3b8"/>
-       <circle cx="23" cy="22" r="6.5" fill="#f0505d"/><circle cx="21.2" cy="19.8" r="2" fill="#ffb3b8"/>`
-    );
-  }
-  if (type === "grape") {
-    return svgWrap(
-      "0 0 32 32",
-      `<path d="M16 4 C15 8 15 10 16 13" fill="none" stroke="#4d8f3b" stroke-width="2.2" stroke-linecap="round"/>
-       <path d="M16 7 C20 4 25 5 26 8 C22 10 18 10 16 7 Z" fill="#5fb65a"/>
-       <g fill="#7b4bb3">
-         <circle cx="11" cy="14" r="4"/><circle cx="19" cy="14" r="4"/>
-         <circle cx="8" cy="20" r="4"/><circle cx="15" cy="20" r="4"/><circle cx="22" cy="20" r="4"/>
-         <circle cx="11" cy="26" r="4"/><circle cx="19" cy="26" r="4"/>
-         <circle cx="15" cy="30" r="3.4"/>
-       </g>
-       <g fill="#c9a0ef" opacity=".8"><circle cx="9.5" cy="12.5" r="1.2"/><circle cx="17.5" cy="12.5" r="1.2"/><circle cx="13.5" cy="18.5" r="1.2"/></g>`
-    );
-  }
   if (type === "banana") {
     return svgWrap(
       "0 0 32 32",
@@ -809,9 +700,7 @@ function plantTypeForMinutes(minutes) {
   if (!Number.isFinite(n) || n < APPLE_MIN_MINUTES) return null;
   if (n < 20) return "apple";
   if (n < 40) return "banana";
-  if (n < 60) return "orange";
-  if (n < 90) return "cherry";
-  return "grape";
+  return "orange";
 }
 
 function plantLevelFor(upgrades) {
@@ -849,6 +738,7 @@ const farmGardenEl = document.getElementById("farm-garden");
 const farmWaterBtn = document.getElementById("farm-water");
 const waterStatusEl = document.getElementById("water-status");
 const farmScene = document.getElementById("farm-scene");
+const farmSeasonEl = document.getElementById("farm-season");
 const farmSun = document.getElementById("farm-sun");
 const farmMoon = document.getElementById("farm-moon");
 const farmGlow = document.getElementById("farm-glow");
@@ -916,6 +806,9 @@ const companionBubbleEl = document.getElementById("companion-bubble");
 const appMenu = document.getElementById("app-menu");
 const menuOpenBtn = document.getElementById("menu-open");
 const menuCloseBtn = document.getElementById("menu-close");
+const rewardsModal = document.getElementById("rewards-modal");
+const rewardsOpenBtn = document.getElementById("rewards-open");
+const rewardsCloseBtn = document.getElementById("rewards-close");
 const resetDataBtn = document.getElementById("reset-data");
 
 const boardTabs = document.querySelectorAll(".board-tab");
@@ -3392,6 +3285,39 @@ function updateFarmSky(date = new Date()) {
   }
 }
 
+// Each accent colour also changes the farm scene to one of the four seasons:
+// violet = spring, forest = summer, ocean = winter, sunset = autumn.
+function renderSeason() {
+  const accent = ACCENT_MODES.includes(settings.accent) ? settings.accent : "violet";
+  const season = ACCENT_SEASONS[accent] || "spring";
+  if (farmScene) farmScene.dataset.season = season;
+  if (!farmSeasonEl) return;
+  const chars = SEASON_PARTICLES[season] || SEASON_PARTICLES.spring;
+  const nodes = chars.map((char, index) => {
+    const span = document.createElement("span");
+    span.className = "season-particle";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = char;
+    const left = Math.round(((index * 37 + 7) % 100) + ((index % 3) - 1) * 3);
+    const duration = 7 + ((index * 3) % 7);
+    const delay = -((index * 1.7) % duration);
+    const size = 12 + ((index * 5) % 12);
+    const drift = (index % 2 === 0 ? 1 : -1) * (12 + ((index * 7) % 26));
+    const spin = (index % 2 === 0 ? 1 : -1) * (160 + ((index * 31) % 180));
+    const top = season === "summer" ? `${18 + ((index * 17) % 62)}%` : "-10px";
+    span.style.left = `${Math.max(2, Math.min(96, left))}%`;
+    span.style.top = top;
+    span.style.fontSize = `${size}px`;
+    span.style.setProperty("--dur", `${duration}s`);
+    span.style.setProperty("--delay", `${delay.toFixed(2)}s`);
+    span.style.setProperty("--drift", `${drift}px`);
+    span.style.setProperty("--spin", `${spin}deg`);
+    span.style.setProperty("--opacity", String(0.55 + (index % 4) * 0.12));
+    return span;
+  });
+  farmSeasonEl.replaceChildren(...nodes);
+}
+
 function applyAccent() {
   const accent = ACCENT_MODES.includes(settings.accent) ? settings.accent : "violet";
   document.documentElement.dataset.accent = accent;
@@ -3400,6 +3326,7 @@ function applyAccent() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
+  renderSeason();
 }
 
 function applyTheme() {
@@ -4165,6 +4092,7 @@ function activeOverlay() {
   if (introVideoGate && !introVideoGate.hidden) return introVideoGate;
   if (onboardingEl && !onboardingEl.hidden) return onboardingEl;
   if (appMenu && !appMenu.hidden) return appMenu;
+  if (rewardsModal && !rewardsModal.hidden) return rewardsModal;
   return null;
 }
 
@@ -4174,7 +4102,8 @@ function hasBlockingOverlay() {
     Boolean(languageGate && !languageGate.hidden) ||
     Boolean(authGate && !authGate.hidden) ||
     Boolean(introVideoGate && !introVideoGate.hidden) ||
-    Boolean(onboardingEl && !onboardingEl.hidden)
+    Boolean(onboardingEl && !onboardingEl.hidden) ||
+    Boolean(rewardsModal && !rewardsModal.hidden)
   );
 }
 
@@ -4191,7 +4120,7 @@ function focusableIn(root) {
 
 function syncModalState() {
   const active = activeOverlay();
-  [topbarEl, timerNotice, mainEl, appMenu, onboardingEl, languageGate, authGate, introVideoGate].forEach((root) => {
+  [topbarEl, timerNotice, mainEl, appMenu, rewardsModal, onboardingEl, languageGate, authGate, introVideoGate].forEach((root) => {
     if (!root) return;
     if (active && root !== active) root.setAttribute("inert", "");
     else root.removeAttribute("inert");
@@ -5567,6 +5496,25 @@ function disarmResetButton() {
   syncResetButton();
 }
 
+function openRewards() {
+  if (!rewardsModal) return;
+  if (hasBlockingOverlay()) return;
+  rewardsModal.hidden = false;
+  if (rewardsOpenBtn) rewardsOpenBtn.setAttribute("aria-expanded", "true");
+  renderAchievements();
+  renderShop();
+  syncModalState();
+  if (rewardsCloseBtn) rewardsCloseBtn.focus();
+}
+
+function closeRewards() {
+  if (!rewardsModal || rewardsModal.hidden) return;
+  rewardsModal.hidden = true;
+  if (rewardsOpenBtn) rewardsOpenBtn.setAttribute("aria-expanded", "false");
+  syncModalState();
+  if (rewardsOpenBtn && !hasBlockingOverlay()) rewardsOpenBtn.focus();
+}
+
 function openMenu() {
   if (!appMenu) return;
   // The menu never opens on top of a gate or the onboarding picker.
@@ -5609,6 +5557,7 @@ function resetEverything() {
   stopTimer();
   hideTimerNotice();
   stopAmbient();
+  closeRewards();
   clearHarvestFx();
   if (waterFxTimer) {
     clearTimeout(waterFxTimer);
@@ -6137,6 +6086,13 @@ if (appMenu) {
   // Clicking a language or character choice keeps the menu open while the
   // whole app (including the menu itself) updates behind it.
 }
+if (rewardsOpenBtn) rewardsOpenBtn.addEventListener("click", openRewards);
+if (rewardsCloseBtn) rewardsCloseBtn.addEventListener("click", closeRewards);
+if (rewardsModal) {
+  rewardsModal.addEventListener("click", (event) => {
+    if (event.target.closest("[data-rewards-close]") || event.target === rewardsModal) closeRewards();
+  });
+}
 // ---- Events: accent, presets, premium UI controls ----
 accentButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -6370,6 +6326,10 @@ document.addEventListener("keydown", (event) => {
       event.preventDefault();
       closeIntroReplay();
     }
+    return;
+  }
+  if (event.key === "Escape" && rewardsModal && !rewardsModal.hidden) {
+    closeRewards();
     return;
   }
   if (event.key === "Escape" && appMenu && !appMenu.hidden) {

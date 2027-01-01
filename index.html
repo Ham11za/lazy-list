@@ -61,19 +61,34 @@
       <span id="sky-clock" class="sky-clock">--:--</span>
     </div>
     <!-- All settings (language, character, appearance, sounds, timer lengths, leaderboard, account, data) live in one menu -->
-    <button
-      type="button"
-      id="menu-open"
-      class="menu-open-btn"
-      aria-haspopup="dialog"
-      aria-controls="app-menu"
-      aria-expanded="false"
-      data-i18n-aria-label="menu.open"
-      aria-label="Open menu"
-    >
-      <span class="menu-open-icon" aria-hidden="true">☰</span>
-      <span data-i18n="menu.title">Menu</span>
-    </button>
+    <div class="topbar-actions">
+      <button
+        type="button"
+        id="rewards-open"
+        class="menu-open-btn rewards-open-btn"
+        aria-haspopup="dialog"
+        aria-controls="rewards-modal"
+        aria-expanded="false"
+        data-i18n-aria-label="rewards.openAria"
+        aria-label="Open achievements and reward shop"
+      >
+        <span class="menu-open-icon" aria-hidden="true">🏆</span>
+        <span data-i18n="rewards.open">Rewards</span>
+      </button>
+      <button
+        type="button"
+        id="menu-open"
+        class="menu-open-btn"
+        aria-haspopup="dialog"
+        aria-controls="app-menu"
+        aria-expanded="false"
+        data-i18n-aria-label="menu.open"
+        aria-label="Open menu"
+      >
+        <span class="menu-open-icon" aria-hidden="true">☰</span>
+        <span data-i18n="menu.title">Menu</span>
+      </button>
+    </div>
   </header>
 
   <!-- Shown when the browser reports no connection; the app keeps working offline -->
@@ -199,6 +214,7 @@
         <span class="farm-cloud farm-cloud--two" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--three" aria-hidden="true"></span>
         <div class="farm-decor" id="farm-decor" aria-hidden="true"></div>
+        <div class="farm-season" id="farm-season" aria-hidden="true"></div>
         <div class="farm-companion" id="farm-companion" data-character="male">
           <p class="companion-bubble" id="companion-bubble">Ready when you are!</p>
           <span class="companion-art" id="companion-art" role="img" aria-label="Milo · Boy"></span>
@@ -370,6 +386,37 @@
     </aside>
   </main>
 
+  <!-- ===== Achievements & reward shop (opened from the top-bar Rewards button) ===== -->
+  <div id="rewards-modal" class="menu-overlay rewards-overlay" hidden>
+    <div class="menu-backdrop" data-rewards-close></div>
+    <section class="menu-panel rewards-panel" role="dialog" aria-modal="true" aria-labelledby="rewards-title">
+      <header class="menu-head">
+        <h2 id="rewards-title" data-i18n="rewards.title">Achievements &amp; Rewards</h2>
+        <button
+          type="button"
+          id="rewards-close"
+          class="menu-close"
+          aria-label="Close rewards"
+          data-i18n-aria-label="menu.close"
+        >×</button>
+      </header>
+      <div class="menu-body">
+        <!-- Achievements -->
+        <section class="menu-section" aria-labelledby="menu-achievements-title">
+          <h3 id="menu-achievements-title" data-i18n="achievements.title">Achievements</h3>
+          <div id="achievements-list" class="achievements-list"></div>
+        </section>
+
+        <!-- Reward shop -->
+        <section class="menu-section" aria-labelledby="menu-shop-title">
+          <h3 id="menu-shop-title" data-i18n="shop.title">Reward shop</h3>
+          <p class="menu-note" data-i18n="shop.note">Spend harvested fruits to decorate your farm.</p>
+          <div id="shop-items" class="shop-items"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
   <!-- ===== Settings menu: language, character, appearance, sounds, timer lengths, leaderboard, account, data ===== -->
   <div id="app-menu" class="menu-overlay" hidden>
     <div class="menu-backdrop" data-menu-close></div>
@@ -444,11 +491,12 @@
           </div>
           <h3 class="menu-subtitle" data-i18n="accent.title">Accent color</h3>
           <div class="accent-switch" role="group" data-i18n-aria-label="accent.title" aria-label="Accent color">
-            <button type="button" class="accent-btn is-active" data-accent-option="violet" aria-pressed="true" data-i18n="accent.violet">Violet</button>
-            <button type="button" class="accent-btn" data-accent-option="forest" aria-pressed="false" data-i18n="accent.forest">Forest</button>
-            <button type="button" class="accent-btn" data-accent-option="ocean" aria-pressed="false" data-i18n="accent.ocean">Ocean</button>
-            <button type="button" class="accent-btn" data-accent-option="sunset" aria-pressed="false" data-i18n="accent.sunset">Sunset</button>
+            <button type="button" class="accent-btn is-active" data-accent-option="violet" aria-pressed="true" data-i18n="accent.violet">Violet · Spring</button>
+            <button type="button" class="accent-btn" data-accent-option="forest" aria-pressed="false" data-i18n="accent.forest">Forest · Summer</button>
+            <button type="button" class="accent-btn" data-accent-option="ocean" aria-pressed="false" data-i18n="accent.ocean">Ocean · Winter</button>
+            <button type="button" class="accent-btn" data-accent-option="sunset" aria-pressed="false" data-i18n="accent.sunset">Sunset · Autumn</button>
           </div>
+          <p class="menu-note accent-hint" data-i18n="accent.seasonHint">Each accent also changes your farm's season.</p>
         </section>
 
         <!-- 4. Calm sounds -->
@@ -478,12 +526,6 @@
             </button>
             <button type="button" class="song-btn" data-sound="night">
               <span class="song-emoji">🌙</span><span data-i18n="sound.night">Night</span>
-            </button>
-            <button type="button" class="song-btn" data-sound="white">
-              <span class="song-emoji">⚪</span><span data-i18n="sound.white">White noise</span>
-            </button>
-            <button type="button" class="song-btn" data-sound="brown">
-              <span class="song-emoji">🟤</span><span data-i18n="sound.brown">Brown noise</span>
             </button>
           </div>
           <p class="songs-hint" id="songs-hint" data-i18n="songs.hint">Tap a sound to study with.</p>
@@ -520,19 +562,6 @@
           <h3 id="menu-stats-title" data-i18n="stats.title">Your stats</h3>
           <p id="stats-summary" class="menu-note"></p>
           <div id="stats-chart" class="stats-chart" role="img" data-i18n-aria-label="stats.chartLabel" aria-label="Focus minutes over the last 7 days"></div>
-        </section>
-
-        <!-- Achievements -->
-        <section class="menu-section" aria-labelledby="menu-achievements-title">
-          <h3 id="menu-achievements-title" data-i18n="achievements.title">Achievements</h3>
-          <div id="achievements-list" class="achievements-list"></div>
-        </section>
-
-        <!-- Reward shop -->
-        <section class="menu-section" aria-labelledby="menu-shop-title">
-          <h3 id="menu-shop-title" data-i18n="shop.title">Reward shop</h3>
-          <p class="menu-note" data-i18n="shop.note">Spend harvested fruits to decorate your farm.</p>
-          <div id="shop-items" class="shop-items"></div>
         </section>
 
         <!-- 6. Leaderboard -->
@@ -789,12 +818,6 @@
           <button type="button" class="sound-choice" data-sound="night">
             <span class="sound-emoji">🌙</span><span data-i18n="sound.night">Night</span>
           </button>
-          <button type="button" class="sound-choice" data-sound="white">
-            <span class="sound-emoji">⚪</span><span data-i18n="sound.white">White noise</span>
-          </button>
-          <button type="button" class="sound-choice" data-sound="brown">
-            <span class="sound-emoji">🟤</span><span data-i18n="sound.brown">Brown noise</span>
-          </button>
         </div>
         <button type="button" id="sound-continue" class="onboarding-btn" hidden data-i18n="general.continue">Continue</button>
       </section>
@@ -815,19 +838,9 @@
             <span class="guide-plant"><span class="guide-emoji" data-plant-icon="banana" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.banana">Banana plant</span></span>
           </div>
           <div class="guide-row">
-            <span class="guide-rule" data-i18n="plant.rule.orange">Focus 40–59 min</span>
+            <span class="guide-rule" data-i18n="plant.rule.orange">Focus 40+ min</span>
             <span class="stage-arrow" aria-hidden="true">→</span>
             <span class="guide-plant"><span class="guide-emoji" data-plant-icon="orange" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.orange">Orange plant</span></span>
-          </div>
-          <div class="guide-row">
-            <span class="guide-rule" data-i18n="plant.rule.cherry">Focus 60–89 min</span>
-            <span class="stage-arrow" aria-hidden="true">→</span>
-            <span class="guide-plant"><span class="guide-emoji" data-plant-icon="cherry" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.cherry">Cherry plant</span></span>
-          </div>
-          <div class="guide-row">
-            <span class="guide-rule" data-i18n="plant.rule.grape">Focus 90+ min</span>
-            <span class="stage-arrow" aria-hidden="true">→</span>
-            <span class="guide-plant"><span class="guide-emoji" data-plant-icon="grape" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.grape">Grape vine</span></span>
           </div>
         </div>
         <p class="onboarding-copy" data-i18n="step3.grow">Each finished focus session of 10+ min grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!</p>

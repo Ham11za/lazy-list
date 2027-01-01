@@ -49,10 +49,15 @@
   only on that route; other JSON bodies remain limited to 4 KB.
 
 ### App features & UX (localized in en / ar / fr / pt / es)
-- Split all UI strings into `translations.js` with full 393-key parity for
+- Split all UI strings into `translations.js` with full 387-key parity for
   en/ar/fr/pt and Spanish via English fallback + overrides.
-- New focus timer presets, accent color choices, sepia/rose theme modes,
-  stats chart, achievements, reward shop, and farm decorations.
+- New focus timer presets, four season-themed accent colors (spring, summer,
+  winter, autumn), sepia/rose theme modes, stats chart, achievements, reward
+  shop, and farm decorations.
+- Achievements and the reward shop moved out of the settings menu into a
+  dedicated top-bar Rewards button with its own dialog.
+- Farm plants are back to the regular apple / banana / orange harvest; extra
+  cherry and grape plants were removed.
 - Tasks: keyboard shortcut `N`; timer shortcut `Space`; persisted UI state
   and scroll position.
 - Leaderboard: week/month/year/all ranges, country filter, friends list
@@ -64,8 +69,8 @@
   fallback, localized VTT captions on by default, tools (mute, captions,
   replay, progress), skip/replay, optional offline video cache, and
   localized offline fallback page (`offline.html`).
-- Audio: added white and brown noise soundtracks (`sounds/white.mp3`,
-  `sounds/brown.mp3`).
+- Audio: five real focus recordings (rain, ocean, flaming woods, 8 Hz,
+  night) in `sounds/`.
 - Data: local JSON export/import, restore-from-server dialog, client error
   reporting with dedupe, notifications settings, PWA install prompt.
 - Accessibility: skip link, visible focus rings, chart summaries, reduced
@@ -73,8 +78,8 @@
 - Icons/assets: WebP/AVIF variants for app icons and intro posters.
 
 ### PWA / Service Worker
-- Service worker bumped to v4 with precache for `offline.html`,
-  `translations.js`, new icons, and new sounds; optional media cache
+- Service worker bumped to v5 with precache for `offline.html`,
+  `translations.js`, new icons, and the five focus sounds; optional media cache
   (`lazy-list-media-v1`) for intro videos; background sync (`sync-pending`)
   to flush queued focus sessions; admin files remain excluded.
 
@@ -92,5 +97,8 @@
 - App Marionette/Firefox suite: **134 passed / 0 failed**.
 - Worker suite: **88 passed / 0 failed**.
 - Local admin panel suite: **24 passed / 0 failed**.
-- Static checks: 393-key parity across `translations.js` languages, Spanish
+- Static checks: 387-key parity across `translations.js` languages, Spanish
   placeholder parity, local asset references, and admin files ignored by git.
+- Latest UI check (Marionette/Firefox): 3-plant farm, 5 sounds, four accent
+  seasons, Rewards dialog open/close/Escape/backdrop, Arabic RTL localization,
+  and zero JS errors all passed.

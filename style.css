@@ -9,6 +9,21 @@
   --accent-strong: #5847d6;
   --danger: #e05555;
   --radius: 18px;
+  --farm-sky-top: #b9e2ff;
+  --farm-sky-bottom: #e9f7ff;
+  --farm-ground-top: #c3e8a9;
+  --farm-ground-mid: #97d486;
+  --farm-ground-bottom: #6dbb60;
+  --farm-hill-one-top: #cdebb8;
+  --farm-hill-one-bottom: #aadc94;
+  --farm-hill-two-top: #bfe5a9;
+  --farm-hill-two-bottom: #99d283;
+  --farm-tuft-one: #74b866;
+  --farm-tuft-two: #8bcb7b;
+  --farm-cloud: rgba(255, 255, 255, 0.92);
+  --farm-sun-1: #fffbe0;
+  --farm-sun-2: #ffe27a;
+  --farm-sun-3: #ffc43d;
 }
 
 /* Night palette: applied by app.js when Auto sees sunset, or when Night is chosen */
@@ -22,6 +37,21 @@
   --accent: #8d7dff;
   --accent-strong: #b0a5ff;
   --danger: #ff7c7c;
+  --farm-sky-top: #10183a;
+  --farm-sky-bottom: #1f2c5a;
+  --farm-ground-top: #1d3d2d;
+  --farm-ground-mid: #163124;
+  --farm-ground-bottom: #10261b;
+  --farm-hill-one-top: #24503a;
+  --farm-hill-one-bottom: #1b3f2e;
+  --farm-hill-two-top: #2a5a41;
+  --farm-hill-two-bottom: #1d4532;
+  --farm-tuft-one: #1e4a35;
+  --farm-tuft-two: #255842;
+  --farm-cloud: rgba(190, 205, 255, 0.22);
+  --farm-sun-1: #fffbe0;
+  --farm-sun-2: #ffe27a;
+  --farm-sun-3: #ffc43d;
 }
 
 * {
@@ -114,6 +144,24 @@ body {
 .menu-open-icon {
   font-size: 1rem;
   line-height: 1;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rewards-open-btn {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.rewards-open-btn:hover {
+  border-color: var(--accent);
+  background: #f2effc;
 }
 
 /* ---- Offline status banner (above dialogs, never blocks clicks) ---- */
@@ -640,11 +688,11 @@ body {
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    #9fd9ff 0%,
-    #d6f0ff 37%,
-    #c7ecae 37%,
-    #97d681 66%,
-    #6dbb5c 100%
+    var(--farm-sky-top) 0%,
+    var(--farm-sky-bottom) 37%,
+    var(--farm-ground-top) 37%,
+    var(--farm-ground-mid) 66%,
+    var(--farm-ground-bottom) 100%
   );
 }
 
@@ -683,8 +731,8 @@ body {
   pointer-events: none;
   opacity: 0.55;
   background:
-    radial-gradient(circle at 10px 100%, #5fae51 0 6px, transparent 7px) 0 0 / 26px 46px repeat-x,
-    radial-gradient(circle at 18px 100%, #6fbd5e 0 8px, transparent 9px) 0 0 / 34px 46px repeat-x;
+    radial-gradient(circle at 10px 100%, var(--farm-tuft-one) 0 6px, transparent 7px) 0 0 / 26px 46px repeat-x,
+    radial-gradient(circle at 18px 100%, var(--farm-tuft-two) 0 8px, transparent 9px) 0 0 / 34px 46px repeat-x;
 }
 
 .farm-glow {
@@ -719,7 +767,7 @@ body {
 }
 
 .farm-sun {
-  background: radial-gradient(circle at 35% 35%, #fffbe0 0%, #ffe27a 55%, #ffc43d 100%);
+  background: radial-gradient(circle at 35% 35%, var(--farm-sun-1) 0%, var(--farm-sun-2) 55%, var(--farm-sun-3) 100%);
   box-shadow: 0 0 0 10px rgba(255, 222, 130, 0.32), 0 0 44px rgba(255, 205, 80, 0.85);
 }
 
@@ -747,7 +795,7 @@ body {
   left: -18%;
   width: 78%;
   height: 20%;
-  background: linear-gradient(180deg, #b9e5a0 0%, #9bd784 100%);
+  background: linear-gradient(180deg, var(--farm-hill-one-top) 0%, var(--farm-hill-one-bottom) 100%);
 }
 
 .farm-hill--two {
@@ -755,7 +803,7 @@ body {
   right: -20%;
   width: 85%;
   height: 21%;
-  background: linear-gradient(180deg, #a6db8d 0%, #8acf75 100%);
+  background: linear-gradient(180deg, var(--farm-hill-two-top) 0%, var(--farm-hill-two-bottom) 100%);
 }
 
 .farm-cloud {
@@ -763,7 +811,7 @@ body {
   width: 52px;
   height: 15px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--farm-cloud);
 }
 
 .farm-cloud::before {
@@ -3649,11 +3697,11 @@ html[dir="rtl"] .timer-display {
 :root[data-theme="dark"] .farm-scene {
   background: linear-gradient(
     180deg,
-    #0b1230 0%,
-    #1b2452 36%,
-    #1d3a2a 36.2%,
-    #163023 66%,
-    #10261b 100%
+    var(--farm-sky-top) 0%,
+    var(--farm-sky-bottom) 37%,
+    var(--farm-ground-top) 37%,
+    var(--farm-ground-mid) 66%,
+    var(--farm-ground-bottom) 100%
   );
 }
 
@@ -3663,20 +3711,20 @@ html[dir="rtl"] .timer-display {
 
 :root[data-theme="dark"] .farm-scene::after {
   background:
-    radial-gradient(circle at 10px 100%, #1e4a35 0 6px, transparent 7px) 0 0 / 26px 46px repeat-x,
-    radial-gradient(circle at 18px 100%, #255842 0 8px, transparent 9px) 0 0 / 34px 46px repeat-x;
+    radial-gradient(circle at 10px 100%, var(--farm-tuft-one) 0 6px, transparent 7px) 0 0 / 26px 46px repeat-x,
+    radial-gradient(circle at 18px 100%, var(--farm-tuft-two) 0 8px, transparent 9px) 0 0 / 34px 46px repeat-x;
 }
 
 :root[data-theme="dark"] .farm-hill--one {
-  background: linear-gradient(180deg, #24503a 0%, #1b3f2e 100%);
+  background: linear-gradient(180deg, var(--farm-hill-one-top) 0%, var(--farm-hill-one-bottom) 100%);
 }
 
 :root[data-theme="dark"] .farm-hill--two {
-  background: linear-gradient(180deg, #2a5a41 0%, #1d4532 100%);
+  background: linear-gradient(180deg, var(--farm-hill-two-top) 0%, var(--farm-hill-two-bottom) 100%);
 }
 
 :root[data-theme="dark"] .farm-cloud {
-  background: rgba(190, 205, 255, 0.22);
+  background: var(--farm-cloud);
 }
 
 :root[data-theme="dark"] .plot::before {
@@ -5011,5 +5059,244 @@ summary:focus-visible {
   }
   .offline-banner {
     margin-bottom: 8px;
+  }
+}
+
+/* ===== Four seasons driven by the accent colour ===== */
+/* violet = spring (blossom sky), forest = summer, ocean = winter, sunset = autumn */
+:root[data-accent="violet"] {
+  --farm-sky-top: #f3c7e6;
+  --farm-sky-bottom: #fff1f8;
+  --farm-ground-top: #c9e8b4;
+  --farm-ground-mid: #a5d698;
+  --farm-ground-bottom: #80c574;
+  --farm-hill-one-top: #e3efc8;
+  --farm-hill-one-bottom: #c4e2b0;
+  --farm-hill-two-top: #d7ebc2;
+  --farm-hill-two-bottom: #b7dca4;
+  --farm-tuft-one: #86bf72;
+  --farm-tuft-two: #9bd086;
+  --farm-cloud: rgba(255, 255, 255, 0.94);
+  --farm-sun-1: #fffbe0;
+  --farm-sun-2: #ffe7a0;
+  --farm-sun-3: #ffc43d;
+}
+:root[data-accent="forest"] {
+  --farm-sky-top: #8fd3ff;
+  --farm-sky-bottom: #d6f2ff;
+  --farm-ground-top: #b4e58f;
+  --farm-ground-mid: #7fcb66;
+  --farm-ground-bottom: #4fae45;
+  --farm-hill-one-top: #bfe89b;
+  --farm-hill-one-bottom: #98d677;
+  --farm-hill-two-top: #aade85;
+  --farm-hill-two-bottom: #82c763;
+  --farm-tuft-one: #57ac48;
+  --farm-tuft-two: #6bbd5a;
+  --farm-cloud: rgba(255, 255, 255, 0.95);
+  --farm-sun-1: #fffde2;
+  --farm-sun-2: #ffe052;
+  --farm-sun-3: #ffb31f;
+}
+:root[data-accent="ocean"] {
+  --farm-sky-top: #cfe8ff;
+  --farm-sky-bottom: #f2f9ff;
+  --farm-ground-top: #edf5fb;
+  --farm-ground-mid: #d8e9f5;
+  --farm-ground-bottom: #bfd8ea;
+  --farm-hill-one-top: #f6faff;
+  --farm-hill-one-bottom: #dceaf5;
+  --farm-hill-two-top: #e7f1fa;
+  --farm-hill-two-bottom: #cfe1ef;
+  --farm-tuft-one: #d4e5f2;
+  --farm-tuft-two: #eaf4fc;
+  --farm-cloud: rgba(255, 255, 255, 0.96);
+  --farm-sun-1: #ffffff;
+  --farm-sun-2: #eaf5ff;
+  --farm-sun-3: #c8e0f5;
+}
+:root[data-accent="sunset"] {
+  --farm-sky-top: #ffd2a1;
+  --farm-sky-bottom: #fff0dd;
+  --farm-ground-top: #f0d08b;
+  --farm-ground-mid: #e2b46b;
+  --farm-ground-bottom: #c9934f;
+  --farm-hill-one-top: #f4d695;
+  --farm-hill-one-bottom: #e4bd70;
+  --farm-hill-two-top: #eac97f;
+  --farm-hill-two-bottom: #d7ab5d;
+  --farm-tuft-one: #c9974d;
+  --farm-tuft-two: #dcae60;
+  --farm-cloud: rgba(255, 246, 233, 0.94);
+  --farm-sun-1: #fff3cf;
+  --farm-sun-2: #ffc46b;
+  --farm-sun-3: #f27a34;
+}
+:root[data-theme="dark"][data-accent="violet"] {
+  --farm-sky-top: #1c1440;
+  --farm-sky-bottom: #36285f;
+  --farm-ground-top: #264533;
+  --farm-ground-mid: #1c3628;
+  --farm-ground-bottom: #132a1f;
+  --farm-hill-one-top: #305941;
+  --farm-hill-one-bottom: #264d38;
+  --farm-hill-two-top: #366147;
+  --farm-hill-two-bottom: #2a533b;
+  --farm-tuft-one: #28523b;
+  --farm-tuft-two: #326045;
+  --farm-cloud: rgba(240, 220, 255, 0.22);
+}
+:root[data-theme="dark"][data-accent="forest"] {
+  --farm-sky-top: #07142e;
+  --farm-sky-bottom: #172b54;
+  --farm-ground-top: #143a25;
+  --farm-ground-mid: #0f2e1e;
+  --farm-ground-bottom: #0a2317;
+  --farm-hill-one-top: #1d4b32;
+  --farm-hill-one-bottom: #173d29;
+  --farm-hill-two-top: #22523a;
+  --farm-hill-two-bottom: #1a442e;
+  --farm-tuft-one: #1a442e;
+  --farm-tuft-two: #235139;
+  --farm-cloud: rgba(190, 215, 255, 0.2);
+}
+:root[data-theme="dark"][data-accent="ocean"] {
+  --farm-sky-top: #0a1730;
+  --farm-sky-bottom: #1d3256;
+  --farm-ground-top: #263b4e;
+  --farm-ground-mid: #1c2e3d;
+  --farm-ground-bottom: #13232f;
+  --farm-hill-one-top: #2e465b;
+  --farm-hill-one-bottom: #253a4a;
+  --farm-hill-two-top: #354e63;
+  --farm-hill-two-bottom: #293f4f;
+  --farm-tuft-one: #2a4254;
+  --farm-tuft-two: #355067;
+  --farm-cloud: rgba(220, 235, 255, 0.25);
+}
+:root[data-theme="dark"][data-accent="sunset"] {
+  --farm-sky-top: #2c1931;
+  --farm-sky-bottom: #4d2b34;
+  --farm-ground-top: #3b2d1d;
+  --farm-ground-mid: #2d2217;
+  --farm-ground-bottom: #201810;
+  --farm-hill-one-top: #4c3b23;
+  --farm-hill-one-bottom: #3b2d1a;
+  --farm-hill-two-top: #544026;
+  --farm-hill-two-bottom: #41301c;
+  --farm-tuft-one: #3e2f1c;
+  --farm-tuft-two: #4b3a23;
+  --farm-cloud: rgba(255, 222, 188, 0.18);
+}
+
+.farm-season {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.farm-season .season-particle {
+  position: absolute;
+  display: block;
+  line-height: 1;
+  user-select: none;
+  opacity: 0.75;
+  animation: season-fall var(--dur, 10s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+
+.farm-scene[data-season="summer"] .season-particle {
+  animation-name: season-float;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+  animation-duration: calc(var(--dur, 10s) * 0.7);
+}
+
+@keyframes season-fall {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(var(--drift, 18px), 640px, 0) rotate(var(--spin, 220deg));
+    opacity: 0;
+  }
+}
+
+@keyframes season-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(var(--drift, 22px), -28px, 0) scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farm-season .season-particle {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+/* ===== Achievements & rewards modal ===== */
+.accent-hint {
+  margin: 8px 0 0;
+}
+
+.rewards-overlay,
+html[dir="rtl"] .rewards-overlay {
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.rewards-panel {
+  width: min(560px, 100%);
+  height: auto;
+  max-height: min(88vh, 840px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  animation: rewards-pop 0.18s ease;
+}
+
+html[dir="rtl"] .rewards-panel {
+  animation-name: rewards-pop;
+}
+
+.rewards-panel .menu-body {
+  padding-top: 4px;
+}
+
+@keyframes rewards-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .rewards-overlay,
+  html[dir="rtl"] .rewards-overlay {
+    padding: 10px;
+  }
+  .rewards-panel {
+    max-height: 92vh;
+  }
+  .topbar-actions {
+    width: 100%;
+    justify-content: center;
   }
 }
