@@ -52,13 +52,19 @@
   longer makes API requests fail with `server_error`.
 
 ### App features & UX (localized in en / ar / fr / pt / es)
-- Split all UI strings into `translations.js` with full 387-key parity for
+- Split all UI strings into `translations.js` with full 402-key parity for
   en/ar/fr/pt and Spanish via English fallback + overrides.
 - New focus timer presets, four season-themed accent colors (spring, summer,
-  winter, autumn), sepia/rose theme modes, stats chart, achievements, reward
-  shop, and farm decorations.
-- Achievements and the reward shop moved out of the settings menu into a
-  dedicated top-bar Rewards button with its own dialog.
+  winter, autumn), sepia/rose theme modes, stats chart, achievements panel,
+  store, and farm decorations.
+- Achievements and the store each have their own top-bar button and isolated
+  dialog instead of one combined Rewards panel; the settings menu keeps all
+  four seasons and four characters visible with locked badges.
+- Store economy: all four seasons are locked and cost 3 apples each; owl and
+  cat avatars are locked and cost 2 oranges each (both auto-equip on purchase);
+  farm decorations remain available for any harvested fruit. Locked menu items
+  open the store, and old saves using owl/cat without an unlock fall back to
+  Milo. Unlock lists persist locally and travel in cloud farm backups.
 - Farm plants are back to the regular apple / banana / orange harvest; extra
   cherry and grape plants were removed.
 - Tasks: keyboard shortcut `N`; timer shortcut `Space`; persisted UI state
@@ -81,7 +87,7 @@
 - Icons/assets: WebP/AVIF variants for app icons and intro posters.
 
 ### PWA / Service Worker
-- Service worker bumped to v5 with precache for `offline.html`,
+- Service worker bumped to v6 with precache for `offline.html`,
   `translations.js`, new icons, and the five focus sounds; optional media cache
   (`lazy-list-media-v1`) for intro videos; background sync (`sync-pending`)
   to flush queued focus sessions; admin files remain excluded.
@@ -100,8 +106,12 @@
 - App Marionette/Firefox suite: **134 passed / 0 failed**.
 - Worker suite: **88 passed / 0 failed**.
 - Local admin panel suite: **24 passed / 0 failed**.
-- Static checks: 387-key parity across `translations.js` languages, Spanish
+- Static checks: 402-key parity across `translations.js` languages, Spanish
   placeholder parity, local asset references, and admin files ignored by git.
-- Latest UI check (Marionette/Firefox): 3-plant farm, 5 sounds, four accent
-  seasons, Rewards dialog open/close/Escape/backdrop, Arabic RTL localization,
-  and zero JS errors all passed.
+- Latest UI check (Marionette/Firefox, **60 passed / 0 failed**): separate
+  achievements/store dialogs (open/close/Escape/backdrop/inert), all seasons
+  locked at 3 apples, owl/cat locked at 2 oranges, locked menu/onboarding
+  states and store redirects, exact fruit deductions and equipping, unlock
+  persistence and cloud backup payload, insufficient-funds guard, legacy
+  avatar fallback, Arabic RTL localization, 375px mobile fit, and zero JS
+  errors all passed.

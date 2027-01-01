@@ -154,12 +154,12 @@ body {
   gap: 8px;
 }
 
-.rewards-open-btn {
+.panel-open-btn {
   border-color: var(--accent);
   color: var(--accent-strong);
 }
 
-.rewards-open-btn:hover {
+.panel-open-btn:hover {
   border-color: var(--accent);
   background: #f2effc;
 }
@@ -2779,6 +2779,26 @@ html[lang="ar"] .menu-section .songs-head h3 {
   opacity: 0.85;
 }
 
+.character-option.is-locked {
+  border-style: dashed;
+}
+
+.character-option.is-locked .character-option-art {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+}
+
+.character-option.is-locked .character-option-name {
+  color: var(--muted);
+}
+
+.character-option-lock {
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #9a6b0f;
+}
+
 #farm-name-form {
   display: flex;
   flex-direction: column;
@@ -4541,6 +4561,11 @@ summary:focus-visible {
 }
 .accent-btn {
   flex: 1 1 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   padding: 8px 10px;
   border: 1.5px solid var(--line);
   border-radius: 11px;
@@ -4550,6 +4575,16 @@ summary:focus-visible {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+}
+.accent-btn.is-locked {
+  border-style: dashed;
+  opacity: 0.82;
+}
+.accent-lock {
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #9a6b0f;
 }
 .accent-btn.is-active {
   border-color: var(--accent);
@@ -4669,10 +4704,22 @@ summary:focus-visible {
   border-color: #6f5a24;
 }
 
-/* ===== Reward shop ===== */
+/* ===== Store ===== */
 .shop-items {
   display: grid;
-  gap: 8px;
+  gap: 12px;
+}
+.shop-group {
+  display: grid;
+  gap: 7px;
+}
+.shop-group-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .shop-item {
   display: flex;
@@ -4685,6 +4732,13 @@ summary:focus-visible {
 }
 .shop-item.is-owned {
   opacity: 0.8;
+}
+.shop-item.is-locked {
+  border-style: dashed;
+}
+.shop-item.is-locked .shop-emoji {
+  opacity: 0.75;
+  filter: grayscale(0.2);
 }
 .shop-emoji {
   font-size: 1.3rem;
@@ -4719,6 +4773,10 @@ summary:focus-visible {
 :root[data-theme="dark"] .shop-item {
   background: #171c30;
   border-color: var(--line);
+}
+:root[data-theme="dark"] .accent-lock,
+:root[data-theme="dark"] .character-option-lock {
+  color: #f2c46d;
 }
 
 /* ===== Farm decorations ===== */
@@ -5298,5 +5356,10 @@ html[dir="rtl"] .rewards-panel {
   .topbar-actions {
     width: 100%;
     justify-content: center;
+  }
+  .topbar-actions .menu-open-btn {
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    gap: 5px;
   }
 }

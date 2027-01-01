@@ -64,16 +64,29 @@
     <div class="topbar-actions">
       <button
         type="button"
-        id="rewards-open"
-        class="menu-open-btn rewards-open-btn"
+        id="achievements-open"
+        class="menu-open-btn panel-open-btn"
         aria-haspopup="dialog"
-        aria-controls="rewards-modal"
+        aria-controls="achievements-modal"
         aria-expanded="false"
-        data-i18n-aria-label="rewards.openAria"
-        aria-label="Open achievements and reward shop"
+        data-i18n-aria-label="achievements.openAria"
+        aria-label="Open achievements"
       >
         <span class="menu-open-icon" aria-hidden="true">🏆</span>
-        <span data-i18n="rewards.open">Rewards</span>
+        <span data-i18n="achievements.open">Achievements</span>
+      </button>
+      <button
+        type="button"
+        id="shop-open"
+        class="menu-open-btn panel-open-btn"
+        aria-haspopup="dialog"
+        aria-controls="shop-modal"
+        aria-expanded="false"
+        data-i18n-aria-label="shop.openAria"
+        aria-label="Open store"
+      >
+        <span class="menu-open-icon" aria-hidden="true">🛍️</span>
+        <span data-i18n="shop.open">Store</span>
       </button>
       <button
         type="button"
@@ -386,33 +399,43 @@
     </aside>
   </main>
 
-  <!-- ===== Achievements & reward shop (opened from the top-bar Rewards button) ===== -->
-  <div id="rewards-modal" class="menu-overlay rewards-overlay" hidden>
-    <div class="menu-backdrop" data-rewards-close></div>
-    <section class="menu-panel rewards-panel" role="dialog" aria-modal="true" aria-labelledby="rewards-title">
+  <!-- ===== Achievements panel (opened from its own top-bar button) ===== -->
+  <div id="achievements-modal" class="menu-overlay rewards-overlay" hidden>
+    <div class="menu-backdrop" data-achievements-close></div>
+    <section class="menu-panel rewards-panel" role="dialog" aria-modal="true" aria-labelledby="achievements-title">
       <header class="menu-head">
-        <h2 id="rewards-title" data-i18n="rewards.title">Achievements &amp; Rewards</h2>
+        <h2 id="achievements-title" data-i18n="achievements.title">Achievements</h2>
         <button
           type="button"
-          id="rewards-close"
+          id="achievements-close"
           class="menu-close"
-          aria-label="Close rewards"
+          aria-label="Close achievements"
           data-i18n-aria-label="menu.close"
         >×</button>
       </header>
       <div class="menu-body">
-        <!-- Achievements -->
-        <section class="menu-section" aria-labelledby="menu-achievements-title">
-          <h3 id="menu-achievements-title" data-i18n="achievements.title">Achievements</h3>
-          <div id="achievements-list" class="achievements-list"></div>
-        </section>
+        <div id="achievements-list" class="achievements-list"></div>
+      </div>
+    </section>
+  </div>
 
-        <!-- Reward shop -->
-        <section class="menu-section" aria-labelledby="menu-shop-title">
-          <h3 id="menu-shop-title" data-i18n="shop.title">Reward shop</h3>
-          <p class="menu-note" data-i18n="shop.note">Spend harvested fruits to decorate your farm.</p>
-          <div id="shop-items" class="shop-items"></div>
-        </section>
+  <!-- ===== Store panel (opened from its own top-bar button) ===== -->
+  <div id="shop-modal" class="menu-overlay rewards-overlay" hidden>
+    <div class="menu-backdrop" data-shop-close></div>
+    <section class="menu-panel rewards-panel" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <header class="menu-head">
+        <h2 id="shop-title" data-i18n="shop.title">Store</h2>
+        <button
+          type="button"
+          id="shop-close"
+          class="menu-close"
+          aria-label="Close store"
+          data-i18n-aria-label="menu.close"
+        >×</button>
+      </header>
+      <div class="menu-body">
+        <p class="menu-note" data-i18n="shop.note">Spend apples and oranges on seasons, characters and farm decorations.</p>
+        <div id="shop-items" class="shop-items"></div>
       </div>
     </section>
   </div>
@@ -467,6 +490,7 @@
               <span class="character-option-text">
                 <span class="character-option-name" data-i18n="character.owl">Ollie</span>
                 <span class="character-option-tag" data-i18n="character.owlTag">Owl</span>
+                <span class="character-option-lock" data-character-lock="owl" hidden></span>
               </span>
             </button>
             <button type="button" class="character-option" data-character-choice="cat" aria-pressed="false">
@@ -474,6 +498,7 @@
               <span class="character-option-text">
                 <span class="character-option-name" data-i18n="character.cat">Mochi</span>
                 <span class="character-option-tag" data-i18n="character.catTag">Cat</span>
+                <span class="character-option-lock" data-character-lock="cat" hidden></span>
               </span>
             </button>
           </div>
@@ -491,12 +516,12 @@
           </div>
           <h3 class="menu-subtitle" data-i18n="accent.title">Accent color</h3>
           <div class="accent-switch" role="group" data-i18n-aria-label="accent.title" aria-label="Accent color">
-            <button type="button" class="accent-btn is-active" data-accent-option="violet" aria-pressed="true" data-i18n="accent.violet">Violet · Spring</button>
-            <button type="button" class="accent-btn" data-accent-option="forest" aria-pressed="false" data-i18n="accent.forest">Forest · Summer</button>
-            <button type="button" class="accent-btn" data-accent-option="ocean" aria-pressed="false" data-i18n="accent.ocean">Ocean · Winter</button>
-            <button type="button" class="accent-btn" data-accent-option="sunset" aria-pressed="false" data-i18n="accent.sunset">Sunset · Autumn</button>
+            <button type="button" class="accent-btn is-active" data-accent-option="violet" aria-pressed="true"><span data-i18n="accent.violet">Violet · Spring</span><span class="accent-lock" data-accent-lock="violet" hidden></span></button>
+            <button type="button" class="accent-btn" data-accent-option="forest" aria-pressed="false"><span data-i18n="accent.forest">Forest · Summer</span><span class="accent-lock" data-accent-lock="forest" hidden></span></button>
+            <button type="button" class="accent-btn" data-accent-option="ocean" aria-pressed="false"><span data-i18n="accent.ocean">Ocean · Winter</span><span class="accent-lock" data-accent-lock="ocean" hidden></span></button>
+            <button type="button" class="accent-btn" data-accent-option="sunset" aria-pressed="false"><span data-i18n="accent.sunset">Sunset · Autumn</span><span class="accent-lock" data-accent-lock="sunset" hidden></span></button>
           </div>
-          <p class="menu-note accent-hint" data-i18n="accent.seasonHint">Each accent also changes your farm's season.</p>
+          <p class="menu-note accent-hint" data-i18n="accent.seasonHint">Unlock seasons in the store, then pick one here to change your farm.</p>
         </section>
 
         <!-- 4. Calm sounds -->
@@ -768,6 +793,7 @@
             <span class="character-option-text">
               <span class="character-option-name" data-i18n="character.owl">Ollie</span>
               <span class="character-option-tag" data-i18n="character.owlTag">Owl</span>
+              <span class="character-option-lock" data-character-lock="owl" hidden></span>
             </span>
           </button>
           <button type="button" class="character-option" data-character-choice="cat" aria-pressed="false">
@@ -775,6 +801,7 @@
             <span class="character-option-text">
               <span class="character-option-name" data-i18n="character.cat">Mochi</span>
               <span class="character-option-tag" data-i18n="character.catTag">Cat</span>
+              <span class="character-option-lock" data-character-lock="cat" hidden></span>
             </span>
           </button>
         </div>

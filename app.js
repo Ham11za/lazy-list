@@ -80,6 +80,9 @@ const SEASON_PARTICLES = {
   autumn: ["🍂", "🍁", "🍂", "🍃", "🍁", "🍂"],
   winter: ["❄️", "❄️", "•", "❄️", "✦", "❄️"],
 };
+const SEASON_ACCENTS = Object.fromEntries(
+  Object.entries(ACCENT_SEASONS).map(([accent, season]) => [season, accent])
+);
 const LANGUAGES = ["en", "ar", "fr", "pt", "es"];
 // Date / clock locales per language. Arabic dates stay in Arabic while the
 // clock uses Latin digits (ar-u-nu-latn) so the timer and sky stay easy to read.
@@ -137,12 +140,24 @@ const INTRO_VIDEO_POSTERS_WEBP = {
   es: "videos/intro-poster-en.webp",
 };
 
-// Reward shop items, paid for with harvested fruits.
+// Store items: seasons cost apples, premium avatars cost oranges, and the
+// original farm decorations are still paid for with any harvested fruit.
 const SHOP_ITEMS = [
   { id: "lantern", cost: 2, emoji: "🏮" },
   { id: "flag", cost: 4, emoji: "🚩" },
   { id: "tree", cost: 6, emoji: "🌳" },
 ];
+const SEASON_SHOP_ITEMS = [
+  { id: "spring", cost: 3, fruit: "apple", emoji: "🌸" },
+  { id: "summer", cost: 3, fruit: "apple", emoji: "🌻" },
+  { id: "winter", cost: 3, fruit: "apple", emoji: "❄️" },
+  { id: "autumn", cost: 3, fruit: "apple", emoji: "🍂" },
+];
+const AVATAR_SHOP_ITEMS = [
+  { id: "owl", cost: 2, fruit: "orange", emoji: "🦉" },
+  { id: "cat", cost: 2, fruit: "orange", emoji: "🐱" },
+];
+const LOCKED_AVATARS = new Set(AVATAR_SHOP_ITEMS.map((item) => item.id));
 
 // Achievements are checked after every reward action. Each one shows once.
 const ACHIEVEMENTS = [
@@ -806,9 +821,12 @@ const companionBubbleEl = document.getElementById("companion-bubble");
 const appMenu = document.getElementById("app-menu");
 const menuOpenBtn = document.getElementById("menu-open");
 const menuCloseBtn = document.getElementById("menu-close");
-const rewardsModal = document.getElementById("rewards-modal");
-const rewardsOpenBtn = document.getElementById("rewards-open");
-const rewardsCloseBtn = document.getElementById("rewards-close");
+const achievementsModal = document.getElementById("achievements-modal");
+const achievementsOpenBtn = document.getElementById("achievements-open");
+const achievementsCloseBtn = document.getElementById("achievements-close");
+const shopModal = document.getElementById("shop-modal");
+const shopOpenBtn = document.getElementById("shop-open");
+const shopCloseBtn = document.getElementById("shop-close");
 const resetDataBtn = document.getElementById("reset-data");
 
 const boardTabs = document.querySelectorAll(".board-tab");
@@ -1456,16 +1474,35 @@ function readOnboardingStep(value) {
   return step === 2 || step === 3 ? step : 1;
 }
 
+function readUnlocks(raw) {
+  const out = { seasons: [], avatars: [] };
+  if (!raw || typeof raw !== "object") return out;
+  if (Array.isArray(raw.seasons)) {
+    out.seasons = [...new Set(raw.seasons.filter((id) => SEASON_SHOP_ITEMS.some((item) => item.id === id)))];
+  }
+  if (Array.isArray(raw.avatars)) {
+    out.avatars = [...new Set(raw.avatars.filter((id) => AVATAR_SHOP_ITEMS.some((item) => item.id === id)))];
+  }
+  return out;
+}
+
 function normalizeFarm(parsed) {
   if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
     const savedName = typeof parsed.name === "string" ? parsed.name.slice(0, 24) : "";
     const onboarded = Boolean(parsed.onboarded);
+    const unlocks = readUnlocks(parsed.unlocks);
+    let character = CHARACTERS.includes(parsed.character) ? parsed.character : DEFAULT_CHARACTER;
+    // Owls and cats are premium avatars: an old save that used one before the
+    // store existed goes back to Milo until the avatar is unlocked.
+    if (LOCKED_AVATARS.has(character) && !unlocks.avatars.includes(character)) {
+      character = DEFAULT_CHARACTER;
+    }
     return {
       name: isDefaultFarmName(savedName) ? "" : savedName,
       sound: typeof parsed.sound === "string" && parsed.sound in SOUND_TRACKS ? parsed.sound : null,
       soundOn: parsed.soundOn !== false, // sound is on by default once chosen
       // Older farms have no saved character: fall back to Milo (male).
-      character: CHARACTERS.includes(parsed.character) ? parsed.character : DEFAULT_CHARACTER,
+      character,
       onboarded,
       // Remember how far the visitor got in onboarding so a reload resumes there.
       onboardingStep: onboarded ? 1 : readOnboardingStep(parsed.onboardingStep),
@@ -1480,6 +1517,7 @@ function normalizeFarm(parsed) {
       decor: Array.isArray(parsed.decor)
         ? parsed.decor.filter((id) => SHOP_ITEMS.some((item) => item.id === id))
         : [],
+      unlocks,
     };
   }
   return {
@@ -1494,6 +1532,7 @@ function normalizeFarm(parsed) {
     streak: freshStreak(),
     wateredOn: null,
     decor: [],
+    unlocks: readUnlocks(null),
   };
 }
 
@@ -1519,12 +1558,13 @@ function saveFarm() {
 
 // ---- Cloud farm backup (one latest snapshot per account) ----
 // Debounced so a burst of farm updates only sends one request. Only harvested
-// crops, plants, streak and decorations are stored; no secrets are included.
+// crops, plants, streak, decorations and unlocks are stored; no secrets are included.
 function farmHasLocalProgress() {
   if (!farm) return false;
   if (farm.onboarded || farm.name || totalFruits() > 0) return true;
   if (PLANT_TYPES.some((type) => toSafeCount(farm.plants[type]) > 0)) return true;
   if (farm.streak && (toSafeCount(farm.streak.totalMinutes) > 0 || toSafeCount(farm.streak.best) > 0)) return true;
+  if (farm.unlocks && (farm.unlocks.seasons.length > 0 || farm.unlocks.avatars.length > 0)) return true;
   return Array.isArray(farm.decor) && farm.decor.length > 0;
 }
 
@@ -1541,6 +1581,7 @@ function farmBackupPayload() {
     streak: farm.streak,
     wateredOn: farm.wateredOn,
     decor: farm.decor,
+    unlocks: farm.unlocks,
   };
 }
 
@@ -1572,6 +1613,7 @@ function applyFarmToLocal(nextFarm) {
   renderCharacter();
   renderStreak();
   renderWater();
+  applyAccent();
   renderShop();
   renderDecor();
   renderStats();
@@ -1754,6 +1796,7 @@ function importAllData(text) {
   render();
   renderFarm();
   renderCharacter();
+  applyAccent();
   renderStreak();
   renderWater();
   renderShop();
@@ -2112,53 +2155,141 @@ function consumeFruits(cost) {
   }
 }
 
+function isSeasonUnlocked(seasonId) {
+  return Boolean(farm && farm.unlocks && farm.unlocks.seasons.includes(seasonId));
+}
+
+function isAvatarUnlocked(character) {
+  if (!LOCKED_AVATARS.has(character)) return true;
+  return Boolean(farm && farm.unlocks && farm.unlocks.avatars.includes(character));
+}
+
+function resolvedAccent() {
+  const wanted = ACCENT_MODES.includes(settings.accent) ? settings.accent : "violet";
+  const season = ACCENT_SEASONS[wanted] || "spring";
+  return isSeasonUnlocked(season) ? wanted : "violet";
+}
+
+function shopEntry(id) {
+  const groups = [
+    { kind: "season", titleKey: "shop.seasons", items: SEASON_SHOP_ITEMS },
+    { kind: "avatar", titleKey: "shop.avatars", items: AVATAR_SHOP_ITEMS },
+    { kind: "decor", titleKey: "shop.decor", items: SHOP_ITEMS },
+  ];
+  for (const group of groups) {
+    const item = group.items.find((entry) => entry.id === id);
+    if (item) return { kind: group.kind, item };
+  }
+  return null;
+}
+
+function isShopEntryOwned(kind, item) {
+  if (kind === "season") return isSeasonUnlocked(item.id);
+  if (kind === "avatar") return isAvatarUnlocked(item.id);
+  return Array.isArray(farm.decor) && farm.decor.includes(item.id);
+}
+
+function shopEntryName(kind, item) {
+  if (kind === "season") return t(`season.${item.id}`);
+  if (kind === "avatar") return t(`character.${item.id}`);
+  return t(`shop.item.${item.id}`);
+}
+
 function renderShop() {
   if (!shopItemsEl) return;
   const fruits = totalFruits();
-  const items = SHOP_ITEMS.map((item) => {
-    const owned = Array.isArray(farm.decor) && farm.decor.includes(item.id);
-    const canBuy = !owned && fruits >= item.cost;
-    const row = document.createElement("div");
-    row.className = "shop-item" + (owned ? " is-owned" : "");
-    row.dataset.shopItem = item.id;
-    const emoji = document.createElement("span");
-    emoji.className = "shop-emoji";
-    emoji.setAttribute("aria-hidden", "true");
-    emoji.textContent = item.emoji;
-    const body = document.createElement("span");
-    body.className = "shop-body";
-    const name = document.createElement("strong");
-    name.textContent = t(`shop.item.${item.id}`);
-    const cost = document.createElement("span");
-    cost.textContent = owned ? t("shop.owned") : t("shop.cost", { cost: item.cost });
-    body.append(name, cost);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "shop-buy-btn";
-    btn.dataset.shopBuy = item.id;
-    btn.disabled = owned || !canBuy;
-    btn.textContent = owned ? t("shop.owned") : t("shop.buy", { cost: item.cost });
-    row.append(emoji, body, btn);
-    return row;
+  const groups = [
+    { kind: "season", titleKey: "shop.seasons", items: SEASON_SHOP_ITEMS },
+    { kind: "avatar", titleKey: "shop.avatars", items: AVATAR_SHOP_ITEMS },
+    { kind: "decor", titleKey: "shop.decor", items: SHOP_ITEMS },
+  ];
+  const sections = groups.map((group) => {
+    const section = document.createElement("section");
+    section.className = "shop-group";
+    section.dataset.shopGroup = group.kind;
+    const heading = document.createElement("h4");
+    heading.className = "shop-group-title";
+    heading.textContent = t(group.titleKey);
+    const items = group.items.map((item) => {
+      const owned = isShopEntryOwned(group.kind, item);
+      const have = group.kind === "decor" ? fruits : toSafeCount(farm.fruits[item.fruit]);
+      const canBuy = !owned && have >= item.cost;
+      const row = document.createElement("div");
+      row.className = "shop-item" + (owned ? " is-owned" : group.kind === "decor" ? "" : " is-locked");
+      row.dataset.shopItem = item.id;
+      const emoji = document.createElement("span");
+      emoji.className = "shop-emoji";
+      emoji.setAttribute("aria-hidden", "true");
+      emoji.textContent = item.emoji;
+      const body = document.createElement("span");
+      body.className = "shop-body";
+      const name = document.createElement("strong");
+      name.textContent = shopEntryName(group.kind, item);
+      const cost = document.createElement("span");
+      if (owned) cost.textContent = t("shop.owned");
+      else if (group.kind === "season") cost.textContent = t("shop.lockedApples", { cost: item.cost });
+      else if (group.kind === "avatar") cost.textContent = t("shop.lockedOranges", { cost: item.cost });
+      else cost.textContent = t("shop.cost", { cost: item.cost });
+      body.append(name, cost);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shop-buy-btn";
+      btn.dataset.shopBuy = item.id;
+      btn.disabled = owned || !canBuy;
+      if (owned) btn.textContent = t("shop.owned");
+      else if (group.kind === "season") btn.textContent = t("shop.buyApples", { cost: item.cost });
+      else if (group.kind === "avatar") btn.textContent = t("shop.buyOranges", { cost: item.cost });
+      else btn.textContent = t("shop.buy", { cost: item.cost });
+      row.append(emoji, body, btn);
+      return row;
+    });
+    section.append(heading, ...items);
+    return section;
   });
-  shopItemsEl.replaceChildren(...items);
+  shopItemsEl.replaceChildren(...sections);
 }
 
 function buyShopItem(id) {
-  const item = SHOP_ITEMS.find((entry) => entry.id === id);
-  if (!item) return;
-  if (!Array.isArray(farm.decor)) farm.decor = [];
-  if (farm.decor.includes(id)) return;
-  if (totalFruits() < item.cost) {
-    showToast(t("shop.notEnough"));
+  const entry = shopEntry(id);
+  if (!entry) return;
+  const { kind, item } = entry;
+  if (isShopEntryOwned(kind, item)) return;
+  if (kind === "decor") {
+    if (!Array.isArray(farm.decor)) farm.decor = [];
+    if (totalFruits() < item.cost) {
+      showToast(t("shop.notEnough"));
+      return;
+    }
+    consumeFruits(item.cost);
+    farm.decor.push(item.id);
+    saveFarm();
+    renderFarm();
+    renderShop();
+    showToast(t("shop.bought", { item: shopEntryName(kind, item) }));
     return;
   }
-  consumeFruits(item.cost);
-  farm.decor.push(id);
-  saveFarm();
-  renderFarm();
+  const have = toSafeCount(farm.fruits[item.fruit]);
+  if (have < item.cost) {
+    showToast(t(kind === "season" ? "shop.notEnoughApples" : "shop.notEnoughOranges"));
+    return;
+  }
+  farm.fruits[item.fruit] = have - item.cost;
+  if (kind === "season") {
+    farm.unlocks.seasons.push(item.id);
+    settings.accent = SEASON_ACCENTS[item.id];
+    saveSettings();
+    saveFarm();
+    applyAccent();
+    renderFarm();
+  } else {
+    farm.unlocks.avatars.push(item.id);
+    farm.character = item.id;
+    saveFarm();
+    renderCharacter();
+    renderFarm();
+  }
   renderShop();
-  showToast(t("shop.bought", { item: t(`shop.item.${id}`) }));
+  showToast(t("shop.bought", { item: shopEntryName(kind, item) }));
 }
 
 function renderDecor() {
@@ -2569,9 +2700,21 @@ function updateCompanionMood() {
 function renderCharacter() {
   const type = CHARACTERS.includes(farm.character) ? farm.character : DEFAULT_CHARACTER;
   characterChoiceBtns.forEach((btn) => {
-    const active = btn.dataset.characterChoice === type;
+    const choice = btn.dataset.characterChoice;
+    const active = choice === type;
+    const avatarItem = AVATAR_SHOP_ITEMS.find((item) => item.id === choice);
+    const locked = Boolean(avatarItem) && !isAvatarUnlocked(choice);
     btn.classList.toggle("is-selected", active);
+    btn.classList.toggle("is-locked", locked);
+    btn.dataset.locked = String(locked);
     btn.setAttribute("aria-pressed", String(active));
+    const lockEl = btn.querySelector("[data-character-lock]");
+    if (lockEl) {
+      lockEl.hidden = !locked;
+      lockEl.textContent = locked ? `🔒 ${avatarItem.cost} 🍊` : "";
+    }
+    if (locked) btn.title = t("shop.lockedOranges", { cost: avatarItem.cost });
+    else btn.removeAttribute("title");
   });
   if (companionEl) companionEl.dataset.character = type;
   if (companionArtEl) {
@@ -3288,7 +3431,7 @@ function updateFarmSky(date = new Date()) {
 // Each accent colour also changes the farm scene to one of the four seasons:
 // violet = spring, forest = summer, ocean = winter, sunset = autumn.
 function renderSeason() {
-  const accent = ACCENT_MODES.includes(settings.accent) ? settings.accent : "violet";
+  const accent = resolvedAccent();
   const season = ACCENT_SEASONS[accent] || "spring";
   if (farmScene) farmScene.dataset.season = season;
   if (!farmSeasonEl) return;
@@ -3319,12 +3462,25 @@ function renderSeason() {
 }
 
 function applyAccent() {
-  const accent = ACCENT_MODES.includes(settings.accent) ? settings.accent : "violet";
+  const accent = resolvedAccent();
   document.documentElement.dataset.accent = accent;
   accentButtons.forEach((btn) => {
-    const active = btn.dataset.accentOption === accent;
+    const choice = btn.dataset.accentOption;
+    const active = choice === accent;
+    const seasonId = ACCENT_SEASONS[choice] || "spring";
+    const seasonItem = SEASON_SHOP_ITEMS.find((item) => item.id === seasonId);
+    const locked = Boolean(seasonItem) && !isSeasonUnlocked(seasonId);
     btn.classList.toggle("is-active", active);
+    btn.classList.toggle("is-locked", locked);
+    btn.dataset.locked = String(locked);
     btn.setAttribute("aria-pressed", String(active));
+    const lockEl = btn.querySelector("[data-accent-lock]");
+    if (lockEl) {
+      lockEl.hidden = !locked;
+      lockEl.textContent = locked ? `🔒 ${seasonItem.cost} 🍎` : "";
+    }
+    if (locked) btn.title = t("shop.lockedApples", { cost: seasonItem.cost });
+    else btn.removeAttribute("title");
   });
   renderSeason();
 }
@@ -4092,7 +4248,8 @@ function activeOverlay() {
   if (introVideoGate && !introVideoGate.hidden) return introVideoGate;
   if (onboardingEl && !onboardingEl.hidden) return onboardingEl;
   if (appMenu && !appMenu.hidden) return appMenu;
-  if (rewardsModal && !rewardsModal.hidden) return rewardsModal;
+  if (achievementsModal && !achievementsModal.hidden) return achievementsModal;
+  if (shopModal && !shopModal.hidden) return shopModal;
   return null;
 }
 
@@ -4103,7 +4260,8 @@ function hasBlockingOverlay() {
     Boolean(authGate && !authGate.hidden) ||
     Boolean(introVideoGate && !introVideoGate.hidden) ||
     Boolean(onboardingEl && !onboardingEl.hidden) ||
-    Boolean(rewardsModal && !rewardsModal.hidden)
+    Boolean(achievementsModal && !achievementsModal.hidden) ||
+    Boolean(shopModal && !shopModal.hidden)
   );
 }
 
@@ -4120,7 +4278,7 @@ function focusableIn(root) {
 
 function syncModalState() {
   const active = activeOverlay();
-  [topbarEl, timerNotice, mainEl, appMenu, rewardsModal, onboardingEl, languageGate, authGate, introVideoGate].forEach((root) => {
+  [topbarEl, timerNotice, mainEl, appMenu, achievementsModal, shopModal, onboardingEl, languageGate, authGate, introVideoGate].forEach((root) => {
     if (!root) return;
     if (active && root !== active) root.setAttribute("inert", "");
     else root.removeAttribute("inert");
@@ -5496,23 +5654,40 @@ function disarmResetButton() {
   syncResetButton();
 }
 
-function openRewards() {
-  if (!rewardsModal) return;
+function openAchievements() {
+  if (!achievementsModal) return;
   if (hasBlockingOverlay()) return;
-  rewardsModal.hidden = false;
-  if (rewardsOpenBtn) rewardsOpenBtn.setAttribute("aria-expanded", "true");
+  achievementsModal.hidden = false;
+  if (achievementsOpenBtn) achievementsOpenBtn.setAttribute("aria-expanded", "true");
   renderAchievements();
-  renderShop();
   syncModalState();
-  if (rewardsCloseBtn) rewardsCloseBtn.focus();
+  if (achievementsCloseBtn) achievementsCloseBtn.focus();
 }
 
-function closeRewards() {
-  if (!rewardsModal || rewardsModal.hidden) return;
-  rewardsModal.hidden = true;
-  if (rewardsOpenBtn) rewardsOpenBtn.setAttribute("aria-expanded", "false");
+function closeAchievements() {
+  if (!achievementsModal || achievementsModal.hidden) return;
+  achievementsModal.hidden = true;
+  if (achievementsOpenBtn) achievementsOpenBtn.setAttribute("aria-expanded", "false");
   syncModalState();
-  if (rewardsOpenBtn && !hasBlockingOverlay()) rewardsOpenBtn.focus();
+  if (achievementsOpenBtn && !hasBlockingOverlay()) achievementsOpenBtn.focus();
+}
+
+function openShop() {
+  if (!shopModal) return;
+  if (hasBlockingOverlay()) return;
+  shopModal.hidden = false;
+  if (shopOpenBtn) shopOpenBtn.setAttribute("aria-expanded", "true");
+  renderShop();
+  syncModalState();
+  if (shopCloseBtn) shopCloseBtn.focus();
+}
+
+function closeShop() {
+  if (!shopModal || shopModal.hidden) return;
+  shopModal.hidden = true;
+  if (shopOpenBtn) shopOpenBtn.setAttribute("aria-expanded", "false");
+  syncModalState();
+  if (shopOpenBtn && !hasBlockingOverlay()) shopOpenBtn.focus();
 }
 
 function openMenu() {
@@ -5557,7 +5732,8 @@ function resetEverything() {
   stopTimer();
   hideTimerNotice();
   stopAmbient();
-  closeRewards();
+  closeAchievements();
+  closeShop();
   clearHarvestFx();
   if (waterFxTimer) {
     clearTimeout(waterFxTimer);
@@ -5952,7 +6128,17 @@ clearBtn.addEventListener("click", clearCompleted);
 characterChoiceBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     const choice = btn.dataset.characterChoice;
-    if (!CHARACTERS.includes(choice) || farm.character === choice) return;
+    if (!CHARACTERS.includes(choice)) return;
+    if (LOCKED_AVATARS.has(choice) && !isAvatarUnlocked(choice)) {
+      showToast(t("shop.lockedToast", { item: t(`character.${choice}`) }));
+      // Setup happens before the store is available; let the player finish
+      // onboarding first, then unlock the character from the store.
+      if (onboardingEl && !onboardingEl.hidden) return;
+      closeMenu();
+      openShop();
+      return;
+    }
+    if (farm.character === choice) return;
     farm.character = choice;
     saveFarm();
     renderCharacter();
@@ -6086,11 +6272,18 @@ if (appMenu) {
   // Clicking a language or character choice keeps the menu open while the
   // whole app (including the menu itself) updates behind it.
 }
-if (rewardsOpenBtn) rewardsOpenBtn.addEventListener("click", openRewards);
-if (rewardsCloseBtn) rewardsCloseBtn.addEventListener("click", closeRewards);
-if (rewardsModal) {
-  rewardsModal.addEventListener("click", (event) => {
-    if (event.target.closest("[data-rewards-close]") || event.target === rewardsModal) closeRewards();
+if (achievementsOpenBtn) achievementsOpenBtn.addEventListener("click", openAchievements);
+if (achievementsCloseBtn) achievementsCloseBtn.addEventListener("click", closeAchievements);
+if (achievementsModal) {
+  achievementsModal.addEventListener("click", (event) => {
+    if (event.target.closest("[data-achievements-close]") || event.target === achievementsModal) closeAchievements();
+  });
+}
+if (shopOpenBtn) shopOpenBtn.addEventListener("click", openShop);
+if (shopCloseBtn) shopCloseBtn.addEventListener("click", closeShop);
+if (shopModal) {
+  shopModal.addEventListener("click", (event) => {
+    if (event.target.closest("[data-shop-close]") || event.target === shopModal) closeShop();
   });
 }
 // ---- Events: accent, presets, premium UI controls ----
@@ -6098,6 +6291,13 @@ accentButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     const choice = btn.dataset.accentOption;
     if (!ACCENT_MODES.includes(choice)) return;
+    const seasonId = ACCENT_SEASONS[choice] || "spring";
+    if (!isSeasonUnlocked(seasonId)) {
+      showToast(t("shop.lockedToast", { item: t(`season.${seasonId}`) }));
+      closeMenu();
+      openShop();
+      return;
+    }
     settings.accent = choice;
     saveSettings();
     applyAccent();
@@ -6328,8 +6528,12 @@ document.addEventListener("keydown", (event) => {
     }
     return;
   }
-  if (event.key === "Escape" && rewardsModal && !rewardsModal.hidden) {
-    closeRewards();
+  if (event.key === "Escape" && achievementsModal && !achievementsModal.hidden) {
+    closeAchievements();
+    return;
+  }
+  if (event.key === "Escape" && shopModal && !shopModal.hidden) {
+    closeShop();
     return;
   }
   if (event.key === "Escape" && appMenu && !appMenu.hidden) {
