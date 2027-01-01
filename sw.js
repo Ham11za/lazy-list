@@ -19,22 +19,28 @@
  * list. (Content updates are also picked up at runtime by the network-first
  * strategy, but a bump makes every device refresh its offline copy cleanly.)
  */
-const CACHE_VERSION = "3";
+const CACHE_VERSION = "4";
 const CACHE_PREFIX = "lazy-list-shell-";
 const CACHE_NAME = CACHE_PREFIX + "v" + CACHE_VERSION;
 
 const APP_SHELL = [
   "./index.html",
+  "./offline.html",
   "./style.css",
+  "./translations.js",
   "./app.js",
   "./site.webmanifest",
   "./favicon.svg",
   "./favicon.ico",
   "./favicon-16x16.png",
   "./favicon-32x32.png",
+  "./favicon-32x32.webp",
   "./apple-touch-icon.png",
   "./icon-192.png",
+  "./icon-192.webp",
   "./icon-512.png",
+  "./icon-512.webp",
+  "./icon-512.avif",
   "./icon-maskable-512.png",
 ];
 
@@ -45,6 +51,8 @@ const AUDIO_FILES = [
   "./sounds/fire.mp3?v=2",
   "./sounds/8hz.mp3",
   "./sounds/night.mp3",
+  "./sounds/white.mp3",
+  "./sounds/brown.mp3",
 ];
 
 // Paths relative to the service worker scope that bypass the SW completely.
@@ -56,6 +64,8 @@ const ADMIN_ASSETS = new Set([
 ]);
 
 const INDEX_URL = new URL("./index.html", self.location.href).href;
+const OFFLINE_URL = new URL("./offline.html", self.location.href).href;
+const MEDIA_CACHE_NAME = "lazy-list-media-v1";
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const REQUEST_TIMEOUT_MS = 6000;
 
@@ -125,10 +135,26 @@ async function handleNavigate(request, cache) {
     return response;
   } catch {
     if (cachedIndex) return cachedIndex;
+    const offline = await cache.match(OFFLINE_URL);
+    if (offline) return offline;
     return new Response("Offline", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
+  }
+}
+
+async function handleMedia(request) {
+  // Videos are cached only when the user turns on "Keep the intro video
+  // available offline" in the menu. Otherwise they go straight to the network.
+  const media = await caches.open(MEDIA_CACHE_NAME);
+  const cached = await media.match(request, { ignoreSearch: true });
+  if (isOffline()) return cached || fetch(request);
+  try {
+    return await fetchWithTimeout(request);
+  } catch (err) {
+    if (cached) return cached;
+    throw err;
   }
 }
 
@@ -169,8 +195,12 @@ self.addEventListener("fetch", (event) => {
   // offline navigation to admin.html must not be answered with index.html.
   const scopeRelative = url.pathname.slice(SCOPE_PATH.length);
   if (ADMIN_ASSETS.has(scopeRelative)) return;
-  // Intro videos are intentionally not cached by the app shell.
-  if (scopeRelative.startsWith("videos/")) return;
+  // Intro videos use the optional media cache (filled by the app only when
+  // offline caching is enabled), never the app shell cache.
+  if (scopeRelative.startsWith("videos/")) {
+    event.respondWith(handleMedia(request));
+    return;
+  }
 
   event.respondWith(
     (async () => {
@@ -179,4 +209,20 @@ self.addEventListener("fetch", (event) => {
       return handleAsset(request, cache);
     })()
   );
+});
+
+// Background Sync: when the browser wakes the worker after connectivity comes
+// back, ask any open tab to flush queued focus sessions through the API.
+self.addEventListener("sync", (event) => {
+  if (event.tag !== "sync-pending") return;
+  event.waitUntil(
+    (async () => {
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      clients.forEach((client) => client.postMessage({ type: "sync-pending" }));
+    })()
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });

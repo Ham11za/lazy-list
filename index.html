@@ -11,9 +11,11 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="favicon-32x32.webp" type="image/webp" sizes="32x32" />
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://lazy-list-api.itismehamza65232.workers.dev" crossorigin />
   <script>
     // Set theme + language before the page paints so night visitors don't see a
     // white flash and Arabic visitors don't see the layout flip after loading.
@@ -21,12 +23,14 @@
     (function () {
       try {
         var saved = JSON.parse(localStorage.getItem("lazy-list-settings") || "{}");
-        var mode = ["auto", "day", "night"].indexOf(saved.themeMode) !== -1 ? saved.themeMode : "auto";
+        var mode = ["auto", "day", "night", "sepia", "rose"].indexOf(saved.themeMode) !== -1 ? saved.themeMode : "auto";
         var hour = new Date().getHours();
         var light = mode === "day" || (mode === "auto" && hour >= 6 && hour < 18);
-        var lang = ["en", "ar", "fr", "pt"].indexOf(saved.lang) !== -1 ? saved.lang : "en";
+        var lang = ["en", "ar", "fr", "pt", "es"].indexOf(saved.lang) !== -1 ? saved.lang : "en";
+        var accent = ["violet", "forest", "ocean", "sunset"].indexOf(saved.accent) !== -1 ? saved.accent : "violet";
         var root = document.documentElement;
         root.dataset.theme = light ? "light" : "dark";
+        root.dataset.accent = accent;
         root.lang = lang;
         root.dir = lang === "ar" ? "rtl" : "ltr";
         var meta = document.querySelector('meta[name="theme-color"]');
@@ -43,6 +47,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#task-input" data-i18n="a11y.skip">Skip to tasks</a>
   <!-- ===== Top bar: real local time + menu ===== -->
   <header class="topbar">
     <div
@@ -75,6 +80,15 @@
   <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
     <span class="offline-banner-dot" aria-hidden="true"></span>
     <span data-i18n="offline.message">You're offline — Lazy List still works. Focus sessions will sync when you're back online.</span>
+  </div>
+
+  <!-- Friendly toast for achievements, sync, install and rank updates -->
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Shown when the device clock disagrees with the verified app clock -->
+  <div id="clock-warning" class="clock-warning" role="alert" hidden>
+    <span class="clock-warning-text" data-i18n="clock.warning">Your device date or time looks changed. Rewards follow the app's verified clock, not the device clock.</span>
+    <button type="button" id="clock-warning-close" data-i18n="general.close">Close</button>
   </div>
 
   <!-- Visible alert shown when a focus/break period finishes -->
@@ -184,6 +198,7 @@
         <span class="farm-cloud farm-cloud--one" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--two" aria-hidden="true"></span>
         <span class="farm-cloud farm-cloud--three" aria-hidden="true"></span>
+        <div class="farm-decor" id="farm-decor" aria-hidden="true"></div>
         <div class="farm-companion" id="farm-companion" data-character="male">
           <p class="companion-bubble" id="companion-bubble">Ready when you are!</p>
           <span class="companion-art" id="companion-art" role="img" aria-label="Milo · Boy"></span>
@@ -378,6 +393,7 @@
             <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
             <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
             <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false" lang="pt">Português</button>
+            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false" lang="es">Español</button>
           </div>
         </section>
 
@@ -399,6 +415,20 @@
                 <span class="character-option-tag" data-i18n="character.femaleTag">Girl</span>
               </span>
             </button>
+            <button type="button" class="character-option" data-character-choice="owl" aria-pressed="false">
+              <span class="character-option-art" data-character-art="owl" aria-hidden="true"></span>
+              <span class="character-option-text">
+                <span class="character-option-name" data-i18n="character.owl">Ollie</span>
+                <span class="character-option-tag" data-i18n="character.owlTag">Owl</span>
+              </span>
+            </button>
+            <button type="button" class="character-option" data-character-choice="cat" aria-pressed="false">
+              <span class="character-option-art" data-character-art="cat" aria-hidden="true"></span>
+              <span class="character-option-text">
+                <span class="character-option-name" data-i18n="character.cat">Mochi</span>
+                <span class="character-option-tag" data-i18n="character.catTag">Cat</span>
+              </span>
+            </button>
           </div>
         </section>
 
@@ -409,6 +439,15 @@
             <button type="button" class="theme-btn is-active" data-theme-mode="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
             <button type="button" class="theme-btn" data-theme-mode="day" aria-pressed="false" data-i18n="theme.day">☀️ Day</button>
             <button type="button" class="theme-btn" data-theme-mode="night" aria-pressed="false" data-i18n="theme.night">🌙 Night</button>
+            <button type="button" class="theme-btn" data-theme-mode="sepia" aria-pressed="false" data-i18n="theme.sepia">Sepia</button>
+            <button type="button" class="theme-btn" data-theme-mode="rose" aria-pressed="false" data-i18n="theme.rose">Rose</button>
+          </div>
+          <h3 class="menu-subtitle" data-i18n="accent.title">Accent color</h3>
+          <div class="accent-switch" role="group" data-i18n-aria-label="accent.title" aria-label="Accent color">
+            <button type="button" class="accent-btn is-active" data-accent-option="violet" aria-pressed="true" data-i18n="accent.violet">Violet</button>
+            <button type="button" class="accent-btn" data-accent-option="forest" aria-pressed="false" data-i18n="accent.forest">Forest</button>
+            <button type="button" class="accent-btn" data-accent-option="ocean" aria-pressed="false" data-i18n="accent.ocean">Ocean</button>
+            <button type="button" class="accent-btn" data-accent-option="sunset" aria-pressed="false" data-i18n="accent.sunset">Sunset</button>
           </div>
         </section>
 
@@ -440,6 +479,12 @@
             <button type="button" class="song-btn" data-sound="night">
               <span class="song-emoji">🌙</span><span data-i18n="sound.night">Night</span>
             </button>
+            <button type="button" class="song-btn" data-sound="white">
+              <span class="song-emoji">⚪</span><span data-i18n="sound.white">White noise</span>
+            </button>
+            <button type="button" class="song-btn" data-sound="brown">
+              <span class="song-emoji">🟤</span><span data-i18n="sound.brown">Brown noise</span>
+            </button>
           </div>
           <p class="songs-hint" id="songs-hint" data-i18n="songs.hint">Tap a sound to study with.</p>
           <p class="songs-credits">
@@ -462,6 +507,32 @@
               <span data-i18n="timer.minutes">min</span>
             </label>
           </div>
+
+          <div id="timer-presets" class="timer-presets" role="group" data-i18n-aria-label="timer.presetsLabel" aria-label="Timer presets">
+            <button type="button" class="preset-btn" data-timer-preset="25-5" data-i18n="timer.preset25">25 / 5</button>
+            <button type="button" class="preset-btn" data-timer-preset="50-10" data-i18n="timer.preset50">50 / 10</button>
+            <button type="button" class="preset-btn" data-timer-preset="90-20" data-i18n="timer.preset90">90 / 20</button>
+          </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="menu-section" aria-labelledby="menu-stats-title">
+          <h3 id="menu-stats-title" data-i18n="stats.title">Your stats</h3>
+          <p id="stats-summary" class="menu-note"></p>
+          <div id="stats-chart" class="stats-chart" role="img" data-i18n-aria-label="stats.chartLabel" aria-label="Focus minutes over the last 7 days"></div>
+        </section>
+
+        <!-- Achievements -->
+        <section class="menu-section" aria-labelledby="menu-achievements-title">
+          <h3 id="menu-achievements-title" data-i18n="achievements.title">Achievements</h3>
+          <div id="achievements-list" class="achievements-list"></div>
+        </section>
+
+        <!-- Reward shop -->
+        <section class="menu-section" aria-labelledby="menu-shop-title">
+          <h3 id="menu-shop-title" data-i18n="shop.title">Reward shop</h3>
+          <p class="menu-note" data-i18n="shop.note">Spend harvested fruits to decorate your farm.</p>
+          <div id="shop-items" class="shop-items"></div>
         </section>
 
         <!-- 6. Leaderboard -->
@@ -469,8 +540,29 @@
           <h3 id="menu-board-title"><span aria-hidden="true">🏆</span> <span data-i18n="leaderboard.title">Leaderboard</span></h3>
           <div class="board-tabs" role="group" data-i18n-aria-label="leaderboard.title" aria-label="Leaderboard">
             <button type="button" class="board-tab is-active" data-board-range="week" aria-pressed="true" data-i18n="leaderboard.week">This week</button>
+            <button type="button" class="board-tab" data-board-range="month" aria-pressed="false" data-i18n="leaderboard.month">This month</button>
+            <button type="button" class="board-tab" data-board-range="year" aria-pressed="false" data-i18n="leaderboard.year">This year</button>
             <button type="button" class="board-tab" data-board-range="all" aria-pressed="false" data-i18n="leaderboard.all">All time</button>
           </div>
+          <div class="board-filters">
+            <label class="board-filter-field">
+              <span data-i18n="leaderboard.countryLabel">Country</span>
+              <select id="board-country">
+                <option value="" data-i18n="leaderboard.allCountries">All countries</option>
+              </select>
+            </label>
+            <label class="board-filter-check">
+              <input type="checkbox" id="board-friends-only" />
+              <span data-i18n="leaderboard.friendsOnly">Friends only</span>
+            </label>
+          </div>
+          <div class="friends-manager">
+            <label class="sr-only" for="friend-input" data-i18n="leaderboard.friendName">Friend's username</label>
+            <input id="friend-input" type="text" maxlength="16" autocomplete="off" spellcheck="false" data-i18n-placeholder="leaderboard.friendPlaceholder" placeholder="Add a friend's username" />
+            <button type="button" id="friend-add" class="board-retry" data-i18n="leaderboard.addFriend">Add</button>
+            <div id="friend-list" class="friend-list"></div>
+          </div>
+          <div id="profile-card" class="profile-card" hidden></div>
           <div id="board-list" class="board-list" aria-live="polite"></div>
           <p id="board-me" class="board-me" hidden></p>
           <p class="board-account-note" data-i18n="leaderboard.accountNote">Your username is the name shown on the board.</p>
@@ -484,7 +576,9 @@
           <div class="account-actions">
             <button type="button" id="auth-logout" class="menu-danger-btn account-logout" data-i18n="account.logout">Log out</button>
             <button type="button" id="auth-logout-others" class="menu-secondary-btn account-logout-others" data-i18n="account.logoutOthers">Log out of other devices</button>
+            <button type="button" id="auth-logout-everywhere" class="menu-secondary-btn account-logout-everywhere" data-i18n="account.logoutEverywhere">Log out everywhere</button>
           </div>
+          <p class="menu-note" data-i18n="account.logoutEverywhereHint">Signs out this device and every other device.</p>
           <p id="account-message" class="account-message" role="status" aria-live="polite" hidden></p>
 
           <details id="change-password-panel" class="account-panel">
@@ -528,8 +622,28 @@
                     placeholder="Type it again"
                   />
                 </label>
+                <div id="change-password-strength" class="password-strength" aria-live="polite"></div>
                 <p id="change-password-message" class="account-message" role="alert" hidden></p>
                 <button type="submit" id="change-password-submit" class="menu-secondary-btn account-submit" data-i18n="account.changePasswordBtn">Update password</button>
+              </form>
+            </div>
+          </details>
+
+          <details id="recovery-panel" class="account-panel">
+            <summary data-i18n="account.recovery">Recovery code</summary>
+            <div class="account-panel-body">
+              <p class="menu-note" data-i18n="account.recoveryHint">Save this code somewhere safe. It is the only way to reset your password without being signed in.</p>
+              <p class="recovery-code-row">
+                <code id="recovery-code" class="recovery-code">—</code>
+                <button type="button" id="copy-recovery-btn" class="menu-secondary-btn" data-i18n="account.copyRecovery">Copy</button>
+              </p>
+              <form id="regen-recovery-form" class="account-form" novalidate>
+                <label class="auth-field">
+                  <span data-i18n="auth.passwordLabel">Password</span>
+                  <input id="regen-recovery-password" type="password" maxlength="128" autocomplete="current-password" data-i18n-placeholder="account.passwordPlaceholder" placeholder="Enter your password" />
+                </label>
+                <p id="regen-recovery-message" class="account-message" role="alert" hidden></p>
+                <button type="submit" id="regen-recovery-submit" class="menu-secondary-btn account-submit" data-i18n="account.generateRecovery">Generate a new code</button>
               </form>
             </div>
           </details>
@@ -563,6 +677,14 @@
           <h3 id="menu-intro-title" data-i18n="menu.introTitle">Intro video</h3>
           <p class="menu-note" data-i18n="intro.replayHint">Watch the intro video again anytime.</p>
           <button type="button" id="intro-replay-btn" class="menu-secondary-btn" data-i18n="intro.replay">Watch intro video</button>
+          <label class="menu-check">
+            <input type="checkbox" id="skip-intro-toggle" />
+            <span data-i18n="intro.skipSetting">Allow skipping the intro video on this device</span>
+          </label>
+          <label class="menu-check">
+            <input type="checkbox" id="cache-intro-toggle" />
+            <span data-i18n="intro.cacheSetting">Keep the intro video available offline</span>
+          </label>
         </section>
 
         <!-- 9. Data -->
@@ -570,6 +692,20 @@
           <h3 id="menu-data-title" data-i18n="menu.dataTitle">Your data</h3>
           <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, settings, and sign you out on this device.</p>
           <button type="button" id="reset-data" class="menu-danger-btn" data-armed="false">Reset everything</button>
+          <div class="data-tools">
+            <button type="button" id="export-data-btn" class="menu-secondary-btn" data-i18n="data.export">Export my data</button>
+            <label class="menu-secondary-btn file-pick-btn">
+              <span data-i18n="data.import">Import data</span>
+              <input type="file" id="import-data-input" accept="application/json,.json" hidden />
+            </label>
+            <button type="button" id="restore-farm-btn" class="menu-secondary-btn" data-i18n="data.restoreFarm">Restore cloud farm backup</button>
+            <button type="button" id="install-app-btn" class="menu-secondary-btn" hidden data-i18n="pwa.install">Install app</button>
+          </div>
+          <label class="menu-check">
+            <input type="checkbox" id="notify-toggle" />
+            <span data-i18n="notify.setting">Notify me when a timer finishes</span>
+          </label>
+          <p class="menu-note shortcuts-note" data-i18n="shortcuts.hint">Shortcuts: Space starts or pauses the timer, N focuses the task box.</p>
         </section>
       </div>
     </section>
@@ -596,6 +732,20 @@
             <span class="character-option-text">
               <span class="character-option-name" data-i18n="character.female">Perla</span>
               <span class="character-option-tag" data-i18n="character.femaleTag">Girl</span>
+            </span>
+          </button>
+          <button type="button" class="character-option" data-character-choice="owl" aria-pressed="false">
+            <span class="character-option-art" data-character-art="owl" aria-hidden="true"></span>
+            <span class="character-option-text">
+              <span class="character-option-name" data-i18n="character.owl">Ollie</span>
+              <span class="character-option-tag" data-i18n="character.owlTag">Owl</span>
+            </span>
+          </button>
+          <button type="button" class="character-option" data-character-choice="cat" aria-pressed="false">
+            <span class="character-option-art" data-character-art="cat" aria-hidden="true"></span>
+            <span class="character-option-text">
+              <span class="character-option-name" data-i18n="character.cat">Mochi</span>
+              <span class="character-option-tag" data-i18n="character.catTag">Cat</span>
             </span>
           </button>
         </div>
@@ -639,6 +789,12 @@
           <button type="button" class="sound-choice" data-sound="night">
             <span class="sound-emoji">🌙</span><span data-i18n="sound.night">Night</span>
           </button>
+          <button type="button" class="sound-choice" data-sound="white">
+            <span class="sound-emoji">⚪</span><span data-i18n="sound.white">White noise</span>
+          </button>
+          <button type="button" class="sound-choice" data-sound="brown">
+            <span class="sound-emoji">🟤</span><span data-i18n="sound.brown">Brown noise</span>
+          </button>
         </div>
         <button type="button" id="sound-continue" class="onboarding-btn" hidden data-i18n="general.continue">Continue</button>
       </section>
@@ -659,9 +815,19 @@
             <span class="guide-plant"><span class="guide-emoji" data-plant-icon="banana" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.banana">Banana plant</span></span>
           </div>
           <div class="guide-row">
-            <span class="guide-rule" data-i18n="plant.rule.orange">Focus 40+ min</span>
+            <span class="guide-rule" data-i18n="plant.rule.orange">Focus 40–59 min</span>
             <span class="stage-arrow" aria-hidden="true">→</span>
             <span class="guide-plant"><span class="guide-emoji" data-plant-icon="orange" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.orange">Orange plant</span></span>
+          </div>
+          <div class="guide-row">
+            <span class="guide-rule" data-i18n="plant.rule.cherry">Focus 60–89 min</span>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <span class="guide-plant"><span class="guide-emoji" data-plant-icon="cherry" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.cherry">Cherry plant</span></span>
+          </div>
+          <div class="guide-row">
+            <span class="guide-rule" data-i18n="plant.rule.grape">Focus 90+ min</span>
+            <span class="stage-arrow" aria-hidden="true">→</span>
+            <span class="guide-plant"><span class="guide-emoji" data-plant-icon="grape" data-plant-stage="3" aria-hidden="true"></span><span data-i18n="plant.grape">Grape vine</span></span>
           </div>
         </div>
         <p class="onboarding-copy" data-i18n="step3.grow">Each finished focus session of 10+ min grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!</p>
@@ -677,7 +843,7 @@
       class="onboarding-card lang-card"
       role="dialog"
       aria-modal="true"
-      aria-label="Choose your language · اختر لغتك · Choisissez votre langue · Escolha seu idioma"
+      aria-label="Choose your language · اختر لغتك · Choisissez votre langue · Escolha seu idioma · Elige tu idioma"
     >
       <div class="lang-globe" aria-hidden="true">🌐</div>
       <h2 class="lang-title-en" lang="en" dir="ltr">Choose your language</h2>
@@ -685,12 +851,14 @@
         <span lang="ar" dir="rtl">اختر لغتك</span>
         <span lang="fr" dir="ltr">Choisissez votre langue</span>
         <span lang="pt" dir="ltr">Escolha seu idioma</span>
+        <span lang="es" dir="ltr">Elige tu idioma</span>
       </p>
       <p class="onboarding-copy lang-copy">
         <span lang="en" dir="ltr">You can change it later from the menu.</span><br />
         <span lang="ar" dir="rtl">يمكنك تغييره لاحقًا من القائمة.</span><br />
         <span lang="fr" dir="ltr">Vous pourrez le changer plus tard dans le menu.</span><br />
-        <span lang="pt" dir="ltr">Você pode mudar depois no menu.</span>
+        <span lang="pt" dir="ltr">Você pode mudar depois no menu.</span><br />
+        <span lang="es" dir="ltr">Puedes cambiarlo más tarde desde el menú.</span>
       </p>
       <div class="lang-options">
         <button type="button" class="lang-option" data-gate-lang="en" lang="en" dir="ltr">
@@ -705,6 +873,9 @@
         <button type="button" class="lang-option" data-gate-lang="pt" lang="pt" dir="ltr">
           <span class="lang-option-code">PT</span><span>Português</span>
         </button>
+        <button type="button" class="lang-option" data-gate-lang="es" lang="es" dir="ltr">
+          <span class="lang-option-code">ES</span><span>Español</span>
+        </button>
       </div>
     </div>
   </div>
@@ -718,6 +889,7 @@
       <div class="auth-tabs" role="group" data-i18n-aria-label="auth.tabsLabel" aria-label="Account">
         <button type="button" class="auth-tab is-active" data-auth-mode="signup" aria-pressed="true" data-i18n="auth.signupTab">Create account</button>
         <button type="button" class="auth-tab" data-auth-mode="login" aria-pressed="false" data-i18n="auth.loginTab">Log in</button>
+        <button type="button" class="auth-tab" data-auth-mode="reset" aria-pressed="false" data-i18n="auth.resetTab">Forgot password?</button>
       </div>
       <form id="auth-form" class="auth-form" novalidate>
         <label class="auth-field" for="auth-username">
@@ -758,6 +930,21 @@
             >Show</button>
           </div>
         </div>
+        <div id="auth-password-strength" class="password-strength" aria-live="polite"></div>
+        <div class="auth-field" id="auth-recovery-field" hidden>
+          <label for="auth-recovery" data-i18n="auth.recoveryCodeLabel">Recovery code</label>
+          <input
+            id="auth-recovery"
+            name="recovery-code"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="XXXX-XXXX-XXXX-XXXX"
+            data-i18n-placeholder="auth.recoveryPlaceholder"
+          />
+        </div>
         <div class="auth-field" id="auth-confirm-field">
           <label for="auth-confirm" data-i18n="auth.confirmPasswordLabel">Confirm password</label>
           <input
@@ -791,7 +978,7 @@
           playsinline
           preload="metadata"
           controls
-          poster="videos/intro-poster-en.jpg"
+          poster="videos/intro-poster-en.webp"
           data-i18n-aria-label="intro.videoLabel"
           aria-label="Lazy List intro video"
         >
@@ -800,6 +987,11 @@
       </div>
       <p id="intro-video-status" class="intro-video-status" role="status" aria-live="polite"></p>
       <p id="intro-video-error" class="auth-error" role="alert" hidden></p>
+      <div class="intro-video-tools">
+        <button type="button" id="intro-mute" class="intro-tool-btn" aria-pressed="false" data-i18n="intro.mute">Mute</button>
+        <button type="button" id="intro-captions" class="intro-tool-btn" aria-pressed="false" data-i18n="intro.captions">Captions</button>
+        <button type="button" id="intro-video-skip" class="intro-tool-btn" hidden data-i18n="intro.skip">Skip video</button>
+      </div>
       <div class="intro-video-actions">
         <button type="button" id="intro-video-retry" class="menu-secondary-btn intro-video-retry" hidden data-i18n="intro.retry">Try again</button>
         <button type="button" id="intro-video-continue" class="onboarding-btn intro-video-continue" disabled data-i18n="intro.continue">Continue</button>
@@ -808,6 +1000,7 @@
     </div>
   </div>
 
+  <script src="translations.js"></script>
   <script src="app.js"></script>
 
   <!-- Visitor counter (GoatCounter) — stats at https://peter123.goatcounter.com -->

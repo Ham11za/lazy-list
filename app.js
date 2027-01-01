@@ -8,960 +8,8 @@
 // app ships with Arabic, French and Portuguese (Brazil). `t("key")` returns the
 // text for the active language.
 
-const TRANSLATIONS = {
-  en: {
-    "app.title": "Lazy List — To-Do",
-    "app.subtitle": "Get it out of your head.",
-    "topbar.skyTitle": "Auto follows your real local time: day 6:00–18:00, night after that",
-    "topbar.appearance": "Appearance",
-    "lang.label": "Language",
-    "theme.auto": "Auto",
-    "theme.day": "☀️ Day",
-    "theme.night": "🌙 Night",
-    "tasks.newLabel": "New task",
-    "tasks.placeholder": "What needs doing?",
-    "tasks.dueLabel": "Due date",
-    "tasks.dueTitle": "Pick a date for this upcoming task",
-    "tasks.add": "Add",
-    "tasks.placeholderUpcoming": "What's coming up?",
-    "tasks.placeholderDelayed": "Add a task for today…",
-    "tasks.dateRequired": "Pick a date for this upcoming task.",
-    "tasks.dateFuture": "Upcoming tasks need a date after today.",
-    "topics.label": "Task sections",
-    "topic.today": "Today",
-    "topic.upcoming": "Upcoming",
-    "topic.delayed": "Delayed",
-    "todayTabs.label": "Today tasks",
-    "today.active": "Active",
-    "today.done": "Done",
-    "tasks.clear": "Clear completed",
-    "task.edit": "edit",
-    "empty.initial": "Nothing here yet — add your first task above.",
-    "empty.active": "No active tasks for today. Nice work!",
-    "empty.done": "Nothing completed yet.",
-    "empty.upcoming": "No upcoming tasks yet — add one with a date above.",
-    "empty.delayed": "Nothing delayed — you're all caught up!",
-    "count.done": "{done} of {total} done",
-    "farm.defaultName": "My Farm",
-    "farm.hint": "Finish a focus timer to grow real plants: 10–19 min → apple, 20–39 min → banana, 40+ min → orange. 10 sessions = harvest!",
-    "farm.harvestCount": "Fruits: {n}",
-    "farm.boardTitle": "Plant development",
-    "farm.next": "Focus {minutes} min → {plant}",
-    "farm.nextNone": "Focus {minutes} min → no plant (needs 10+ min)",
-    "farm.basket": "Fruits kept on your farm",
-    "farm.basketItem": "{fruit}: {n}",
-    "plant.apple": "Apple plant",
-    "plant.banana": "Banana plant",
-    "plant.orange": "Orange plant",
-    "plant.short.apple": "Apple",
-    "plant.short.banana": "Banana",
-    "plant.short.orange": "Orange",
-    "plant.rule.apple": "Focus 10–19 min",
-    "plant.rule.banana": "Focus 20–39 min",
-    "plant.rule.orange": "Focus 40+ min",
-    "plant.empty": "Empty plot",
-    "plant.level1": "Level 1 · Sprout",
-    "plant.level2": "Level 2 · Growing",
-    "plant.level3": "Level 3 · Almost ripe",
-    "plant.reward": "At 10/10 → {fruit}",
-    "plant.harvested": "Harvested · in your basket",
-    "plant.progress": "{plant} growth",
-    "fruit.apple": "apple",
-    "fruit.banana": "banana",
-    "fruit.orange": "orange",
-    "timer.title": "Study Timer",
-    "timer.modesLabel": "Timer mode",
-    "timer.focus": "Focus",
-    "timer.break": "Break",
-    "timer.focusBtn": "Focus {n}",
-    "timer.breakBtn": "Break {n}",
-    "timer.start": "Start",
-    "timer.pause": "Pause",
-    "timer.reset": "Reset",
-    "timer.durationLabel": "Timer length in minutes",
-    "timer.focusMinutesAria": "Focus minutes",
-    "timer.breakMinutesAria": "Break minutes",
-    "timer.minutes": "min",
-    "timer.focusDoneTitle": "Focus session complete!",
-    "timer.breakStarted": "Break time started automatically — {minutes} min. Stretch and relax.",
-    "timer.breakDoneTitle": "Break is over!",
-    "timer.cycleDone": "Timer stopped — press Start for a new cycle.",
-    "timer.noticeDismiss": "Dismiss notification",
-    "timer.farmGrow": "{plant} +1 — now {n}/10",
-    "timer.farmHarvest": "🎉 Harvested! Your {fruit} is saved on the farm.",
-    "timer.farmTooShort": "Under 10 min — no plant grew. Try 10 min or more!",
-    "streak.title": "Focus streak",
-    "streak.locked": "Locked",
-    "streak.lockedHint": "Focus 1 hour in total to turn on your streak · {done}/{goal} min",
-    "streak.day": "1 day",
-    "streak.days": "{n} days",
-    "streak.keepToday": "You focused today — keep the flame alive tomorrow!",
-    "streak.keepTomorrow": "Focus today to keep your streak alive.",
-    "streak.broken": "Streak broken — finish a focus session today to start again.",
-    "streak.bestOne": "Best streak: 1 day",
-    "streak.best": "Best streak: {n} days",
-    "streak.aria": "Focus streak progress",
-    "water.title": "Farm pond",
-    "water.lockedHint": "Complete your streak to unlock the water · {done}/{goal} min",
-    "water.readyHint": "Water your plants",
-    "water.wateredToday": "Plants watered today — come back tomorrow",
-    "songs.title": "Calm Sounds",
-    "songs.toggleOn": "🔊 Sound on",
-    "songs.toggleOff": "🔇 Sound off",
-    "songs.hint": "Tap a sound to study with.",
-    "songs.playing": "Now playing: {name}",
-    "songs.credits": "Real recordings · Sound credits",
-    "sound.rain": "Rain",
-    "sound.ocean": "Ocean",
-    "sound.fire": "Flaming Woods",
-    "sound.8hz": "8 Hz",
-    "sound.8hzHint": "8 Hz binaural theta wave — best with headphones",
-    "sound.night": "Night",
-    "onboarding.label": "Farm setup",
-    "onboarding.step1": "Step 1 of 3",
-    "onboarding.step2": "Step 2 of 3",
-    "onboarding.step3": "Step 3 of 3",
-    "step1.title": "Name your farm",
-    "step1.copy": "Welcome to Lazy List! Finish focus timers to grow your farm. What should we call it?",
-    "farmName.placeholder": "e.g. Cedar Grove",
-    "farmName.aria": "Farm name",
-    "general.continue": "Continue",
-    "step2.title": "Pick a calm sound",
-    "step2.copy": "Pick a real sound to study with. You can change it anytime.",
-    "step3.copy": "Finish a focus timer to grow your garden. The focus length decides which plant grows:",
-    "step3.grow": "Each finished focus session of 10+ min grows that plant +1. Fill it to 10/10 and it turns into fruit that stays on your farm!",
-    "step3.extra": "On the right there is a big study timer with your own minutes, five real sounds, and an Auto day/night theme.",
-    "intro.done": "Visit my farm",
-    "meta.overdue": "Overdue · {date}",
-    "meta.dueToday": "Due today",
-    "meta.due": "Due {date}",
-    "sky.autoDay": "Auto · Day",
-    "sky.autoNight": "Auto · Night",
-    "sky.dayMode": "Day mode",
-    "sky.nightMode": "Night mode",
-    "a11y.markDone": "Mark task as done",
-    "a11y.deleteTask": "Delete task",
-    "a11y.editTask": "Edit task",
-    "character.pick": "Choose your character",
-    "character.male": "Milo",
-    "character.female": "Perla",
-    "character.maleTag": "Boy",
-    "character.femaleTag": "Girl",
-    "character.idle": "Ready when you are!",
-    "character.focus": "You've got this!",
-    "character.rest": "Enjoy your break!",
-    "menu.title": "Menu",
-    "menu.open": "Open menu",
-    "menu.close": "Close menu",
-    "menu.timerTitle": "Study timer lengths",
-    "menu.dataTitle": "Your data",
-    "menu.resetHint": "Erase your tasks, farm, settings, and sign you out on this device.",
-    "menu.reset": "Reset everything",
-    "menu.resetConfirm": "Tap again to erase everything",
-    "leaderboard.title": "Leaderboard",
-    "leaderboard.week": "This week",
-    "leaderboard.all": "All time",
-    "leaderboard.accountNote": "Your username is the name shown on the board.",
-    "leaderboard.timeNote": "The daily limit and weekly board reset at 00:00 UTC. Your farm streak follows the app's verified clock; the leaderboard streak uses UTC.",
-    "leaderboard.loading": "Loading…",
-    "leaderboard.error": "Couldn't load the leaderboard. Check your connection and try again.",
-    "leaderboard.errorServer": "The server had a problem loading the leaderboard. Try again in a moment.",
-    "leaderboard.retry": "Try again",
-    "leaderboard.empty": "No one is on the board yet. Be the first!",
-    "leaderboard.anonymous": "Anonymous",
-    "leaderboard.yourRank": "Your rank: #{rank} · {minutes} min",
-    "leaderboard.unranked": "Finish a focus session to join the board.",
-    "leaderboard.minShort": "min",
-    "leaderboard.streakTitle": "Day streak",
-    "account.title": "Account",
-    "account.signedInAs": "Signed in as {name}",
-    "account.logout": "Log out",
-    "account.logoutOthers": "Log out of other devices",
-    "account.logoutOthersBusy": "Signing out…",
-    "account.logoutOthersDone": "Other devices have been signed out.",
-    "account.changePassword": "Change password",
-    "account.changePasswordHint": "Changing your password signs you out on other devices.",
-    "account.currentPassword": "Current password",
-    "account.currentPasswordPlaceholder": "Your current password",
-    "account.newPassword": "New password",
-    "account.confirmNewPassword": "Confirm new password",
-    "account.changePasswordBtn": "Update password",
-    "account.changePasswordBusy": "Updating…",
-    "account.changePasswordDone": "Password changed. Other devices have been signed out.",
-    "account.wrongPassword": "That password is incorrect.",
-    "account.samePassword": "Choose a new password that's different from your current one.",
-    "account.passwordRequired": "Enter your password.",
-    "account.passwordPlaceholder": "Enter your password",
-    "account.deleteAccount": "Delete account",
-    "account.deleteHint": "This permanently deletes your account and focus history on the server. Tasks and farm on this device stay.",
-    "account.deleteAccountBtn": "Delete my account",
-    "account.deleteAccountBusy": "Deleting…",
-    "account.deleted": "Your account was deleted.",
-    "auth.tabsLabel": "Account",
-    "auth.signupTab": "Create account",
-    "auth.loginTab": "Log in",
-    "auth.signupTitle": "Create your account",
-    "auth.loginTitle": "Welcome back",
-    "auth.signupCopy": "Create a free account with a username and password. No email needed.",
-    "auth.loginCopy": "Log in with your username and password to keep going.",
-    "auth.usernameLabel": "Username",
-    "auth.usernamePlaceholder": "e.g. Perla",
-    "auth.usernameHint": "2–16 characters. This is the name shown on the leaderboard.",
-    "auth.passwordLabel": "Password",
-    "auth.passwordPlaceholder": "At least 6 characters",
-    "auth.confirmPasswordLabel": "Confirm password",
-    "auth.confirmPasswordPlaceholder": "Type it again",
-    "auth.showPassword": "Show",
-    "auth.hidePassword": "Hide",
-    "auth.passwordMismatch": "The two passwords don't match.",
-    "auth.signupBtn": "Create account",
-    "auth.loginBtn": "Log in",
-    "auth.signingUp": "Creating account…",
-    "auth.loggingIn": "Logging in…",
-    "auth.usernameInvalid": "Use 2–16 letters or numbers, without links.",
-    "auth.usernameBanned": "That name contains a word that isn't allowed. Try another one.",
-    "auth.passwordTooShort": "Password must be at least 6 characters.",
-    "auth.usernameTaken": "That username is already taken. Try another one.",
-    "auth.badCredentials": "Wrong username or password.",
-    "auth.sessionExpired": "Your session ended. Please log in again.",
-    "auth.offline": "Couldn't reach the server. Check your connection and try again.",
-    "auth.serverError": "The server had a problem. Please try again in a moment.",
-    "auth.rateLimited": "Too many attempts. Please wait a few minutes and try again.",
-    "auth.dataNote": "Your tasks and farm on this device stay as they are.",
-    "offline.message": "You're offline — Lazy List still works. Focus sessions will sync when you're back online.",
-    "menu.introTitle": "Intro video",
-    "intro.replayHint": "Watch the intro video again anytime.",
-    "intro.replay": "Watch intro video",
-    "intro.kicker": "Welcome",
-    "intro.title": "A quick look at Lazy List",
-    "intro.copy": "Watch this short video to the end to unlock your farm and study timer.",
-    "intro.videoLabel": "Lazy List intro video",
-    "intro.fallback": "Your browser cannot play this video.",
-    "intro.statusRequired": "Watch the video to the end to continue.",
-    "intro.statusWatched": "Video finished — you can continue.",
-    "intro.statusReplay": "You already watched this video — close it anytime.",
-    "intro.loading": "Loading video…",
-    "intro.error": "The video could not be loaded. Check your connection and try again.",
-    "intro.retry": "Try again",
-    "intro.continue": "Continue",
-    "intro.back": "Back to app",
-    "intro.hint": "You only need to watch it once. You can replay it anytime from the menu.",
-  },
-  ar: {
-    "app.title": "Lazy List — المهام",
-    "app.subtitle": "أفرِغ ما في رأسك.",
-    "topbar.skyTitle": "تلقائي يتبع وقت جهازك الحقيقي: النهار من 6:00 إلى 18:00، ثم يبدأ الليل",
-    "topbar.appearance": "المظهر",
-    "lang.label": "اللغة",
-    "theme.auto": "تلقائي",
-    "theme.day": "☀️ نهاري",
-    "theme.night": "🌙 ليلي",
-    "tasks.newLabel": "مهمة جديدة",
-    "tasks.placeholder": "ما الذي تريد إنجازه؟",
-    "tasks.dueLabel": "تاريخ الاستحقاق",
-    "tasks.dueTitle": "اختر تاريخًا لهذه المهمة القادمة",
-    "tasks.add": "إضافة",
-    "tasks.placeholderUpcoming": "ما القادم؟",
-    "tasks.placeholderDelayed": "أضف مهمة لليوم…",
-    "tasks.dateRequired": "اختر تاريخًا لهذه المهمة القادمة.",
-    "tasks.dateFuture": "المهام القادمة تحتاج تاريخًا بعد اليوم.",
-    "topics.label": "أقسام المهام",
-    "topic.today": "اليوم",
-    "topic.upcoming": "قادمة",
-    "topic.delayed": "متأخرة",
-    "todayTabs.label": "مهام اليوم",
-    "today.active": "النشطة",
-    "today.done": "المنجزة",
-    "tasks.clear": "حذف المنجزة",
-    "task.edit": "تعديل",
-    "empty.initial": "لا توجد مهام بعد — أضف أول مهمة بالأعلى.",
-    "empty.active": "لا توجد مهام نشطة لليوم. عمل رائع!",
-    "empty.done": "لم تنجز أي مهمة بعد.",
-    "empty.upcoming": "لا توجد مهام قادمة بعد — أضف مهمة بتاريخ أعلاه.",
-    "empty.delayed": "لا توجد مهام متأخرة — أنجزت كل شيء!",
-    "count.done": "{done} من {total} منجزة",
-    "farm.defaultName": "مزرعتي",
-    "farm.hint": "أنهِ مؤقّت تركيز لتنمو نباتات حقيقية: 10–19 دقيقة → تفاح، 20–39 دقيقة → موز، 40 دقيقة أو أكثر → برتقال. 10 مرات = حصاد!",
-    "farm.harvestCount": "الفواكه: {n}",
-    "farm.boardTitle": "تطوّر النباتات",
-    "farm.next": "تركيز {minutes} دقيقة → {plant}",
-    "farm.nextNone": "تركيز {minutes} دقيقة → بدون نبتة (تحتاج 10 دقائق أو أكثر)",
-    "farm.basket": "الفواكه المحفوظة في مزرعتك",
-    "farm.basketItem": "{fruit}: {n}",
-    "plant.apple": "نبتة تفاح",
-    "plant.banana": "نبتة موز",
-    "plant.orange": "نبتة برتقال",
-    "plant.short.apple": "تفاح",
-    "plant.short.banana": "موز",
-    "plant.short.orange": "برتقال",
-    "plant.rule.apple": "تركيز 10–19 دقيقة",
-    "plant.rule.banana": "تركيز 20–39 دقيقة",
-    "plant.rule.orange": "تركيز 40 دقيقة أو أكثر",
-    "plant.empty": "حوض فارغ",
-    "plant.level1": "المستوى 1 · برعم",
-    "plant.level2": "المستوى 2 · تنمو",
-    "plant.level3": "المستوى 3 · شبه ناضجة",
-    "plant.reward": "عند 10/10 → {fruit}",
-    "plant.harvested": "تم الحصاد · في سلّتك",
-    "plant.progress": "نمو {plant}",
-    "fruit.apple": "تفاحة",
-    "fruit.banana": "موزة",
-    "fruit.orange": "برتقالة",
-    "timer.title": "مؤقّت الدراسة",
-    "timer.modesLabel": "وضع المؤقّت",
-    "timer.focus": "تركيز",
-    "timer.break": "استراحة",
-    "timer.focusBtn": "تركيز {n}",
-    "timer.breakBtn": "استراحة {n}",
-    "timer.start": "ابدأ",
-    "timer.pause": "إيقاف",
-    "timer.reset": "إعادة ضبط",
-    "timer.durationLabel": "مدة المؤقّت بالدقائق",
-    "timer.focusMinutesAria": "دقائق التركيز",
-    "timer.breakMinutesAria": "دقائق الاستراحة",
-    "timer.minutes": "دقيقة",
-    "timer.focusDoneTitle": "انتهى وقت التركيز!",
-    "timer.breakStarted": "بدأ وقت الاستراحة تلقائيًا — {minutes} دقيقة. خد نفسك وارتاح.",
-    "timer.breakDoneTitle": "انتهى وقت الاستراحة!",
-    "timer.cycleDone": "توقّف المؤقّت — اضغط ابدأ لبدء دورة جديدة.",
-    "timer.noticeDismiss": "إغلاق الإشعار",
-    "timer.farmGrow": "{plant} +1 — الآن {n}/10",
-    "timer.farmHarvest": "🎉 حصاد! {fruit} محفوظة في مزرعتك.",
-    "timer.farmTooShort": "أقل من 10 دقائق — لم تنمُ أي نبتة. جرّب 10 دقائق أو أكثر!",
-    "streak.title": "سلسلة التركيز",
-    "streak.locked": "مقفلة",
-    "streak.lockedHint": "ركّز لمدة ساعة كاملة لتشغيل سلسلتك · {done}/{goal} دقيقة",
-    "streak.day": "يوم واحد",
-    "streak.days": "{n} أيام",
-    "streak.keepToday": "ركّزت اليوم — حافظ على السلسلة غدًا!",
-    "streak.keepTomorrow": "ركّز اليوم لتبقى سلسلتك مستمرة.",
-    "streak.broken": "انقطعت السلسلة — أنهِ جلسة تركيز اليوم لتبدأ من جديد.",
-    "streak.bestOne": "أطول سلسلة: يوم واحد",
-    "streak.best": "أطول سلسلة: {n} أيام",
-    "streak.aria": "تقدّم سلسلة التركيز",
-    "water.title": "بركة المزرعة",
-    "water.lockedHint": "أكمل سلسلة التركيز لفتح الماء · {done}/{goal} دقيقة",
-    "water.readyHint": "اسقِ نباتاتك",
-    "water.wateredToday": "سقيت النباتات اليوم — عُد غدًا",
-    "songs.title": "أصوات هادئة",
-    "songs.toggleOn": "🔊 تشغيل الصوت",
-    "songs.toggleOff": "🔇 إيقاف الصوت",
-    "songs.hint": "اضغط على صوت للدراسة معه.",
-    "songs.playing": "يُشغَّل الآن: {name}",
-    "songs.credits": "تسجيلات حقيقية · مصادر الأصوات",
-    "sound.rain": "مطر",
-    "sound.ocean": "محيط",
-    "sound.fire": "حطب مشتعل",
-    "sound.8hz": "8 هرتز",
-    "sound.8hzHint": "موجة ثيتا ثنائية الأذن بتردد 8 هرتز — الأفضل مع سماعات",
-    "sound.night": "ليل",
-    "onboarding.label": "إعداد المزرعة",
-    "onboarding.step1": "الخطوة 1 من 3",
-    "onboarding.step2": "الخطوة 2 من 3",
-    "onboarding.step3": "الخطوة 3 من 3",
-    "step1.title": "سمِّ مزرعتك",
-    "step1.copy": "مرحبًا بك في Lazy List! أنهِ مؤقّتات التركيز لتنمو مزرعتك. ماذا نسميها؟",
-    "farmName.placeholder": "مثال: حديقة الأرز",
-    "farmName.aria": "اسم المزرعة",
-    "general.continue": "متابعة",
-    "step2.title": "اختر صوتًا هادئًا",
-    "step2.copy": "اختر صوتًا حقيقيًا للدراسة معه. يمكنك تغييره في أي وقت.",
-    "step3.copy": "أنهِ مؤقّت تركيز لتنمو حديقتك. مدة التركيز هي التي تحدد أي نبتة ستنمو:",
-    "step3.grow": "كل جلسة تركيز منتهية مدتها 10 دقائق أو أكثر تزيد النبتة +1. أكملها إلى 10/10 فتتحوّل إلى فاكهة تبقى في مزرعتك!",
-    "step3.extra": "على اليمين مؤقّت دراسة كبير بمدد تختارها أنت، وخمسة أصوات حقيقية، ومظهر تلقائي للنهار والليل.",
-    "intro.done": "زيارة مزرعتي",
-    "meta.overdue": "متأخرة · {date}",
-    "meta.dueToday": "مستحقة اليوم",
-    "meta.due": "الاستحقاق {date}",
-    "sky.autoDay": "تلقائي · نهار",
-    "sky.autoNight": "تلقائي · ليل",
-    "sky.dayMode": "الوضع النهاري",
-    "sky.nightMode": "الوضع الليلي",
-    "a11y.markDone": "تحديد المهمة كمنجزة",
-    "a11y.deleteTask": "حذف المهمة",
-    "a11y.editTask": "تعديل المهمة",
-    "character.pick": "اختر شخصيتك",
-    "character.male": "ميلو",
-    "character.female": "بيرلا",
-    "character.maleTag": "ولد",
-    "character.femaleTag": "بنت",
-    "character.idle": "بانتظارك!",
-    "character.focus": "بالتوفيق!",
-    "character.rest": "استراحة سعيدة!",
-    "menu.title": "القائمة",
-    "menu.open": "افتح القائمة",
-    "menu.close": "أغلق القائمة",
-    "menu.timerTitle": "مدة مؤقت الدراسة",
-    "menu.dataTitle": "بياناتك",
-    "menu.resetHint": "امسح مهامك ومزرعتك وإعداداتك وسجّل خروجك من هذا الجهاز.",
-    "menu.reset": "إعادة تعيين كل شيء",
-    "menu.resetConfirm": "اضغط مرة أخرى لمسح كل شيء",
-    "leaderboard.title": "المتصدرون",
-    "leaderboard.week": "هذا الأسبوع",
-    "leaderboard.all": "كل الأوقات",
-    "leaderboard.accountNote": "اسم المستخدم بتاعك هو اللي بيظهر في القائمة.",
-    "leaderboard.timeNote": "الحد اليومي ولوحة الأسبوع بيتصفّروا الساعة 12 بالليل بتوقيت UTC. سلسلة مزرعتك بتتبع ساعة التطبيق الموثوقة، وسلسلة المتصدرين بتستخدم UTC.",
-    "leaderboard.loading": "جارٍ التحميل…",
-    "leaderboard.error": "تعذّر تحميل المتصدرين. تحقق من اتصالك وحاول مرة أخرى.",
-    "leaderboard.errorServer": "حدثت مشكلة في الخادم أثناء تحميل المتصدرين. حاول مرة أخرى بعد قليل.",
-    "leaderboard.retry": "حاول مرة أخرى",
-    "leaderboard.empty": "لا أحد على القائمة بعد. كن الأول!",
-    "leaderboard.anonymous": "مجهول",
-    "leaderboard.yourRank": "ترتيبك: #{rank} · {minutes} دقيقة",
-    "leaderboard.unranked": "أكمل جلسة تركيز لتدخل القائمة.",
-    "leaderboard.minShort": "دقيقة",
-    "leaderboard.streakTitle": "سلسلة الأيام",
-    "account.title": "الحساب",
-    "account.signedInAs": "مسجّل الدخول باسم {name}",
-    "account.logout": "تسجيل الخروج",
-    "account.logoutOthers": "تسجيل الخروج من الأجهزة الأخرى",
-    "account.logoutOthersBusy": "جارٍ تسجيل الخروج…",
-    "account.logoutOthersDone": "تم تسجيل الخروج من الأجهزة الأخرى.",
-    "account.changePassword": "تغيير كلمة المرور",
-    "account.changePasswordHint": "تغيير كلمة المرور هيسجّل خروجك من الأجهزة التانية.",
-    "account.currentPassword": "كلمة المرور الحالية",
-    "account.currentPasswordPlaceholder": "اكتب كلمة المرور الحالية",
-    "account.newPassword": "كلمة المرور الجديدة",
-    "account.confirmNewPassword": "تأكيد كلمة المرور الجديدة",
-    "account.changePasswordBtn": "حدّث كلمة المرور",
-    "account.changePasswordBusy": "جارٍ التحديث…",
-    "account.changePasswordDone": "تم تغيير كلمة المرور، وتم تسجيل الخروج من الأجهزة التانية.",
-    "account.wrongPassword": "كلمة المرور دي غير صحيحة.",
-    "account.samePassword": "اختار كلمة مرور جديدة مختلفة عن الحالية.",
-    "account.passwordRequired": "اكتب كلمة المرور.",
-    "account.passwordPlaceholder": "اكتب كلمة المرور",
-    "account.deleteAccount": "حذف الحساب",
-    "account.deleteHint": "ده هيمسح حسابك وسجل تركيزك على الخادم نهائيًا. المهام والمزرعة على الجهاز ده هتفضل زي ما هي.",
-    "account.deleteAccountBtn": "احذف حسابي",
-    "account.deleteAccountBusy": "جارٍ الحذف…",
-    "account.deleted": "تم حذف حسابك.",
-    "auth.tabsLabel": "الحساب",
-    "auth.signupTab": "إنشاء حساب",
-    "auth.loginTab": "تسجيل الدخول",
-    "auth.signupTitle": "أنشئ حسابك",
-    "auth.loginTitle": "أهلًا بعودتك",
-    "auth.signupCopy": "أنشئ حسابًا مجانيًا باسم مستخدم وكلمة مرور. لا حاجة إلى بريد إلكتروني.",
-    "auth.loginCopy": "سجّل الدخول باسم المستخدم وكلمة المرور للمتابعة.",
-    "auth.usernameLabel": "اسم المستخدم",
-    "auth.usernamePlaceholder": "مثلًا: بيرلا",
-    "auth.usernameHint": "من حرفين إلى 16 حرفًا. هذا هو الاسم الذي يظهر في قائمة المتصدرين.",
-    "auth.passwordLabel": "كلمة المرور",
-    "auth.passwordPlaceholder": "6 أحرف على الأقل",
-    "auth.confirmPasswordLabel": "تأكيد كلمة المرور",
-    "auth.confirmPasswordPlaceholder": "أعد كتابة كلمة المرور",
-    "auth.showPassword": "إظهار",
-    "auth.hidePassword": "إخفاء",
-    "auth.passwordMismatch": "كلمتا المرور غير متطابقتين.",
-    "auth.signupBtn": "إنشاء حساب",
-    "auth.loginBtn": "تسجيل الدخول",
-    "auth.signingUp": "جارٍ إنشاء الحساب…",
-    "auth.loggingIn": "جارٍ تسجيل الدخول…",
-    "auth.usernameInvalid": "استخدم من حرفين إلى 16 حرفًا أو رقمًا، بدون روابط.",
-    "auth.usernameBanned": "الاسم ده فيه كلمة غير مسموحة. جرّب اسمًا آخر.",
-    "auth.passwordTooShort": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
-    "auth.usernameTaken": "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
-    "auth.badCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
-    "auth.sessionExpired": "انتهت جلستك. سجّل الدخول مرة أخرى.",
-    "auth.offline": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
-    "auth.serverError": "حدثت مشكلة في الخادم. حاول مرة أخرى بعد قليل.",
-    "auth.rateLimited": "محاولات كتير جدًا. استنى شوية وحاول مرة أخرى.",
-    "auth.dataNote": "مهامك ومزرعتك على هذا الجهاز ستبقى كما هي.",
-    "offline.message": "أنت غير متصل بالإنترنت — Lazy List شغّال عادي. جلسات التركيز هتتزامن أول ما النت يرجع.",
-    "menu.introTitle": "فيديو التعريف",
-    "intro.replayHint": "أعد مشاهدة فيديو التعريف في أي وقت.",
-    "intro.replay": "مشاهدة فيديو التعريف",
-    "intro.kicker": "مرحبًا",
-    "intro.title": "نظرة سريعة على Lazy List",
-    "intro.copy": "شاهد هذا الفيديو القصير حتى النهاية لفتح مزرعتك ومؤقّت الدراسة.",
-    "intro.videoLabel": "فيديو التعريف بـ Lazy List",
-    "intro.fallback": "متصفحك لا يستطيع تشغيل هذا الفيديو.",
-    "intro.statusRequired": "شاهد الفيديو حتى النهاية للمتابعة.",
-    "intro.statusWatched": "انتهى الفيديو — يمكنك المتابعة.",
-    "intro.statusReplay": "لقد شاهدت هذا الفيديو بالفعل — يمكنك إغلاقه في أي وقت.",
-    "intro.loading": "جارٍ تحميل الفيديو…",
-    "intro.error": "تعذّر تحميل الفيديو. تحقق من اتصالك وحاول مرة أخرى.",
-    "intro.retry": "حاول مرة أخرى",
-    "intro.continue": "متابعة",
-    "intro.back": "العودة إلى التطبيق",
-    "intro.hint": "تحتاج مشاهدته مرة واحدة فقط. يمكنك إعادة تشغيله في أي وقت من القائمة.",
-  },
-  fr: {
-    "app.title": "Lazy List — À faire",
-    "app.subtitle": "Sortez tout de votre tête.",
-    "topbar.skyTitle": "Auto suit votre heure locale : jour de 6:00 à 18:00, nuit ensuite",
-    "topbar.appearance": "Apparence",
-    "lang.label": "Langue",
-    "theme.auto": "Auto",
-    "theme.day": "☀️ Jour",
-    "theme.night": "🌙 Nuit",
-    "tasks.newLabel": "Nouvelle tâche",
-    "tasks.placeholder": "Que faut-il faire ?",
-    "tasks.dueLabel": "Date d'échéance",
-    "tasks.dueTitle": "Choisissez une date pour cette tâche à venir",
-    "tasks.add": "Ajouter",
-    "tasks.placeholderUpcoming": "Qu'est-ce qui arrive bientôt ?",
-    "tasks.placeholderDelayed": "Ajouter une tâche pour aujourd'hui…",
-    "tasks.dateRequired": "Choisissez une date pour cette tâche à venir.",
-    "tasks.dateFuture": "Les tâches à venir doivent avoir une date après aujourd'hui.",
-    "topics.label": "Sections des tâches",
-    "topic.today": "Aujourd'hui",
-    "topic.upcoming": "À venir",
-    "topic.delayed": "En retard",
-    "todayTabs.label": "Tâches d'aujourd'hui",
-    "today.active": "En cours",
-    "today.done": "Terminées",
-    "tasks.clear": "Effacer les terminées",
-    "task.edit": "modifier",
-    "empty.initial": "Rien pour l'instant — ajoutez votre première tâche ci-dessus.",
-    "empty.active": "Aucune tâche active pour aujourd'hui. Beau travail !",
-    "empty.done": "Rien de terminé pour l'instant.",
-    "empty.upcoming": "Aucune tâche à venir — ajoutez-en une avec une date ci-dessus.",
-    "empty.delayed": "Rien en retard — vous êtes à jour !",
-    "count.done": "{done} sur {total} terminées",
-    "farm.defaultName": "Ma ferme",
-    "farm.hint": "Terminez un minuteur de concentration pour faire pousser de vraies plantes : 10–19 min → pommier, 20–39 min → bananier, 40 min et plus → oranger. 10 sessions = récolte !",
-    "farm.harvestCount": "Fruits : {n}",
-    "farm.boardTitle": "Développement des plantes",
-    "farm.next": "Concentration {minutes} min → {plant}",
-    "farm.nextNone": "Concentration {minutes} min → aucune plante (minimum 10 min)",
-    "farm.basket": "Fruits conservés dans votre ferme",
-    "farm.basketItem": "{fruit} : {n}",
-    "plant.apple": "Pommier",
-    "plant.banana": "Bananier",
-    "plant.orange": "Oranger",
-    "plant.short.apple": "Pomme",
-    "plant.short.banana": "Banane",
-    "plant.short.orange": "Orange",
-    "plant.rule.apple": "Concentration 10–19 min",
-    "plant.rule.banana": "Concentration 20–39 min",
-    "plant.rule.orange": "Concentration 40 min et +",
-    "plant.empty": "Emplacement vide",
-    "plant.level1": "Niveau 1 · Pousse",
-    "plant.level2": "Niveau 2 · En croissance",
-    "plant.level3": "Niveau 3 · Presque mûre",
-    "plant.reward": "À 10/10 → {fruit}",
-    "plant.harvested": "Récolté · dans votre panier",
-    "plant.progress": "Croissance : {plant}",
-    "fruit.apple": "pomme",
-    "fruit.banana": "banane",
-    "fruit.orange": "orange",
-    "timer.title": "Minuteur d'étude",
-    "timer.modesLabel": "Mode du minuteur",
-    "timer.focus": "Concentration",
-    "timer.break": "Pause",
-    "timer.focusBtn": "Concentration {n}",
-    "timer.breakBtn": "Pause {n}",
-    "timer.start": "Démarrer",
-    "timer.pause": "Mettre en pause",
-    "timer.reset": "Réinitialiser",
-    "timer.durationLabel": "Durée du minuteur en minutes",
-    "timer.focusMinutesAria": "Minutes de concentration",
-    "timer.breakMinutesAria": "Minutes de pause",
-    "timer.minutes": "min",
-    "timer.focusDoneTitle": "Session de concentration terminée !",
-    "timer.breakStarted": "La pause a commencé automatiquement — {minutes} min. Étirez-vous et détendez-vous.",
-    "timer.breakDoneTitle": "La pause est terminée !",
-    "timer.cycleDone": "Minuteur arrêté — appuyez sur Démarrer pour un nouveau cycle.",
-    "timer.noticeDismiss": "Fermer la notification",
-    "timer.farmGrow": "{plant} +1 — maintenant {n}/10",
-    "timer.farmHarvest": "🎉 Récolte ! Votre {fruit} est conservée dans la ferme.",
-    "timer.farmTooShort": "Moins de 10 min — aucune plante n'a poussé. Essayez 10 min ou plus !",
-    "streak.title": "Série de concentration",
-    "streak.locked": "Verrouillée",
-    "streak.lockedHint": "Concentrez-vous 1 heure au total pour activer votre série · {done}/{goal} min",
-    "streak.day": "1 jour",
-    "streak.days": "{n} jours",
-    "streak.keepToday": "Vous vous êtes concentré aujourd'hui — gardez la flamme demain !",
-    "streak.keepTomorrow": "Concentrez-vous aujourd'hui pour garder votre série.",
-    "streak.broken": "Série interrompue — terminez une session de concentration aujourd'hui pour recommencer.",
-    "streak.bestOne": "Meilleure série : 1 jour",
-    "streak.best": "Meilleure série : {n} jours",
-    "streak.aria": "Progression de la série de concentration",
-    "water.title": "Étang de la ferme",
-    "water.lockedHint": "Terminez votre série pour débloquer l'eau · {done}/{goal} min",
-    "water.readyHint": "Arrosez vos plantes",
-    "water.wateredToday": "Plantes arrosées aujourd'hui — revenez demain",
-    "songs.title": "Sons apaisants",
-    "songs.toggleOn": "🔊 Son activé",
-    "songs.toggleOff": "🔇 Son coupé",
-    "songs.hint": "Touchez un son pour étudier avec.",
-    "songs.playing": "Lecture : {name}",
-    "songs.credits": "Vrais enregistrements · Crédits des sons",
-    "sound.rain": "Pluie",
-    "sound.ocean": "Océan",
-    "sound.fire": "Bois en feu",
-    "sound.8hz": "8 Hz",
-    "sound.8hzHint": "Onde thêta binaurale de 8 Hz — idéale au casque",
-    "sound.night": "Nuit",
-    "onboarding.label": "Configuration de la ferme",
-    "onboarding.step1": "Étape 1 sur 3",
-    "onboarding.step2": "Étape 2 sur 3",
-    "onboarding.step3": "Étape 3 sur 3",
-    "step1.title": "Nommez votre ferme",
-    "step1.copy": "Bienvenue sur Lazy List ! Terminez des minuteurs de concentration pour faire pousser votre ferme. Comment l'appeler ?",
-    "farmName.placeholder": "ex. Bosquet de cèdres",
-    "farmName.aria": "Nom de la ferme",
-    "general.continue": "Continuer",
-    "step2.title": "Choisissez un son apaisant",
-    "step2.copy": "Choisissez un vrai son pour étudier. Vous pouvez le changer à tout moment.",
-    "step3.copy": "Terminez un minuteur de concentration pour faire pousser votre jardin. La durée de concentration décide de la plante :",
-    "step3.grow": "Chaque session de concentration terminée de 10 min ou plus fait pousser cette plante +1. Atteignez 10/10 et elle devient un fruit qui reste dans votre ferme !",
-    "step3.extra": "À droite, un grand minuteur d'étude avec vos propres minutes, cinq vrais sons et un thème Auto jour/nuit.",
-    "intro.done": "Voir ma ferme",
-    "meta.overdue": "En retard · {date}",
-    "meta.dueToday": "Pour aujourd'hui",
-    "meta.due": "Pour le {date}",
-    "sky.autoDay": "Auto · Jour",
-    "sky.autoNight": "Auto · Nuit",
-    "sky.dayMode": "Mode jour",
-    "sky.nightMode": "Mode nuit",
-    "a11y.markDone": "Marquer la tâche comme terminée",
-    "a11y.deleteTask": "Supprimer la tâche",
-    "a11y.editTask": "Modifier la tâche",
-    "character.pick": "Choisissez votre personnage",
-    "character.male": "Milo",
-    "character.female": "Perla",
-    "character.maleTag": "Garçon",
-    "character.femaleTag": "Fille",
-    "character.idle": "Quand vous voulez !",
-    "character.focus": "Vous allez y arriver !",
-    "character.rest": "Profitez de la pause !",
-    "menu.title": "Menu",
-    "menu.open": "Ouvrir le menu",
-    "menu.close": "Fermer le menu",
-    "menu.timerTitle": "Durées du minuteur d'étude",
-    "menu.dataTitle": "Vos données",
-    "menu.resetHint": "Effacez vos tâches, votre ferme, vos réglages et déconnectez-vous sur cet appareil.",
-    "menu.reset": "Tout réinitialiser",
-    "menu.resetConfirm": "Appuyez encore pour tout effacer",
-    "leaderboard.title": "Classement",
-    "leaderboard.week": "Cette semaine",
-    "leaderboard.all": "Depuis le début",
-    "leaderboard.accountNote": "Votre nom d'utilisateur est le nom affiché au classement.",
-    "leaderboard.timeNote": "La limite quotidienne et le classement hebdomadaire se réinitialisent à 00:00 UTC. Votre série de ferme suit l'horloge vérifiée de l'application ; la série du classement utilise UTC.",
-    "leaderboard.loading": "Chargement…",
-    "leaderboard.error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
-    "leaderboard.errorServer": "Le serveur n'a pas pu charger le classement. Réessayez dans un instant.",
-    "leaderboard.retry": "Réessayer",
-    "leaderboard.empty": "Personne n'est encore au classement. Soyez le premier !",
-    "leaderboard.anonymous": "Anonyme",
-    "leaderboard.yourRank": "Votre rang : #{rank} · {minutes} min",
-    "leaderboard.unranked": "Terminez une session de concentration pour rejoindre le classement.",
-    "leaderboard.minShort": "min",
-    "leaderboard.streakTitle": "Série de jours",
-    "account.title": "Compte",
-    "account.signedInAs": "Connecté en tant que {name}",
-    "account.logout": "Se déconnecter",
-    "account.logoutOthers": "Déconnecter les autres appareils",
-    "account.logoutOthersBusy": "Déconnexion…",
-    "account.logoutOthersDone": "Les autres appareils ont été déconnectés.",
-    "account.changePassword": "Changer le mot de passe",
-    "account.changePasswordHint": "Changer votre mot de passe vous déconnecte des autres appareils.",
-    "account.currentPassword": "Mot de passe actuel",
-    "account.currentPasswordPlaceholder": "Votre mot de passe actuel",
-    "account.newPassword": "Nouveau mot de passe",
-    "account.confirmNewPassword": "Confirmer le nouveau mot de passe",
-    "account.changePasswordBtn": "Mettre à jour le mot de passe",
-    "account.changePasswordBusy": "Mise à jour…",
-    "account.changePasswordDone": "Mot de passe modifié. Les autres appareils ont été déconnectés.",
-    "account.wrongPassword": "Ce mot de passe est incorrect.",
-    "account.samePassword": "Choisissez un nouveau mot de passe différent de l'actuel.",
-    "account.passwordRequired": "Saisissez votre mot de passe.",
-    "account.passwordPlaceholder": "Saisissez votre mot de passe",
-    "account.deleteAccount": "Supprimer le compte",
-    "account.deleteHint": "Cela supprime définitivement votre compte et votre historique de concentration sur le serveur. Les tâches et la ferme sur cet appareil restent.",
-    "account.deleteAccountBtn": "Supprimer mon compte",
-    "account.deleteAccountBusy": "Suppression…",
-    "account.deleted": "Votre compte a été supprimé.",
-    "auth.tabsLabel": "Compte",
-    "auth.signupTab": "Créer un compte",
-    "auth.loginTab": "Se connecter",
-    "auth.signupTitle": "Créez votre compte",
-    "auth.loginTitle": "Bon retour",
-    "auth.signupCopy": "Créez un compte gratuit avec un nom d'utilisateur et un mot de passe. Aucun e-mail requis.",
-    "auth.loginCopy": "Connectez-vous avec votre nom d'utilisateur et votre mot de passe pour continuer.",
-    "auth.usernameLabel": "Nom d'utilisateur",
-    "auth.usernamePlaceholder": "ex. Perla",
-    "auth.usernameHint": "2 à 16 caractères. C'est le nom affiché au classement.",
-    "auth.passwordLabel": "Mot de passe",
-    "auth.passwordPlaceholder": "Au moins 6 caractères",
-    "auth.confirmPasswordLabel": "Confirmer le mot de passe",
-    "auth.confirmPasswordPlaceholder": "Retapez-le",
-    "auth.showPassword": "Afficher",
-    "auth.hidePassword": "Masquer",
-    "auth.passwordMismatch": "Les deux mots de passe ne correspondent pas.",
-    "auth.signupBtn": "Créer un compte",
-    "auth.loginBtn": "Se connecter",
-    "auth.signingUp": "Création du compte…",
-    "auth.loggingIn": "Connexion…",
-    "auth.usernameInvalid": "Utilisez 2 à 16 lettres ou chiffres, sans liens.",
-    "auth.usernameBanned": "Ce nom contient un mot qui n'est pas autorisé. Essayez-en un autre.",
-    "auth.passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
-    "auth.usernameTaken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
-    "auth.badCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
-    "auth.sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
-    "auth.offline": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
-    "auth.serverError": "Le serveur a rencontré un problème. Réessayez dans un instant.",
-    "auth.rateLimited": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
-    "auth.dataNote": "Vos tâches et votre ferme sur cet appareil restent intactes.",
-    "offline.message": "Vous êtes hors ligne — Lazy List fonctionne quand même. Les sessions de concentration seront synchronisées dès votre retour en ligne.",
-    "menu.introTitle": "Vidéo de présentation",
-    "intro.replayHint": "Revoyez la vidéo de présentation à tout moment.",
-    "intro.replay": "Revoir la vidéo de présentation",
-    "intro.kicker": "Bienvenue",
-    "intro.title": "Un aperçu de Lazy List",
-    "intro.copy": "Regardez cette courte vidéo jusqu'à la fin pour débloquer votre ferme et votre minuteur d'étude.",
-    "intro.videoLabel": "Vidéo de présentation de Lazy List",
-    "intro.fallback": "Votre navigateur ne peut pas lire cette vidéo.",
-    "intro.statusRequired": "Regardez la vidéo jusqu'à la fin pour continuer.",
-    "intro.statusWatched": "Vidéo terminée — vous pouvez continuer.",
-    "intro.statusReplay": "Vous avez déjà regardé cette vidéo — fermez-la quand vous voulez.",
-    "intro.loading": "Chargement de la vidéo…",
-    "intro.error": "Impossible de charger la vidéo. Vérifiez votre connexion et réessayez.",
-    "intro.retry": "Réessayer",
-    "intro.continue": "Continuer",
-    "intro.back": "Retour à l'application",
-    "intro.hint": "Vous ne devez le regarder qu'une seule fois. Vous pouvez le revoir à tout moment depuis le menu.",
-  },
-  pt: {
-    "app.title": "Lazy List — Tarefas",
-    "app.subtitle": "Tire tudo da cabeça.",
-    "topbar.skyTitle": "Auto segue sua hora local: dia das 6:00 às 18:00, noite depois disso",
-    "topbar.appearance": "Aparência",
-    "lang.label": "Idioma",
-    "theme.auto": "Auto",
-    "theme.day": "☀️ Dia",
-    "theme.night": "🌙 Noite",
-    "tasks.newLabel": "Nova tarefa",
-    "tasks.placeholder": "O que precisa ser feito?",
-    "tasks.dueLabel": "Prazo",
-    "tasks.dueTitle": "Escolha uma data para esta tarefa futura",
-    "tasks.add": "Adicionar",
-    "tasks.placeholderUpcoming": "O que vem por aí?",
-    "tasks.placeholderDelayed": "Adicione uma tarefa para hoje…",
-    "tasks.dateRequired": "Escolha uma data para esta tarefa futura.",
-    "tasks.dateFuture": "Tarefas futuras precisam de uma data depois de hoje.",
-    "topics.label": "Seções de tarefas",
-    "topic.today": "Hoje",
-    "topic.upcoming": "Próximas",
-    "topic.delayed": "Atrasadas",
-    "todayTabs.label": "Tarefas de hoje",
-    "today.active": "Ativas",
-    "today.done": "Concluídas",
-    "tasks.clear": "Limpar concluídas",
-    "task.edit": "editar",
-    "empty.initial": "Nada aqui ainda — adicione sua primeira tarefa acima.",
-    "empty.active": "Nenhuma tarefa ativa para hoje. Bom trabalho!",
-    "empty.done": "Nada concluído ainda.",
-    "empty.upcoming": "Nenhuma tarefa futura ainda — adicione uma com data acima.",
-    "empty.delayed": "Nada atrasado — você está em dia!",
-    "count.done": "{done} de {total} concluídas",
-    "farm.defaultName": "Minha Fazenda",
-    "farm.hint": "Conclua um timer de foco para cultivar plantas de verdade: 10–19 min → macieira, 20–39 min → bananeira, 40+ min → laranjeira. 10 sessões = colheita!",
-    "farm.harvestCount": "Frutas: {n}",
-    "farm.boardTitle": "Desenvolvimento das plantas",
-    "farm.next": "Foco {minutes} min → {plant}",
-    "farm.nextNone": "Foco {minutes} min → sem planta (precisa de 10+ min)",
-    "farm.basket": "Frutas guardadas na sua fazenda",
-    "farm.basketItem": "{fruit}: {n}",
-    "plant.apple": "Macieira",
-    "plant.banana": "Bananeira",
-    "plant.orange": "Laranjeira",
-    "plant.short.apple": "Maçã",
-    "plant.short.banana": "Banana",
-    "plant.short.orange": "Laranja",
-    "plant.rule.apple": "Foco 10–19 min",
-    "plant.rule.banana": "Foco 20–39 min",
-    "plant.rule.orange": "Foco 40+ min",
-    "plant.empty": "Canteiro vazio",
-    "plant.level1": "Nível 1 · Broto",
-    "plant.level2": "Nível 2 · Crescendo",
-    "plant.level3": "Nível 3 · Quase madura",
-    "plant.reward": "Em 10/10 → {fruit}",
-    "plant.harvested": "Colhida · na sua cesta",
-    "plant.progress": "Crescimento de {plant}",
-    "fruit.apple": "maçã",
-    "fruit.banana": "banana",
-    "fruit.orange": "laranja",
-    "timer.title": "Timer de Estudos",
-    "timer.modesLabel": "Modo do timer",
-    "timer.focus": "Foco",
-    "timer.break": "Pausa",
-    "timer.focusBtn": "Foco {n}",
-    "timer.breakBtn": "Pausa {n}",
-    "timer.start": "Iniciar",
-    "timer.pause": "Pausar",
-    "timer.reset": "Reiniciar",
-    "timer.durationLabel": "Duração do timer em minutos",
-    "timer.focusMinutesAria": "Minutos de foco",
-    "timer.breakMinutesAria": "Minutos de pausa",
-    "timer.minutes": "min",
-    "timer.focusDoneTitle": "Sessão de foco concluída!",
-    "timer.breakStarted": "A pausa começou automaticamente — {minutes} min. Alongue-se e relaxe.",
-    "timer.breakDoneTitle": "A pausa acabou!",
-    "timer.cycleDone": "Timer parado — pressione Iniciar para um novo ciclo.",
-    "timer.noticeDismiss": "Fechar notificação",
-    "timer.farmGrow": "{plant} +1 — agora {n}/10",
-    "timer.farmHarvest": "🎉 Colheita! Sua {fruit} foi guardada na fazenda.",
-    "timer.farmTooShort": "Menos de 10 min — nenhuma planta cresceu. Tente 10 min ou mais!",
-    "streak.title": "Sequência de foco",
-    "streak.locked": "Bloqueada",
-    "streak.lockedHint": "Foque 1 hora no total para ativar sua sequência · {done}/{goal} min",
-    "streak.day": "1 dia",
-    "streak.days": "{n} dias",
-    "streak.keepToday": "Você focou hoje — mantenha a chama acesa amanhã!",
-    "streak.keepTomorrow": "Foque hoje para manter sua sequência viva.",
-    "streak.broken": "Sequência quebrada — conclua uma sessão de foco hoje para recomeçar.",
-    "streak.bestOne": "Melhor sequência: 1 dia",
-    "streak.best": "Melhor sequência: {n} dias",
-    "streak.aria": "Progresso da sequência de foco",
-    "water.title": "Lago da fazenda",
-    "water.lockedHint": "Complete sua sequência para liberar a água · {done}/{goal} min",
-    "water.readyHint": "Regue suas plantas",
-    "water.wateredToday": "Plantas regadas hoje — volte amanhã",
-    "songs.title": "Sons Calmos",
-    "songs.toggleOn": "🔊 Som ligado",
-    "songs.toggleOff": "🔇 Som desligado",
-    "songs.hint": "Toque em um som para estudar com ele.",
-    "songs.playing": "Tocando agora: {name}",
-    "songs.credits": "Gravações reais · Créditos dos sons",
-    "sound.rain": "Chuva",
-    "sound.ocean": "Oceano",
-    "sound.fire": "Bosque em Chamas",
-    "sound.8hz": "8 Hz",
-    "sound.8hzHint": "Onda teta binaural de 8 Hz — melhor com fones de ouvido",
-    "sound.night": "Noite",
-    "onboarding.label": "Configuração da fazenda",
-    "onboarding.step1": "Passo 1 de 3",
-    "onboarding.step2": "Passo 2 de 3",
-    "onboarding.step3": "Passo 3 de 3",
-    "step1.title": "Dê um nome à sua fazenda",
-    "step1.copy": "Bem-vindo ao Lazy List! Conclua timers de foco para cultivar sua fazenda. Como devemos chamá-la?",
-    "farmName.placeholder": "ex.: Bosque de Cedros",
-    "farmName.aria": "Nome da fazenda",
-    "general.continue": "Continuar",
-    "step2.title": "Escolha um som calmo",
-    "step2.copy": "Escolha um som real para estudar. Você pode mudar quando quiser.",
-    "step3.copy": "Conclua um timer de foco para cultivar seu jardim. A duração do foco decide qual planta cresce:",
-    "step3.grow": "Cada sessão de foco concluída de 10+ min faz essa planta crescer +1. Chegue a 10/10 e ela vira uma fruta que fica na sua fazenda!",
-    "step3.extra": "À direita há um timer de estudos grande com seus próprios minutos, cinco sons reais e um tema Auto dia/noite.",
-    "intro.done": "Visitar minha fazenda",
-    "meta.overdue": "Atrasada · {date}",
-    "meta.dueToday": "Para hoje",
-    "meta.due": "Para {date}",
-    "sky.autoDay": "Auto · Dia",
-    "sky.autoNight": "Auto · Noite",
-    "sky.dayMode": "Modo dia",
-    "sky.nightMode": "Modo noite",
-    "a11y.markDone": "Marcar tarefa como concluída",
-    "a11y.deleteTask": "Excluir tarefa",
-    "a11y.editTask": "Editar tarefa",
-    "character.pick": "Escolha seu personagem",
-    "character.male": "Milo",
-    "character.female": "Perla",
-    "character.maleTag": "Menino",
-    "character.femaleTag": "Menina",
-    "character.idle": "Vamos nessa?",
-    "character.focus": "Você consegue!",
-    "character.rest": "Aproveite a pausa!",
-    "menu.title": "Menu",
-    "menu.open": "Abrir o menu",
-    "menu.close": "Fechar o menu",
-    "menu.timerTitle": "Durações do timer de estudo",
-    "menu.dataTitle": "Seus dados",
-    "menu.resetHint": "Apague suas tarefas, sua fazenda, suas configurações e saia da conta neste dispositivo.",
-    "menu.reset": "Redefinir tudo",
-    "menu.resetConfirm": "Toque novamente para apagar tudo",
-    "leaderboard.title": "Classificação",
-    "leaderboard.week": "Esta semana",
-    "leaderboard.all": "Todo o período",
-    "leaderboard.accountNote": "Seu nome de usuário é o nome exibido no ranking.",
-    "leaderboard.timeNote": "O limite diário e o ranking semanal são reiniciados às 00:00 UTC. Sua sequência da fazenda segue o relógio verificado do app; a sequência do ranking usa UTC.",
-    "leaderboard.loading": "Carregando…",
-    "leaderboard.error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
-    "leaderboard.errorServer": "O servidor teve um problema ao carregar o ranking. Tente novamente em instantes.",
-    "leaderboard.retry": "Tentar novamente",
-    "leaderboard.empty": "Ninguém no ranking ainda. Seja o primeiro!",
-    "leaderboard.anonymous": "Anônimo",
-    "leaderboard.yourRank": "Sua posição: #{rank} · {minutes} min",
-    "leaderboard.unranked": "Conclua uma sessão de foco para entrar no ranking.",
-    "leaderboard.minShort": "min",
-    "leaderboard.streakTitle": "Sequência de dias",
-    "account.title": "Conta",
-    "account.signedInAs": "Conectado como {name}",
-    "account.logout": "Sair",
-    "account.logoutOthers": "Sair dos outros dispositivos",
-    "account.logoutOthersBusy": "Saindo…",
-    "account.logoutOthersDone": "Os outros dispositivos foram desconectados.",
-    "account.changePassword": "Alterar senha",
-    "account.changePasswordHint": "Alterar sua senha desconecta você dos outros dispositivos.",
-    "account.currentPassword": "Senha atual",
-    "account.currentPasswordPlaceholder": "Sua senha atual",
-    "account.newPassword": "Nova senha",
-    "account.confirmNewPassword": "Confirmar nova senha",
-    "account.changePasswordBtn": "Atualizar senha",
-    "account.changePasswordBusy": "Atualizando…",
-    "account.changePasswordDone": "Senha alterada. Os outros dispositivos foram desconectados.",
-    "account.wrongPassword": "Essa senha está incorreta.",
-    "account.samePassword": "Escolha uma senha nova diferente da atual.",
-    "account.passwordRequired": "Digite sua senha.",
-    "account.passwordPlaceholder": "Digite sua senha",
-    "account.deleteAccount": "Excluir conta",
-    "account.deleteHint": "Isso exclui permanentemente sua conta e seu histórico de foco no servidor. As tarefas e a fazenda neste dispositivo continuam.",
-    "account.deleteAccountBtn": "Excluir minha conta",
-    "account.deleteAccountBusy": "Excluindo…",
-    "account.deleted": "Sua conta foi excluída.",
-    "auth.tabsLabel": "Conta",
-    "auth.signupTab": "Criar conta",
-    "auth.loginTab": "Entrar",
-    "auth.signupTitle": "Crie sua conta",
-    "auth.loginTitle": "Bem-vindo de volta",
-    "auth.signupCopy": "Crie uma conta grátis com um nome de usuário e uma senha. Sem e-mail.",
-    "auth.loginCopy": "Entre com seu nome de usuário e senha para continuar.",
-    "auth.usernameLabel": "Nome de usuário",
-    "auth.usernamePlaceholder": "ex.: Perla",
-    "auth.usernameHint": "De 2 a 16 caracteres. É o nome exibido no ranking.",
-    "auth.passwordLabel": "Senha",
-    "auth.passwordPlaceholder": "Pelo menos 6 caracteres",
-    "auth.confirmPasswordLabel": "Confirmar senha",
-    "auth.confirmPasswordPlaceholder": "Digite novamente",
-    "auth.showPassword": "Mostrar",
-    "auth.hidePassword": "Ocultar",
-    "auth.passwordMismatch": "As duas senhas não coincidem.",
-    "auth.signupBtn": "Criar conta",
-    "auth.loginBtn": "Entrar",
-    "auth.signingUp": "Criando conta…",
-    "auth.loggingIn": "Entrando…",
-    "auth.usernameInvalid": "Use de 2 a 16 letras ou números, sem links.",
-    "auth.usernameBanned": "Esse nome contém uma palavra que não é permitida. Tente outro.",
-    "auth.passwordTooShort": "A senha precisa ter pelo menos 6 caracteres.",
-    "auth.usernameTaken": "Esse nome de usuário já está em uso. Tente outro.",
-    "auth.badCredentials": "Nome de usuário ou senha incorretos.",
-    "auth.sessionExpired": "Sua sessão expirou. Entre novamente.",
-    "auth.offline": "Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.",
-    "auth.serverError": "O servidor teve um problema. Tente novamente em instantes.",
-    "auth.rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
-    "auth.dataNote": "Suas tarefas e fazenda neste dispositivo continuam iguais.",
-    "offline.message": "Você está offline — o Lazy List continua funcionando. As sessões de foco serão sincronizadas quando você voltar a ficar online.",
-    "menu.introTitle": "Vídeo de apresentação",
-    "intro.replayHint": "Assista ao vídeo de apresentação de novo quando quiser.",
-    "intro.replay": "Assistir ao vídeo de apresentação",
-    "intro.kicker": "Bem-vindo",
-    "intro.title": "Uma visão rápida do Lazy List",
-    "intro.copy": "Assista a este vídeo curto até o fim para liberar sua fazenda e o timer de estudos.",
-    "intro.videoLabel": "Vídeo de apresentação do Lazy List",
-    "intro.fallback": "Seu navegador não consegue reproduzir este vídeo.",
-    "intro.statusRequired": "Assista ao vídeo até o fim para continuar.",
-    "intro.statusWatched": "Vídeo concluído — você pode continuar.",
-    "intro.statusReplay": "Você já assistiu a este vídeo — feche quando quiser.",
-    "intro.loading": "Carregando vídeo…",
-    "intro.error": "Não foi possível carregar o vídeo. Verifique sua conexão e tente novamente.",
-    "intro.retry": "Tentar novamente",
-    "intro.continue": "Continuar",
-    "intro.back": "Voltar ao app",
-    "intro.hint": "Você só precisa assistir uma vez. Pode assistir de novo quando quiser no menu.",
-  },
-};
+// TRANSLATIONS now lives in translations.js (loaded before this file).
+
 
 let currentLang = "en";
 
@@ -988,6 +36,14 @@ const RETURNING_KEY = "lazy-list-returning"; // remembers this device has logged
 const PENDING_KEY = "lazy-list-pending"; // unsent focus sessions, kept per username
 const CLOCK_KEY = "lazy-list-clock-v1"; // high-water trusted clock for anti-cheat
 const INTRO_SEEN_PREFIX = "lazy-list-intro-seen-v1:"; // one "watched" flag per account
+const DEVICE_KEY = "lazy-list-device"; // stable per-browser id used to bind login tokens to a device
+const RECOVERY_PREFIX = "lazy-list-recovery:"; // locally kept recovery codes, one per account
+const FRIENDS_PREFIX = "lazy-list-friends:"; // friend usernames per account
+const BOARD_FILTER_KEY = "lazy-list-board-filters"; // last country/friends-only filter
+const UI_KEY = "lazy-list-ui"; // last task tab + scroll position
+const STATS_KEY = "lazy-list-stats-v1"; // local focus history, achievements, shop counters
+const INTRO_PROGRESS_PREFIX = "lazy-list-intro-progress:";
+const MEDIA_CACHE_NAME = "lazy-list-media-v1";
 const LEADERBOARD_API = "https://lazy-list-api.itismehamza65232.workers.dev";
 const API_TIMEOUT_MS = 15000; // give up on a request after 15 seconds
 const MAX_PENDING_PER_USER = 200; // queued focus sessions kept for one account
@@ -1010,13 +66,14 @@ const DATA_VERSION = "3"; // bump this to wipe every visitor's old saved data on
 })();
 
 const TIMER_MODES = ["focus", "break"];
-const THEME_MODES = ["auto", "day", "night"];
-const LANGUAGES = ["en", "ar", "fr", "pt"];
+const THEME_MODES = ["auto", "day", "night", "sepia", "rose"];
+const ACCENT_MODES = ["violet", "forest", "ocean", "sunset"];
+const LANGUAGES = ["en", "ar", "fr", "pt", "es"];
 // Date / clock locales per language. Arabic dates stay in Arabic while the
 // clock uses Latin digits (ar-u-nu-latn) so the timer and sky stay easy to read.
-const LOCALES = { en: "en-US", ar: "ar", fr: "fr-FR", pt: "pt-BR" };
-const TIME_LOCALES = { en: "en-US", ar: "ar-u-nu-latn", fr: "fr-FR", pt: "pt-BR" };
-const CHARACTERS = ["male", "female"];
+const LOCALES = { en: "en-US", ar: "ar", fr: "fr-FR", pt: "pt-BR", es: "es-ES" };
+const TIME_LOCALES = { en: "en-US", ar: "ar-u-nu-latn", fr: "fr-FR", pt: "pt-BR", es: "es-ES" };
+const CHARACTERS = ["male", "female", "owl", "cat"];
 const DEFAULT_CHARACTER = "male";
 const DAY_START_HOUR = 6; // 06:00 local time = day starts (same rule in index.html)
 const DAY_END_HOUR = 18; // 18:00 local time = sunset, night starts
@@ -1030,6 +87,8 @@ const SOUND_TRACKS = {
   fire: { key: "sound.fire", emoji: "🔥", file: "sounds/fire.mp3?v=2" },
   "8hz": { key: "sound.8hz", emoji: "🎧", file: "sounds/8hz.mp3" },
   night: { key: "sound.night", emoji: "🌙", file: "sounds/night.mp3" },
+  white: { key: "sound.white", emoji: "⚪", file: "sounds/white.mp3" },
+  brown: { key: "sound.brown", emoji: "🟤", file: "sounds/brown.mp3" },
 };
 
 const INTRO_VIDEO_FILES = {
@@ -1037,13 +96,55 @@ const INTRO_VIDEO_FILES = {
   ar: "videos/intro-ar.mp4",
   fr: "videos/intro-fr.mp4",
   pt: "videos/intro-pt.mp4",
+  es: "videos/intro-en.mp4",
+};
+const INTRO_VIDEO_VERTICAL_FILES = {
+  en: "videos/intro-en-vertical.mp4",
+  ar: "videos/intro-ar-vertical.mp4",
+  fr: "videos/intro-fr-vertical.mp4",
+  pt: "videos/intro-pt-vertical.mp4",
+  es: "videos/intro-en-vertical.mp4",
+};
+const INTRO_VIDEO_CAPTIONS = {
+  en: "videos/intro-en.vtt",
+  ar: "videos/intro-ar.vtt",
+  fr: "videos/intro-fr.vtt",
+  pt: "videos/intro-pt.vtt",
+  es: "videos/intro-es.vtt",
 };
 const INTRO_VIDEO_POSTERS = {
   en: "videos/intro-poster-en.jpg",
   ar: "videos/intro-poster-ar.jpg",
   fr: "videos/intro-poster-fr.jpg",
   pt: "videos/intro-poster-pt.jpg",
+  es: "videos/intro-poster-en.jpg",
 };
+const INTRO_VIDEO_POSTERS_WEBP = {
+  en: "videos/intro-poster-en.webp",
+  ar: "videos/intro-poster-ar.webp",
+  fr: "videos/intro-poster-fr.webp",
+  pt: "videos/intro-poster-pt.webp",
+  es: "videos/intro-poster-en.webp",
+};
+
+// Reward shop items, paid for with harvested fruits.
+const SHOP_ITEMS = [
+  { id: "lantern", cost: 2, emoji: "🏮" },
+  { id: "flag", cost: 4, emoji: "🚩" },
+  { id: "tree", cost: 6, emoji: "🌳" },
+];
+
+// Achievements are checked after every reward action. Each one shows once.
+const ACHIEVEMENTS = [
+  { id: "firstFocus", nameKey: "achievement.firstFocus.name", descKey: "achievement.firstFocus.desc", check: (f) => f.focusSessions >= 1 },
+  { id: "focus60", nameKey: "achievement.focus60.name", descKey: "achievement.focus60.desc", check: (f) => (f.streak ? f.streak.totalMinutes : 0) >= 60 },
+  { id: "streak3", nameKey: "achievement.streak3.name", descKey: "achievement.streak3.desc", check: (f) => (f.streak ? Math.max(f.streak.best || 0, f.streak.days || 0) : 0) >= 3 },
+  { id: "streak7", nameKey: "achievement.streak7.name", descKey: "achievement.streak7.desc", check: (f) => (f.streak ? Math.max(f.streak.best || 0, f.streak.days || 0) : 0) >= 7 },
+  { id: "harvest1", nameKey: "achievement.harvest1.name", descKey: "achievement.harvest1.desc", check: (f) => f.harvests >= 1 },
+  { id: "harvest5", nameKey: "achievement.harvest5.name", descKey: "achievement.harvest5.desc", check: (f) => f.harvests >= 5 },
+  { id: "water1", nameKey: "achievement.water1.name", descKey: "achievement.water1.desc", check: (f) => f.wateredCount >= 1 },
+  { id: "tasks10", nameKey: "achievement.tasks10.name", descKey: "achievement.tasks10.desc", check: (f) => f.tasksDone >= 10 },
+];
 
 // ---- Trusted clock (anti-cheat for focus time, plants, streak and water) ----
 // The device date is never trusted for rewards. While the page is open the
@@ -1063,15 +164,11 @@ function monoNow() {
 }
 
 function loadTrustedClock() {
-  let saved = 0;
-  try {
-    const parsed = JSON.parse(localStorage.getItem(CLOCK_KEY) || "null");
-    const value = parsed && Number(parsed.trusted);
-    if (Number.isFinite(value) && value > 1e12) saved = value;
-  } catch {
-    // ignore broken storage
-  }
-  const base = saved > 0 ? saved : Date.now();
+  // Anti-cheat: a reward clock is only ever seeded from the server. Before the
+  // first server sync the clock is marked unverified and the app defers any
+  // restored running timer instead of finishing it from the device date or a
+  // value an attacker wrote into localStorage.
+  const base = Date.now();
   return {
     base,
     highWater: base,
@@ -1120,11 +217,81 @@ function applyServerTime(serverTime, halfRttMs = 0) {
   trustedClock.highWater = target;
   trustedClock.lastMono = monoNow();
   trustedClock.verified = true;
+  clockVerifiedThisSession = true;
   persistTrustedClock(true);
   // A server sync may reveal that a running timer finished while the tab was
   // asleep or closed; let the normal tick finish it immediately.
   if (timerId) timerTick();
+  resolveDeferredRestore();
+  syncClockWarning();
   return true;
+}
+
+// Compares the real device clock with the trusted server-anchored clock and
+// shows a warning when the device date/time looks deliberately changed.
+function syncClockWarning() {
+  if (!clockWarning) return;
+  const diff = Math.abs(Date.now() - trustedNow());
+  const tampered = clockVerifiedThisSession && diff > 60000;
+  if (!tampered) {
+    clockWarningDismissed = false;
+    clockWarning.hidden = true;
+  } else if (!clockWarningDismissed) {
+    clockWarning.hidden = false;
+  }
+}
+
+function resolveDeferredRestore() {
+  if (!deferredRestore || !clockVerifiedThisSession) return;
+  const pending = deferredRestore;
+  deferredRestore = null;
+  if (pending.mode === "focus") {
+    if (!isLoggedIn()) {
+      stopTimer();
+      timerMode = "focus";
+      focusSessionMinutes = null;
+      remainingSeconds = getTimerMinutes("focus") * 60;
+      applyTimerModeUI();
+      saveTimerState();
+      renderTimer();
+      return;
+    }
+    // A focus timer is always reconciled from the server active-focus record
+    // (or finished without leaderboard credit when the server has none).
+    restoredPendingFocus = true;
+    if (pending.serverSessionId) {
+      serverFocusId = pending.serverSessionId;
+      focusStartedAt = pending.focusStartedAt || null;
+    }
+    timerMode = "focus";
+    focusSessionMinutes = pending.sessionMinutes != null ? pending.sessionMinutes : getTimerMinutes("focus");
+    remainingSeconds = pending.remainingSeconds || focusSessionMinutes * 60;
+    applyTimerModeUI();
+    renderTimer();
+    // Fetch the authoritative active-focus record even if the first /me
+    // request happened before the clock was verified.
+    verifyAuth();
+    return;
+  }
+  stopTimer();
+  resumeRestoredRunningTimer(pending, null);
+}
+
+function showToast(text, duration = 4200) {
+  if (!appToast) return;
+  if (toastTimer) clearTimeout(toastTimer);
+  appToast.textContent = text;
+  appToast.hidden = false;
+  appToast.classList.remove("is-showing");
+  void appToast.offsetWidth;
+  appToast.classList.add("is-showing");
+  toastTimer = setTimeout(() => {
+    toastTimer = null;
+    if (appToast) {
+      appToast.hidden = true;
+      appToast.classList.remove("is-showing");
+    }
+  }, duration);
 }
 
 function introSeenKey(username) {
@@ -1162,7 +329,7 @@ function needsIntroVideo() {
 // Each finished focus session upgrades that plant by 1. The plant has 3 visible
 // growth levels (sprout, growing, almost ripe) and at 10/10 it turns into its
 // fruit, which is kept forever in the farm basket. The plant then starts over.
-const PLANT_TYPES = ["apple", "banana", "orange"];
+const PLANT_TYPES = ["apple", "banana", "orange", "cherry", "grape"];
 const PLANT_MAX_UPGRADES = 10;
 const APPLE_MIN_MINUTES = 10; // apple needs 10-19 min of focus; under 10 grows no plant
 
@@ -1174,6 +341,102 @@ function svgWrap(viewBox, body, className = "") {
 }
 
 function plantArt(type, stage) {
+  if (type === "cherry" || type === "grape") {
+    const ripe = stage === 4;
+    const glow = ripe ? `<circle cx="60" cy="58" r="56" fill="#ffe27a" opacity=".2"/>` : "";
+    const trunk = `
+      <path d="M52 112 C55 98 54 86 52 74 L68 74 C66 86 66 98 69 112 Z" fill="#7c4f2a"/>
+      <path d="M56 111 C57 96 57 86 57 78 L61 78 C61 90 63 100 62 111 Z" fill="#9e6c3e" opacity=".7"/>`;
+    if (stage === 0) return "";
+    if (stage === 1) {
+      if (type === "grape") {
+        return `
+          <path d="M60 112 C60 98 59 88 60 76" fill="none" stroke="#5d9c3c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 94 C46 96 34 88 28 72 C44 68 56 78 60 94 Z" fill="#4caa4f"/>
+          <path d="M60 86 C72 88 84 80 90 64 C74 62 62 72 60 86 Z" fill="#3d9846"/>
+          <path d="M60 88 C58 76 62 66 70 60 C72 72 68 82 60 88 Z" fill="#78c96f" opacity=".8"/>`;
+      }
+      return `
+        <path d="M60 112 C61 100 59 90 60 78" fill="none" stroke="#6a9c42" stroke-width="5" stroke-linecap="round"/>
+        <path d="M60 92 C47 94 34 86 29 70 C45 67 57 76 60 92 Z" fill="#58b157"/>
+        <path d="M60 86 C72 88 84 80 88 65 C73 63 62 72 60 86 Z" fill="#469c4c"/>
+        <circle cx="60" cy="84" r="3" fill="#d94a55" opacity=".7"/>`;
+    }
+    if (stage === 2) {
+      if (type === "grape") {
+        return `
+          <path d="M34 112 L36 48 M86 112 L84 48 M32 54 H88" fill="none" stroke="#8a623a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 112 C62 94 58 76 60 56" fill="none" stroke="#5c8f3e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M60 84 C42 88 26 76 20 56 C40 52 56 64 60 84 Z" fill="#4eab52"/>
+          <path d="M60 74 C78 78 94 66 100 46 C80 42 64 54 60 74 Z" fill="#3c9248"/>
+          <path d="M60 96 C48 100 34 92 28 78 C44 74 56 82 60 96 Z" fill="#66bf64" opacity=".85"/>
+          <path d="M60 66 C72 62 82 50 86 36 C72 38 62 50 60 66 Z" fill="#77cd73"/>`;
+      }
+      return trunk + `
+        <circle cx="60" cy="58" r="26" fill="#3d9646"/>
+        <circle cx="39" cy="64" r="16" fill="#52b25a"/>
+        <circle cx="81" cy="64" r="16" fill="#348440"/>
+        <circle cx="60" cy="41" r="17" fill="#69c067"/>
+        <circle cx="50" cy="52" r="11" fill="#7ad074" opacity=".55"/>
+        <circle cx="44" cy="66" r="3.4" fill="#e25762" opacity=".8"/>
+        <circle cx="74" cy="70" r="3.4" fill="#d94a55" opacity=".8"/>`;
+    }
+    if (stage === 3 || stage === 4) {
+      if (type === "grape") {
+        const fruit = ripe ? `
+          <g fill="#7b4bb3">
+            <circle cx="42" cy="74" r="6"/><circle cx="52" cy="72" r="6"/><circle cx="62" cy="74" r="6"/><circle cx="72" cy="72" r="6"/><circle cx="80" cy="76" r="6"/>
+            <circle cx="47" cy="84" r="6"/><circle cx="57" cy="84" r="6"/><circle cx="67" cy="84" r="6"/><circle cx="76" cy="86" r="6"/>
+            <circle cx="52" cy="94" r="6"/><circle cx="62" cy="94" r="6"/><circle cx="70" cy="96" r="5.5"/>
+            <circle cx="57" cy="104" r="5.5"/><circle cx="65" cy="104" r="5"/>
+          </g>
+          <g fill="#c9a0ef" opacity=".7">
+            <circle cx="40.5" cy="72" r="1.8"/><circle cx="60.5" cy="72" r="1.8"/><circle cx="55.5" cy="82" r="1.8"/><circle cx="60.5" cy="92" r="1.8"/>
+          </g>` : `
+          <g fill="#9bc98a" opacity=".75">
+            <circle cx="52" cy="86" r="4"/><circle cx="62" cy="90" r="4"/><circle cx="70" cy="86" r="3.6"/>
+          </g>`;
+        return glow + `
+          <path d="M34 112 L36 42 M86 112 L84 42 M30 48 H90 M30 70 H90" fill="none" stroke="#8a623a" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M60 112 C62 92 58 72 60 48" fill="none" stroke="#5c8f3e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M60 82 C42 88 22 78 16 54 C38 48 56 60 60 82 Z" fill="#4aa34e"/>
+          <path d="M60 72 C78 78 98 68 104 44 C82 38 64 50 60 72 Z" fill="#3a8c44"/>
+          <path d="M60 98 C46 102 30 94 24 78 C42 74 56 82 60 98 Z" fill="#65bd63"/>
+          <path d="M60 62 C72 58 82 46 86 30 C72 34 62 46 60 62 Z" fill="#78cd72"/>
+          <path d="M60 70 L58 78 M60 70 L66 76" fill="none" stroke="#3f7a3e" stroke-width="2.6" stroke-linecap="round"/>
+          ${fruit}`;
+      }
+      const canopy = `
+        <circle cx="60" cy="50" r="33" fill="#2f8a45"/>
+        <circle cx="30" cy="62" r="21" fill="#3f9f55"/>
+        <circle cx="90" cy="62" r="21" fill="#287a3d"/>
+        <circle cx="40" cy="34" r="21" fill="#4db264"/>
+        <circle cx="80" cy="34" r="21" fill="#3a9550"/>
+        <circle cx="60" cy="70" r="23" fill="#358e4a"/>
+        <circle cx="48" cy="42" r="13" fill="#6ec97d" opacity=".5"/>
+        <circle cx="72" cy="56" r="10" fill="#58b869" opacity=".45"/>`;
+      if (!ripe) {
+        return trunk + canopy + `
+          <circle cx="42" cy="68" r="3.4" fill="#8fc77f" opacity=".8"/>
+          <circle cx="70" cy="50" r="3.4" fill="#8fc77f" opacity=".8"/>
+          <circle cx="58" cy="74" r="3.2" fill="#8fc77f" opacity=".75"/>`;
+      }
+      return glow + trunk + canopy + `
+        <path d="M42 68 Q45 58 50 54 M50 54 Q48 64 42 68" fill="none" stroke="#4f8f3a" stroke-width="2.2"/>
+        <path d="M70 50 Q73 40 78 36 M78 36 Q76 46 70 50" fill="none" stroke="#4f8f3a" stroke-width="2.2"/>
+        <path d="M58 74 Q61 64 66 60 M66 60 Q64 70 58 74" fill="none" stroke="#4f8f3a" stroke-width="2.2"/>
+        <g>
+          <circle cx="39" cy="73" r="6.2" fill="#e23d4b"/><circle cx="43" cy="72" r="6.2" fill="#f0505d"/>
+          <circle cx="37" cy="70" r="1.9" fill="#ffb3b8"/>
+          <circle cx="67" cy="55" r="6.2" fill="#e23d4b"/><circle cx="71" cy="54" r="6.2" fill="#f0505d"/>
+          <circle cx="65" cy="52" r="1.9" fill="#ffb3b8"/>
+          <circle cx="55" cy="79" r="6" fill="#e23d4b"/><circle cx="59" cy="78" r="6" fill="#f0505d"/>
+          <circle cx="53" cy="76" r="1.8" fill="#ffb3b8"/>
+        </g>`;
+    }
+    return "";
+  }
+
   if (stage === 1) {
     if (type === "banana") {
       return `
@@ -1342,6 +605,29 @@ function soilSvg() {
 
 // Fruit icons for the basket (drawn, not emoji, so they stay crisp and match the garden).
 function fruitSvg(type) {
+  if (type === "cherry") {
+    return svgWrap(
+      "0 0 32 32",
+      `<path d="M16 5 C14 12 10 16 9 20 M16 5 C18 11 22 15 23 19" fill="none" stroke="#4d8f3b" stroke-width="2.2" stroke-linecap="round"/>
+       <path d="M16 5 C19 3 23 4 24 6 C21 8 18 8 16 5 Z" fill="#5fb65a"/>
+       <circle cx="9" cy="23" r="6.5" fill="#e23d4b"/><circle cx="7.2" cy="20.8" r="2" fill="#ffb3b8"/>
+       <circle cx="23" cy="22" r="6.5" fill="#f0505d"/><circle cx="21.2" cy="19.8" r="2" fill="#ffb3b8"/>`
+    );
+  }
+  if (type === "grape") {
+    return svgWrap(
+      "0 0 32 32",
+      `<path d="M16 4 C15 8 15 10 16 13" fill="none" stroke="#4d8f3b" stroke-width="2.2" stroke-linecap="round"/>
+       <path d="M16 7 C20 4 25 5 26 8 C22 10 18 10 16 7 Z" fill="#5fb65a"/>
+       <g fill="#7b4bb3">
+         <circle cx="11" cy="14" r="4"/><circle cx="19" cy="14" r="4"/>
+         <circle cx="8" cy="20" r="4"/><circle cx="15" cy="20" r="4"/><circle cx="22" cy="20" r="4"/>
+         <circle cx="11" cy="26" r="4"/><circle cx="19" cy="26" r="4"/>
+         <circle cx="15" cy="30" r="3.4"/>
+       </g>
+       <g fill="#c9a0ef" opacity=".8"><circle cx="9.5" cy="12.5" r="1.2"/><circle cx="17.5" cy="12.5" r="1.2"/><circle cx="13.5" cy="18.5" r="1.2"/></g>`
+    );
+  }
   if (type === "banana") {
     return svgWrap(
       "0 0 32 32",
@@ -1385,6 +671,54 @@ function paintGuideIcons() {
 // style as the plants, so it stays crisp on every screen and in the dark theme.
 function characterSvg(type) {
   const shadow = `<ellipse cx="60" cy="131" rx="30" ry="6.5" fill="#203c1c" opacity=".22"/>`;
+
+  if (type === "owl") {
+    const art = `
+      <path d="M34 28 L40 12 L52 24 Z" fill="#b9773e"/>
+      <path d="M86 28 L80 12 L68 24 Z" fill="#b9773e"/>
+      <ellipse cx="60" cy="78" rx="34" ry="42" fill="#c98a4e"/>
+      <ellipse cx="60" cy="86" rx="23" ry="28" fill="#f4dfbd"/>
+      <path d="M30 68 Q18 84 28 100 Q36 96 38 82 Z" fill="#a86a35"/>
+      <path d="M90 68 Q102 84 92 100 Q84 96 82 82 Z" fill="#a86a35"/>
+      <circle cx="46" cy="58" r="14" fill="#fff8e8"/>
+      <circle cx="74" cy="58" r="14" fill="#fff8e8"/>
+      <circle cx="47" cy="59" r="7" fill="#2b2430"/>
+      <circle cx="73" cy="59" r="7" fill="#2b2430"/>
+      <circle cx="44.5" cy="56.5" r="2.2" fill="#fff"/>
+      <circle cx="70.5" cy="56.5" r="2.2" fill="#fff"/>
+      <path d="M55 68 L60 77 L65 68 Z" fill="#f2a23a"/>
+      <path d="M46 92 Q60 101 74 92 Q60 96 46 92 Z" fill="#e8b04f" opacity=".7"/>
+      <path d="M48 116 L44 124 M48 116 L50 124 M72 116 L68 124 M72 116 L76 124" fill="none" stroke="#e8962f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M60 38 C55 30 48 30 44 34 C50 32 55 38 60 46 C65 38 70 32 76 34 C72 30 65 30 60 38 Z" fill="#f4dfbd" opacity=".8"/>
+      <path d="M58 100 C58 108 56 114 53 120 M62 100 C62 108 64 114 67 120" fill="none" stroke="#dba25c" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
+    return svgWrap("0 0 120 140", `${shadow}<g class="character-body">${art}</g>`, "character-svg");
+  }
+
+  if (type === "cat") {
+    const art = `
+      <path d="M78 104 Q102 102 100 82 Q98 70 88 76 Q92 86 84 92" fill="none" stroke="#8f8a97" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="60" cy="92" rx="27" ry="29" fill="#b9b4c2"/>
+      <ellipse cx="60" cy="97" rx="16" ry="19" fill="#f4eef7"/>
+      <rect x="43" y="112" width="12" height="13" rx="5" fill="#a39dac"/>
+      <rect x="65" y="112" width="12" height="13" rx="5" fill="#a39dac"/>
+      <path d="M31 46 L32 19 L52 35 Z" fill="#b9b4c2"/>
+      <path d="M89 46 L88 19 L68 35 Z" fill="#b9b4c2"/>
+      <path d="M36 42 L37 27 L47 36 Z" fill="#f4b9c6"/>
+      <path d="M84 42 L83 27 L73 36 Z" fill="#f4b9c6"/>
+      <circle cx="60" cy="58" r="30" fill="#c5c0ce"/>
+      <path d="M42 48 Q46 53 50 49 M78 48 Q74 53 70 49" fill="none" stroke="#8f8a97" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="48" cy="60" r="4.4" fill="#2b2430"/>
+      <circle cx="72" cy="60" r="4.4" fill="#2b2430"/>
+      <circle cx="46.8" cy="58.8" r="1.4" fill="#fff"/>
+      <circle cx="70.8" cy="58.8" r="1.4" fill="#fff"/>
+      <path d="M57 68 L60 72 L63 68 Z" fill="#f08fa2"/>
+      <path d="M60 72 Q55 78 50 75 M60 72 Q65 78 70 75" fill="none" stroke="#6f6578" stroke-width="2" stroke-linecap="round"/>
+      <path d="M28 65 L42 68 M29 73 L43 73 M92 65 L78 68 M91 73 L77 73" fill="none" stroke="#6f6578" stroke-width="1.7" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="42" cy="71" rx="4.5" ry="2.6" fill="#f4b9c6" opacity=".55"/>
+      <ellipse cx="78" cy="71" rx="4.5" ry="2.6" fill="#f4b9c6" opacity=".55"/>
+      <path d="M36 94 Q30 98 34 104 M84 94 Q90 98 86 104" fill="none" stroke="#8f8a97" stroke-width="2.2" stroke-linecap="round"/>`;
+    return svgWrap("0 0 120 140", `${shadow}<g class="character-body">${art}</g>`, "character-svg");
+  }
 
   if (type === "female") {
     const art = `
@@ -1475,7 +809,9 @@ function plantTypeForMinutes(minutes) {
   if (!Number.isFinite(n) || n < APPLE_MIN_MINUTES) return null;
   if (n < 20) return "apple";
   if (n < 40) return "banana";
-  return "orange";
+  if (n < 60) return "orange";
+  if (n < 90) return "cherry";
+  return "grape";
 }
 
 function plantLevelFor(upgrades) {
@@ -1486,7 +822,11 @@ function plantLevelFor(upgrades) {
 }
 
 function freshCounts() {
-  return { apple: 0, banana: 0, orange: 0 };
+  const counts = {};
+  PLANT_TYPES.forEach((type) => {
+    counts[type] = 0;
+  });
+  return counts;
 }
 
 // ---- DOM references ----
@@ -1617,6 +957,43 @@ const introVideoErrorEl = document.getElementById("intro-video-error");
 const introVideoRetryBtn = document.getElementById("intro-video-retry");
 const introVideoContinueBtn = document.getElementById("intro-video-continue");
 const introReplayBtn = document.getElementById("intro-replay-btn");
+const introMuteBtn = document.getElementById("intro-mute");
+const introCaptionsBtn = document.getElementById("intro-captions");
+const introSkipBtn = document.getElementById("intro-video-skip");
+const appToast = document.getElementById("app-toast");
+const clockWarning = document.getElementById("clock-warning");
+const clockWarningClose = document.getElementById("clock-warning-close");
+const authRecoveryField = document.getElementById("auth-recovery-field");
+const authRecoveryInput = document.getElementById("auth-recovery");
+const authPasswordStrengthEl = document.getElementById("auth-password-strength");
+const changePasswordStrengthEl = document.getElementById("change-password-strength");
+const recoveryPanel = document.getElementById("recovery-panel");
+const recoveryCodeEl = document.getElementById("recovery-code");
+const copyRecoveryBtn = document.getElementById("copy-recovery-btn");
+const regenRecoveryForm = document.getElementById("regen-recovery-form");
+const regenRecoveryPasswordInput = document.getElementById("regen-recovery-password");
+const regenRecoveryMessageEl = document.getElementById("regen-recovery-message");
+const regenRecoverySubmitBtn = document.getElementById("regen-recovery-submit");
+const authLogoutEverywhereBtn = document.getElementById("auth-logout-everywhere");
+const boardCountrySelect = document.getElementById("board-country");
+const boardFriendsOnlyInput = document.getElementById("board-friends-only");
+const friendInput = document.getElementById("friend-input");
+const friendAddBtn = document.getElementById("friend-add");
+const friendListEl = document.getElementById("friend-list");
+const profileCardEl = document.getElementById("profile-card");
+const statsSummaryEl = document.getElementById("stats-summary");
+const statsChartEl = document.getElementById("stats-chart");
+const achievementsListEl = document.getElementById("achievements-list");
+const shopItemsEl = document.getElementById("shop-items");
+const farmDecorEl = document.getElementById("farm-decor");
+const skipIntroToggle = document.getElementById("skip-intro-toggle");
+const cacheIntroToggle = document.getElementById("cache-intro-toggle");
+const notifyToggle = document.getElementById("notify-toggle");
+const exportDataBtn = document.getElementById("export-data-btn");
+const importDataInput = document.getElementById("import-data-input");
+const restoreFarmBtn = document.getElementById("restore-farm-btn");
+const installAppBtn = document.getElementById("install-app-btn");
+const accentButtons = document.querySelectorAll(".accent-btn");
 
 // ---- State ----
 // Each task looks like:
@@ -1630,8 +1007,9 @@ let taskErrorKey = null; // translation key of the visible form error, or null
 let lastRenderedDay = null; // lets the 10s refresh move tasks when the day changes
 let editingId = null; // id of the task being edited right now, or null
 let editBlurTimer = null; // deferred save after the edit field loses focus
-let farm = loadFarm(); // { name, sound, soundOn, character, onboarded, plants, fruits, streak, wateredOn }
-let settings = loadSettings(); // { themeMode: "auto" | "day" | "night", focus, break }
+let farm = loadFarm(); // { name, sound, soundOn, character, onboarded, plants, fruits, streak, wateredOn, decor }
+let stats = loadStats(); // local daily focus history, achievements and care counters
+let settings = loadSettings(); // { themeMode, accent, focus, break, lang, notifications, ... }
 
 let timerMode = "focus"; // "focus" | "break"
 let remainingSeconds = getTimerMinutes("focus") * 60;
@@ -1655,12 +1033,18 @@ let accountBusy = ""; // "logoutAll" | "changePassword" | "deleteAccount" while 
 let accountMessage = null; // { key, error } under the account buttons
 let changePasswordMessage = null; // { key, error } inside the change-password form
 let deleteAccountMessage = null; // { key, error } inside the delete-account form
-let boardRange = "week"; // "week" | "all"
+let boardRange = "week"; // "week" | "month" | "year" | "all"
+let boardCountry = ""; // country code filter, "" = all countries
+let boardFriendsOnly = false;
+let friends = [];
 let boardState = "idle"; // "idle" | "loading" | "loaded" | "error"
 let boardErrorKey = "leaderboard.error"; // which error text to show in the "error" state
 let boardData = null;
 let boardRequestId = 0; // ignores replies from an older request / before a reset
+let profileRequestId = 0;
 let pendingFlush = null; // promise while queued sessions are being sent
+let syncBatchCount = 0; // sessions credited during the current flush run
+let syncFailedToastShown = false;
 let pendingSessions = auth.token ? loadPendingSessions(auth.username) : []; // unsent focus sessions for the logged-in account
 let editDeletePointer = false; // pointer is pressing the delete button while editing
 let lastOverlayRoot = null; // lets us move focus when a dialog/gate opens
@@ -1669,6 +1053,36 @@ let introEnded = false; // true after the current video reached its end
 let introLoaded = false; // true once the current video has metadata
 let introError = false; // true when the current video failed to load
 let introSourceLang = ""; // language of the video src currently loaded
+let introMuted = false;
+let introCaptionsOn = true;
+let introProgressApplied = false;
+let introProgressSavedAt = 0;
+let lastKnownIntroLang = "";
+let toastTimer = null;
+let deferredInstallPrompt = null;
+let serverFocusId = null; // session id registered with /focus/start for the running focus timer
+let focusStartedAt = null; // trusted timestamp when the current focus period started
+let focusServerPaused = false; // server active_focus row is currently paused
+let focusPausePromise = null; // in-flight /focus/pause request (ordered before resume)
+let myCountry = ""; // country code from the server for this account
+let clockWarningDismissed = false;
+let regenRecoveryMessage = null;
+let farmBackupTimer = null;
+let scrollSaveTimer = null;
+let applyingImportedData = false;
+const reportedErrors = new Map();
+let clockVerifiedThisSession = false;
+let deferredRestore = null; // restored running timer waiting for server time
+let restoredPendingFocus = false; // focus timer waiting for /me reconciliation
+let focusServerPending = false; // /focus/start request in flight
+let focusStartRequestId = 0;
+let boardHistory = []; // remembers rank before a sync for rank-up toasts
+let lastRankShown = null;
+let syncToastTimer = null;
+let currentProfile = null;
+let profileRequestSeq = 0;
+let installPromptEvent = null;
+let statsRenderQueued = false;
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -1680,20 +1094,41 @@ function clampSettingMinutes(value, fallback) {
   return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, n));
 }
 
-function loadSettings() {
+function defaultSettings() {
   // lang is null until the visitor picks one in the language gate
-  const defaults = { themeMode: "auto", focus: 25, break: 5, lang: null };
+  return {
+    themeMode: "auto",
+    accent: "violet",
+    focus: 25,
+    break: 5,
+    lang: null,
+    notifications: false,
+    skipIntro: false,
+    cacheIntro: false,
+  };
+}
+
+function sanitizeSettings(raw) {
+  const defaults = defaultSettings();
+  const parsed = raw && typeof raw === "object" ? raw : {};
+  return {
+    themeMode: THEME_MODES.includes(parsed.themeMode) ? parsed.themeMode : defaults.themeMode,
+    accent: ACCENT_MODES.includes(parsed.accent) ? parsed.accent : defaults.accent,
+    focus: clampSettingMinutes(parsed.focus, defaults.focus),
+    break: clampSettingMinutes(parsed.break, defaults.break),
+    lang: LANGUAGES.includes(parsed.lang) ? parsed.lang : null,
+    notifications: parsed.notifications === true,
+    skipIntro: parsed.skipIntro === true,
+    cacheIntro: parsed.cacheIntro === true,
+  };
+}
+
+function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return {
-      themeMode: THEME_MODES.includes(parsed.themeMode) ? parsed.themeMode : defaults.themeMode,
-      focus: clampSettingMinutes(parsed.focus, defaults.focus),
-      break: clampSettingMinutes(parsed.break, defaults.break),
-      lang: LANGUAGES.includes(parsed.lang) ? parsed.lang : null,
-    };
+    return sanitizeSettings(raw ? JSON.parse(raw) : {});
   } catch {
-    return defaults;
+    return defaultSettings();
   }
 }
 
@@ -1773,6 +1208,9 @@ function toggleTask(id) {
   if (task.done) {
     // Tasks only give a happy chime; the garden grows from focus sessions.
     playCheckSound();
+    stats.tasksDone = toSafeCount(stats.tasksDone) + 1;
+    saveStats();
+    checkAchievements();
   }
   render();
 }
@@ -2125,34 +1563,31 @@ function readOnboardingStep(value) {
   return step === 2 || step === 3 ? step : 1;
 }
 
-function loadFarm() {
-  try {
-    const raw = localStorage.getItem(FARM_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    if (parsed && typeof parsed === "object") {
-      const savedName = typeof parsed.name === "string" ? parsed.name : "";
-      const onboarded = Boolean(parsed.onboarded);
-      return {
-        name: isDefaultFarmName(savedName) ? "" : savedName,
-        sound: typeof parsed.sound === "string" && parsed.sound in SOUND_TRACKS ? parsed.sound : null,
-        soundOn: parsed.soundOn !== false, // sound is on by default once chosen
-        // Older farms have no saved character: fall back to Milo (male).
-        character: CHARACTERS.includes(parsed.character) ? parsed.character : DEFAULT_CHARACTER,
-        onboarded,
-        // Remember how far the visitor got in onboarding so a reload resumes there.
-        onboardingStep: onboarded ? 1 : readOnboardingStep(parsed.onboardingStep),
-        // Old farms (growth/rewarded) simply start with empty plants and fruits.
-        plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
-        fruits: readCounts(parsed.fruits),
-        streak: readStreak(parsed.streak),
-        wateredOn:
-          typeof parsed.wateredOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.wateredOn)
-            ? parsed.wateredOn
-            : null,
-      };
-    }
-  } catch {
-    // fall through to a fresh farm
+function normalizeFarm(parsed) {
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    const savedName = typeof parsed.name === "string" ? parsed.name.slice(0, 24) : "";
+    const onboarded = Boolean(parsed.onboarded);
+    return {
+      name: isDefaultFarmName(savedName) ? "" : savedName,
+      sound: typeof parsed.sound === "string" && parsed.sound in SOUND_TRACKS ? parsed.sound : null,
+      soundOn: parsed.soundOn !== false, // sound is on by default once chosen
+      // Older farms have no saved character: fall back to Milo (male).
+      character: CHARACTERS.includes(parsed.character) ? parsed.character : DEFAULT_CHARACTER,
+      onboarded,
+      // Remember how far the visitor got in onboarding so a reload resumes there.
+      onboardingStep: onboarded ? 1 : readOnboardingStep(parsed.onboardingStep),
+      // Old farms (growth/rewarded) simply start with empty plants and fruits.
+      plants: readCounts(parsed.plants, PLANT_MAX_UPGRADES - 1),
+      fruits: readCounts(parsed.fruits),
+      streak: readStreak(parsed.streak),
+      wateredOn:
+        typeof parsed.wateredOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.wateredOn)
+          ? parsed.wateredOn
+          : null,
+      decor: Array.isArray(parsed.decor)
+        ? parsed.decor.filter((id) => SHOP_ITEMS.some((item) => item.id === id))
+        : [],
+    };
   }
   return {
     name: "",
@@ -2165,7 +1600,19 @@ function loadFarm() {
     fruits: freshCounts(),
     streak: freshStreak(),
     wateredOn: null,
+    decor: [],
   };
+}
+
+function loadFarm() {
+  try {
+    const raw = localStorage.getItem(FARM_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object") return normalizeFarm(parsed);
+  } catch {
+    // fall through to a fresh farm
+  }
+  return normalizeFarm(null);
 }
 
 function saveFarm() {
@@ -2174,6 +1621,666 @@ function saveFarm() {
   } catch {
     // ignore storage errors
   }
+  scheduleFarmBackup();
+}
+
+// ---- Cloud farm backup (one latest snapshot per account) ----
+// Debounced so a burst of farm updates only sends one request. Only harvested
+// crops, plants, streak and decorations are stored; no secrets are included.
+function farmHasLocalProgress() {
+  if (!farm) return false;
+  if (farm.onboarded || farm.name || totalFruits() > 0) return true;
+  if (PLANT_TYPES.some((type) => toSafeCount(farm.plants[type]) > 0)) return true;
+  if (farm.streak && (toSafeCount(farm.streak.totalMinutes) > 0 || toSafeCount(farm.streak.best) > 0)) return true;
+  return Array.isArray(farm.decor) && farm.decor.length > 0;
+}
+
+function farmBackupPayload() {
+  return {
+    name: farm.name,
+    sound: farm.sound,
+    soundOn: farm.soundOn,
+    character: farm.character,
+    onboarded: farm.onboarded,
+    onboardingStep: farm.onboardingStep,
+    plants: farm.plants,
+    fruits: farm.fruits,
+    streak: farm.streak,
+    wateredOn: farm.wateredOn,
+    decor: farm.decor,
+  };
+}
+
+function uploadFarmBackup() {
+  if (!isLoggedIn() || applyingImportedData) return Promise.resolve();
+  return apiRequest("/farm", { method: "POST", body: { farm: farmBackupPayload() } }).catch((err) => {
+    if (err && err.code === "unauthorized") handleUnauthorized();
+    return null;
+  });
+}
+
+function scheduleFarmBackup() {
+  if (!isLoggedIn() || applyingImportedData) return;
+  if (farmBackupTimer) clearTimeout(farmBackupTimer);
+  farmBackupTimer = setTimeout(() => {
+    farmBackupTimer = null;
+    uploadFarmBackup();
+  }, 3500);
+}
+
+function applyFarmToLocal(nextFarm) {
+  farm = normalizeFarm(nextFarm);
+  try {
+    localStorage.setItem(FARM_KEY, JSON.stringify(farm));
+  } catch {
+    // ignore storage errors
+  }
+  renderFarm();
+  renderCharacter();
+  renderStreak();
+  renderWater();
+  renderShop();
+  renderDecor();
+  renderStats();
+  renderAchievements();
+  if (introFarmName) introFarmName.textContent = farm.name || t("farm.defaultName");
+  saveTimerState();
+}
+
+function maybeRestoreFarmFromServer(farmUpdatedAt) {
+  if (!isLoggedIn() || !(Number(farmUpdatedAt) > 0)) return Promise.resolve();
+  if (farmHasLocalProgress()) return Promise.resolve();
+  return apiRequest("/farm")
+    .then((data) => {
+      if (!isLoggedIn() || !data || !data.farm) return;
+      // Never overwrite progress made locally while the request was in flight.
+      if (farmHasLocalProgress()) return;
+      applyingImportedData = true;
+      applyFarmToLocal(data.farm);
+      applyingImportedData = false;
+      showToast(t("data.restoreDone"));
+    })
+    .catch(() => {});
+}
+
+function restoreFarmFromCloud() {
+  if (!isLoggedIn()) return;
+  if (restoreFarmBtn) restoreFarmBtn.disabled = true;
+  apiRequest("/farm")
+    .then((data) => {
+      if (restoreFarmBtn) restoreFarmBtn.disabled = false;
+      if (!data || !data.farm) {
+        showToast(t("data.restoreEmpty"));
+        return;
+      }
+      applyingImportedData = true;
+      applyFarmToLocal(data.farm);
+      applyingImportedData = false;
+      showToast(t("data.restoreDone"));
+      uploadFarmBackup();
+    })
+    .catch((err) => {
+      if (restoreFarmBtn) restoreFarmBtn.disabled = false;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      showToast(t("data.restoreError"));
+    });
+}
+
+function requestBackgroundSync() {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        if (reg && reg.sync && typeof reg.sync.register === "function") {
+          return reg.sync.register("sync-pending");
+        }
+        return null;
+      })
+      .catch(() => {});
+  } catch {
+    // Background Sync is progressive enhancement.
+  }
+}
+
+// ---- Local data export / import ----
+function exportAllData() {
+  const payload = {
+    app: "lazy-list",
+    version: 1,
+    exportedAt: new Date(trustedNow()).toISOString(),
+    tasks,
+    farm: farmBackupPayload(),
+    stats,
+    settings: {
+      themeMode: settings.themeMode,
+      accent: settings.accent,
+      focus: settings.focus,
+      break: settings.break,
+      lang: settings.lang,
+      notifications: settings.notifications,
+      skipIntro: settings.skipIntro,
+      cacheIntro: settings.cacheIntro,
+    },
+  };
+  try {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const stamp = localDayKey(new Date(trustedNow()));
+    link.href = url;
+    link.download = `lazy-list-backup-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t("data.exported"));
+  } catch {
+    showToast(t("data.exportError"));
+  }
+}
+
+function importAllData(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(String(text || ""));
+  } catch {
+    showToast(t("data.importError"));
+    return;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    showToast(t("data.importError"));
+    return;
+  }
+  if (parsed.app && parsed.app !== "lazy-list") {
+    showToast(t("data.importError"));
+    return;
+  }
+  const hasSomething =
+    Array.isArray(parsed.tasks) ||
+    (parsed.farm && typeof parsed.farm === "object") ||
+    (parsed.stats && typeof parsed.stats === "object") ||
+    (parsed.settings && typeof parsed.settings === "object");
+  if (!hasSomething) {
+    showToast(t("data.importError"));
+    return;
+  }
+  applyingImportedData = true;
+  try {
+    if (Array.isArray(parsed.tasks)) {
+      const clean = parsed.tasks
+        .filter((task) => task && typeof task === "object" && typeof task.text === "string")
+        .map((task) => {
+          const due = typeof task.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.due) ? task.due : null;
+          const created =
+            typeof task.created === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.created)
+              ? task.created
+              : due || todayString();
+          return {
+            id: typeof task.id === "string" && task.id ? task.id : `t${Date.now()}${Math.random().toString(16).slice(2, 6)}`,
+            text: task.text.slice(0, 120),
+            done: task.done === true,
+            due,
+            created,
+          };
+        })
+        .slice(0, 1000);
+      tasks = clean;
+      saveTasks();
+      cancelEdit();
+    }
+    if (parsed.farm && typeof parsed.farm === "object") {
+      farm = normalizeFarm(parsed.farm);
+      try {
+        localStorage.setItem(FARM_KEY, JSON.stringify(farm));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (parsed.stats && typeof parsed.stats === "object") {
+      stats = readStats(parsed.stats);
+      saveStats();
+    }
+    if (parsed.settings && typeof parsed.settings === "object") {
+      const merged = sanitizeSettings({ ...settings, ...parsed.settings });
+      settings = merged;
+      saveSettings();
+      applyAccent();
+      applyTheme();
+      applyLanguage(settings.lang || currentLang);
+      renderDurationInputs();
+    }
+  } catch {
+    applyingImportedData = false;
+    showToast(t("data.importError"));
+    return;
+  }
+  applyingImportedData = false;
+  render();
+  renderFarm();
+  renderCharacter();
+  renderStreak();
+  renderWater();
+  renderShop();
+  renderDecor();
+  renderStats();
+  renderAchievements();
+  renderIntroSettings();
+  if (introFarmName) introFarmName.textContent = farm.name || t("farm.defaultName");
+  showToast(t("data.imported"));
+  uploadFarmBackup();
+}
+
+// ---- Timer finish notifications + PWA install prompt ----
+function notificationsSupported() {
+  return typeof window !== "undefined" && "Notification" in window;
+}
+
+function requestNotifyPermission() {
+  if (!notificationsSupported()) {
+    settings.notifications = false;
+    saveSettings();
+    renderIntroSettings();
+    showToast(t("notify.unsupported"));
+    return;
+  }
+  try {
+    const result = Notification.requestPermission((permission) => {
+      settings.notifications = permission === "granted";
+      saveSettings();
+      renderIntroSettings();
+      if (!settings.notifications) showToast(t("notify.blocked"));
+    });
+    if (result && typeof result.then === "function") {
+      result
+        .then((permission) => {
+          settings.notifications = permission === "granted";
+          saveSettings();
+          renderIntroSettings();
+          if (!settings.notifications) showToast(t("notify.blocked"));
+        })
+        .catch(() => {});
+    }
+  } catch {
+    settings.notifications = false;
+    saveSettings();
+    renderIntroSettings();
+  }
+}
+
+function showFinishNotification(finishedMode) {
+  if (!settings.notifications || !notificationsSupported()) return;
+  try {
+    if (Notification.permission !== "granted") return;
+    const title = t(finishedMode === "focus" ? "notify.focusTitle" : "notify.breakTitle");
+    const body = t(finishedMode === "focus" ? "notify.focusBody" : "notify.breakBody");
+    const n = new Notification(title, { body, tag: "lazy-list-timer", renotify: true });
+    n.onclick = () => {
+      try {
+        window.focus();
+      } catch {
+        // ignore
+      }
+      n.close();
+    };
+  } catch {
+    // Notifications are optional.
+  }
+}
+
+async function syncIntroCache(enabled = settings.cacheIntro) {
+  if (typeof caches === "undefined" || !window.isSecureContext) return;
+  const lang = introLanguage();
+  const urls = [
+    introVideoSourceFor(lang),
+    INTRO_VIDEO_FILES[lang] || INTRO_VIDEO_FILES.en,
+    INTRO_VIDEO_CAPTIONS[lang] || INTRO_VIDEO_CAPTIONS.en,
+    introVideoPosterFor(lang),
+    ...Object.values(INTRO_VIDEO_POSTERS_WEBP),
+    ...Object.values(INTRO_VIDEO_FILES),
+    ...Object.values(INTRO_VIDEO_VERTICAL_FILES),
+    ...Object.values(INTRO_VIDEO_CAPTIONS),
+  ];
+  try {
+    const cache = await caches.open(MEDIA_CACHE_NAME);
+    if (enabled) {
+      await Promise.all(
+        Array.from(new Set(urls)).map((url) =>
+          cache.match(url).then((hit) => (hit ? null : cache.add(url).catch(() => null)))
+        )
+      );
+    } else {
+      await Promise.all(Array.from(new Set(urls)).map((url) => cache.delete(url).catch(() => false)));
+    }
+  } catch {
+    // Caching is best-effort.
+  }
+}
+
+// ---- Task tabs + scroll position persistence ----
+function loadUiState() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(UI_KEY) || "null");
+    if (!parsed || typeof parsed !== "object") return;
+    if (["today", "upcoming", "delayed"].includes(parsed.topic)) currentTopic = parsed.topic;
+    if (["active", "done"].includes(parsed.todayFilter)) todayFilter = parsed.todayFilter;
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function saveUiState() {
+  try {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({
+        topic: currentTopic,
+        todayFilter,
+        scrollY: window.scrollY || 0,
+      })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function restoreScrollPosition() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(UI_KEY) || "null");
+    const y = parsed && Number(parsed.scrollY);
+    if (Number.isFinite(y) && y > 0) window.scrollTo(0, y);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+// ---- Friendly client error reporting ----
+function reportClientError(message, source = "", line = 0) {
+  const text = String(message || "").slice(0, 300);
+  if (!text) return;
+  const key = `${text}|${source}|${line}`;
+  if (reportedErrors.has(key)) return;
+  const now = trustedNow();
+  if (reportedErrors.size > 50) return;
+  reportedErrors.set(key, now);
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  // Never send account details or tokens along with a crash report.
+  apiRequest("/client-error", {
+    method: "POST",
+    token: "",
+    body: { message: text, source: String(source || "").slice(0, 160), line: Math.max(0, Math.round(Number(line) || 0)) },
+  }).catch(() => {});
+}
+
+// ---- Local focus stats, achievements and reward shop ----
+
+function freshStats() {
+  return {
+    daily: {},
+    totalMinutes: 0,
+    sessions: 0,
+    harvests: 0,
+    watered: 0,
+    tasksDone: 0,
+    achievements: [],
+  };
+}
+
+function readStats(raw) {
+  const out = freshStats();
+  if (!raw || typeof raw !== "object") return out;
+  out.totalMinutes = toSafeCount(raw.totalMinutes);
+  out.sessions = toSafeCount(raw.sessions);
+  out.harvests = toSafeCount(raw.harvests);
+  out.watered = toSafeCount(raw.watered);
+  out.tasksDone = toSafeCount(raw.tasksDone);
+  if (raw.daily && typeof raw.daily === "object") {
+    Object.keys(raw.daily).forEach((key) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key)) out.daily[key] = toSafeCount(raw.daily[key]);
+    });
+  }
+  if (Array.isArray(raw.achievements)) {
+    out.achievements = raw.achievements.filter((id) => ACHIEVEMENTS.some((a) => a.id === id));
+  }
+  return out;
+}
+
+function loadStats() {
+  try {
+    return readStats(JSON.parse(localStorage.getItem(STATS_KEY) || "null"));
+  } catch {
+    return freshStats();
+  }
+}
+
+function saveStats() {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function recordFocusStats(minutes, harvested) {
+  const day = localDayKey();
+  stats.daily[day] = toSafeCount(stats.daily[day]) + toSafeCount(minutes);
+  stats.totalMinutes = toSafeCount(stats.totalMinutes) + toSafeCount(minutes);
+  stats.sessions = toSafeCount(stats.sessions) + 1;
+  if (harvested) stats.harvests = toSafeCount(stats.harvests) + 1;
+  saveStats();
+}
+
+function achievementStatsView() {
+  const streak = (farm && farm.streak) || freshStreak();
+  return {
+    focusSessions: stats.sessions,
+    harvests: stats.harvests,
+    wateredCount: stats.watered,
+    tasksDone: stats.tasksDone,
+    streak: {
+      totalMinutes: toSafeCount(streak.totalMinutes),
+      days: toSafeCount(streak.days),
+      best: toSafeCount(streak.best),
+    },
+  };
+}
+
+function checkAchievements() {
+  const view = achievementStatsView();
+  let newlyUnlocked = null;
+  ACHIEVEMENTS.forEach((achievement) => {
+    if (stats.achievements.includes(achievement.id)) return;
+    let passed = false;
+    try {
+      passed = Boolean(achievement.check(view));
+    } catch {
+      passed = false;
+    }
+    if (!passed) return;
+    stats.achievements.push(achievement.id);
+    if (!newlyUnlocked) newlyUnlocked = achievement;
+  });
+  if (newlyUnlocked) {
+    saveStats();
+    showToast(t("achievements.unlocked", { name: t(newlyUnlocked.nameKey) }));
+  }
+  renderAchievements();
+}
+
+function renderAchievements() {
+  if (!achievementsListEl) return;
+  const view = achievementStatsView();
+  const items = ACHIEVEMENTS.map((achievement) => {
+    const unlocked = stats.achievements.includes(achievement.id);
+    let passed = unlocked;
+    if (!passed) {
+      try {
+        passed = Boolean(achievement.check(view));
+      } catch {
+        passed = false;
+      }
+    }
+    const item = document.createElement("div");
+    item.className = "achievement-item" + (passed ? " is-unlocked" : "");
+    item.dataset.achievement = achievement.id;
+    const badge = document.createElement("span");
+    badge.className = "achievement-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = passed ? "🏆" : "🔒";
+    const body = document.createElement("span");
+    body.className = "achievement-body";
+    const name = document.createElement("strong");
+    name.textContent = t(achievement.nameKey);
+    const desc = document.createElement("span");
+    desc.textContent = t(achievement.descKey);
+    body.append(name, desc);
+    const state = document.createElement("span");
+    state.className = "achievement-state";
+    state.textContent = t(passed ? "achievements.unlockedShort" : "achievements.locked");
+    item.append(badge, body, state);
+    return item;
+  });
+  achievementsListEl.replaceChildren(...items);
+}
+
+function renderStats() {
+  if (!statsSummaryEl && !statsChartEl) return;
+  const today = new Date(trustedNow());
+  const days = [];
+  let weekTotal = 0;
+  for (let offset = 6; offset >= 0; offset--) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset, 12);
+    const key = localDayKey(d);
+    const minutes = toSafeCount(stats.daily[key]);
+    days.push({ key, date: d, minutes });
+    weekTotal += minutes;
+  }
+  const monthPrefix = localDayKey(today).slice(0, 7);
+  const monthMinutes = Object.keys(stats.daily).reduce(
+    (sum, key) => (key.startsWith(monthPrefix) ? sum + toSafeCount(stats.daily[key]) : sum),
+    0
+  );
+  const bestStreak = Math.max(
+    toSafeCount(farm.streak && farm.streak.best),
+    toSafeCount(farm.streak && farm.streak.days)
+  );
+  if (statsSummaryEl) {
+    statsSummaryEl.textContent =
+      t("stats.summary", {
+        sessions: stats.sessions,
+        minutes: stats.totalMinutes,
+        streak: bestStreak,
+      }) +
+      " · " +
+      t("stats.month", { minutes: monthMinutes });
+  }
+  if (statsChartEl) {
+    const max = Math.max(1, ...days.map((day) => day.minutes));
+    const bars = days.map((day) => {
+      const bar = document.createElement("div");
+      bar.className = "stats-bar";
+      bar.dataset.day = day.key;
+      bar.title = t("stats.barTitle", { day: day.key, minutes: day.minutes });
+      const fill = document.createElement("span");
+      fill.className = "stats-bar-fill";
+      fill.style.height = `${day.minutes > 0 ? Math.max(8, Math.round((day.minutes / max) * 100)) : 3}%`;
+      const label = document.createElement("span");
+      label.className = "stats-bar-label";
+      label.textContent = day.date.toLocaleDateString(LOCALES[currentLang] || LOCALES.en, { weekday: "short" });
+      bar.append(fill, label);
+      return bar;
+    });
+    const wrap = document.createElement("div");
+    wrap.className = "stats-bars";
+    wrap.append(...bars);
+    const summary = document.createElement("p");
+    summary.className = "stats-chart-note";
+    summary.textContent = weekTotal > 0 ? t("stats.month", { minutes: weekTotal }) : t("stats.empty");
+    statsChartEl.replaceChildren(wrap, summary);
+    statsChartEl.setAttribute("role", "img");
+    statsChartEl.setAttribute("aria-label", t("a11y.chartSummary"));
+  }
+}
+
+function totalFruits() {
+  return PLANT_TYPES.reduce((sum, type) => sum + toSafeCount(farm.fruits[type]), 0);
+}
+
+function consumeFruits(cost) {
+  let left = toSafeCount(cost);
+  for (const type of PLANT_TYPES) {
+    if (left <= 0) break;
+    const have = toSafeCount(farm.fruits[type]);
+    const take = Math.min(have, left);
+    farm.fruits[type] = have - take;
+    left -= take;
+  }
+}
+
+function renderShop() {
+  if (!shopItemsEl) return;
+  const fruits = totalFruits();
+  const items = SHOP_ITEMS.map((item) => {
+    const owned = Array.isArray(farm.decor) && farm.decor.includes(item.id);
+    const canBuy = !owned && fruits >= item.cost;
+    const row = document.createElement("div");
+    row.className = "shop-item" + (owned ? " is-owned" : "");
+    row.dataset.shopItem = item.id;
+    const emoji = document.createElement("span");
+    emoji.className = "shop-emoji";
+    emoji.setAttribute("aria-hidden", "true");
+    emoji.textContent = item.emoji;
+    const body = document.createElement("span");
+    body.className = "shop-body";
+    const name = document.createElement("strong");
+    name.textContent = t(`shop.item.${item.id}`);
+    const cost = document.createElement("span");
+    cost.textContent = owned ? t("shop.owned") : t("shop.cost", { cost: item.cost });
+    body.append(name, cost);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shop-buy-btn";
+    btn.dataset.shopBuy = item.id;
+    btn.disabled = owned || !canBuy;
+    btn.textContent = owned ? t("shop.owned") : t("shop.buy", { cost: item.cost });
+    row.append(emoji, body, btn);
+    return row;
+  });
+  shopItemsEl.replaceChildren(...items);
+}
+
+function buyShopItem(id) {
+  const item = SHOP_ITEMS.find((entry) => entry.id === id);
+  if (!item) return;
+  if (!Array.isArray(farm.decor)) farm.decor = [];
+  if (farm.decor.includes(id)) return;
+  if (totalFruits() < item.cost) {
+    showToast(t("shop.notEnough"));
+    return;
+  }
+  consumeFruits(item.cost);
+  farm.decor.push(id);
+  saveFarm();
+  renderFarm();
+  renderShop();
+  showToast(t("shop.bought", { item: t(`shop.item.${id}`) }));
+}
+
+function renderDecor() {
+  if (!farmDecorEl) return;
+  const owned = Array.isArray(farm.decor) ? farm.decor : [];
+  const nodes = owned.map((id) => {
+    const item = SHOP_ITEMS.find((entry) => entry.id === id);
+    if (!item) return null;
+    const span = document.createElement("span");
+    span.className = `farm-decor-item farm-decor-item--${item.id}`;
+    span.dataset.decor = item.id;
+    span.textContent = item.emoji;
+    return span;
+  }).filter(Boolean);
+  farmDecorEl.replaceChildren(...nodes);
 }
 
 let harvestFx = null; // { type } while a freshly harvested fruit is celebrated on the farm
@@ -2245,9 +2352,13 @@ function awardFocusSession(minutes) {
     }
   }
 
+  recordFocusStats(toSafeCount(minutes), result.harvested);
   saveFarm();
   if (result.harvested) showHarvestFx(type);
   renderFarm({ type, harvested: result.harvested });
+  checkAchievements();
+  renderStats();
+  renderShop();
   return result;
 }
 
@@ -2390,8 +2501,11 @@ function waterPlants() {
   if (water.state !== "ready") return;
 
   farm.wateredOn = localDayKey();
+  stats.watered = toSafeCount(stats.watered) + 1;
+  saveStats();
   saveFarm();
   renderWater();
+  checkAchievements();
 
   if (farmGardenEl) {
     farmGardenEl.classList.remove("is-watering");
@@ -2540,6 +2654,7 @@ function renderFarm(animation = {}) {
   const totalFruits = PLANT_TYPES.reduce((sum, type) => sum + toSafeCount(farm.fruits[type]), 0);
   farmCountEl.textContent = t("farm.harvestCount", { n: totalFruits });
 
+  renderDecor();
   renderStreak();
 }
 
@@ -2659,6 +2774,9 @@ function saveTimerState() {
         endAt: timerId ? timerEndAt : null,
         remainingSeconds,
         sessionMinutes: timerMode === "focus" ? focusSessionMinutes : null,
+        serverSessionId: timerMode === "focus" ? serverFocusId : null,
+        focusStartedAt: timerMode === "focus" ? focusStartedAt : null,
+        focusServerPaused: timerMode === "focus" ? focusServerPaused : false,
       })
     );
   } catch {
@@ -2681,7 +2799,20 @@ function loadTimerState() {
     const endAt = Number.isFinite(endAtRaw) && endAtRaw > 0 ? endAtRaw : null;
     const sessionRaw = Number(parsed.sessionMinutes);
     const sessionMinutes = Number.isFinite(sessionRaw) && sessionRaw > 0 ? Math.round(sessionRaw) : null;
-    return { mode, running: parsed.running === true && endAt !== null, endAt, remainingSeconds: remaining, sessionMinutes };
+    const serverRaw = typeof parsed.serverSessionId === "string" ? parsed.serverSessionId : "";
+    const serverSessionId = isSessionIdValue(serverRaw) ? serverRaw : null;
+    const startedRaw = Number(parsed.focusStartedAt);
+    const focusStartedAt = Number.isFinite(startedRaw) && startedRaw > 0 ? startedRaw : null;
+    return {
+      mode,
+      running: parsed.running === true && endAt !== null,
+      endAt,
+      remainingSeconds: remaining,
+      sessionMinutes,
+      serverSessionId,
+      focusStartedAt,
+      focusServerPaused: parsed.focusServerPaused === true,
+    };
   } catch {
     return null;
   }
@@ -2762,20 +2893,27 @@ function hideTimerNotice() {
 //   focus -> award the session, switch to the break and start it automatically.
 //   break -> stop completely and get ready for the next focus (press Start again).
 // Only a finished FOCUS session grows the garden; breaks never give plants.
-function finishTimerPeriod(finishedMode, finishedAt = trustedNow()) {
+function finishTimerPeriod(finishedMode, finishedAt = trustedNow(), options = {}) {
   stopTimer();
   if (finishedMode === "focus") {
     // Use the focus length chosen when this session started, not a number the
     // user may have typed while it was counting down.
     const minutes = focusSessionMinutes != null ? focusSessionMinutes : getTimerMinutes("focus");
+    const creditId = options.serverSessionId || serverFocusId || null;
     const harvest = awardFocusSession(minutes);
-    submitFocusSession(minutes, finishedAt); // credit the leaderboard in the background
+    // Strict anti-cheat: only a session whose start was registered on the
+    // server can earn leaderboard credit.
+    if (creditId) submitFocusSession(minutes, finishedAt, creditId);
+    clearFocusState();
+    deferredRestore = null;
+    restoredPendingFocus = false;
     focusSessionMinutes = null;
     timerMode = "break";
     remainingSeconds = getTimerMinutes("break") * 60;
     applyTimerModeUI();
     startTimer(); // starts counting the break automatically, saves state and redraws
     showTimerNotice("focus", harvest);
+    showFinishNotification("focus");
     return;
   }
 
@@ -2787,6 +2925,43 @@ function finishTimerPeriod(finishedMode, finishedAt = trustedNow()) {
   saveTimerState();
   renderTimer();
   showTimerNotice("break", null);
+  showFinishNotification("break");
+}
+
+function resumeRestoredRunningTimer(saved, serverSession) {
+  const now = trustedNow();
+  const maxMs =
+    (serverSession && serverSession.minutes
+      ? serverSession.minutes
+      : getTimerMinutes(saved.mode)) *
+    60 *
+    1000;
+  let leftMs = serverSession ? Number(serverSession.remainingMs) : NaN;
+  if (!Number.isFinite(leftMs)) leftMs = saved.endAt - now;
+  if (leftMs > maxMs) leftMs = maxMs;
+  if (leftMs > 0) {
+    timerEndAt = now + leftMs;
+    remainingSeconds = Math.ceil(leftMs / 1000);
+    timerMode = saved.mode;
+    focusSessionMinutes =
+      saved.mode === "focus"
+        ? saved.sessionMinutes != null
+          ? saved.sessionMinutes
+          : getTimerMinutes("focus")
+        : null;
+    applyTimerModeUI();
+    stopTimer();
+    timerEndAt = now + leftMs;
+    timerId = setInterval(timerTick, 250);
+    saveTimerState();
+    renderTimer();
+    return;
+  }
+  stopTimer();
+  remainingSeconds = 0;
+  finishTimerPeriod(saved.mode, now, {
+    serverSessionId: saved.mode === "focus" ? saved.serverSessionId || null : null,
+  });
 }
 
 function restoreTimer() {
@@ -2798,34 +2973,30 @@ function restoreTimer() {
   timerMode = saved.mode;
   // Restore the planned length of a focus session so a timer that finished
   // while the page was closed still grows the right plant.
-  focusSessionMinutes = saved.mode === "focus" ? (saved.sessionMinutes != null ? saved.sessionMinutes : getTimerMinutes("focus")) : null;
+  focusSessionMinutes =
+    saved.mode === "focus"
+      ? saved.sessionMinutes != null
+        ? saved.sessionMinutes
+        : getTimerMinutes("focus")
+      : null;
+  serverFocusId = saved.mode === "focus" ? saved.serverSessionId || null : null;
+  focusStartedAt = saved.mode === "focus" ? saved.focusStartedAt || null : null;
+  focusServerPaused = saved.focusServerPaused === true;
   applyTimerModeUI();
 
   if (saved.running) {
-    const now = trustedNow();
-    const maxMs = getTimerMinutes(saved.mode) * 60 * 1000;
-    let leftMs = saved.endAt - now;
-    if (leftMs > maxMs) {
-      // Saved end time is impossibly far away (old device-clock tampering or
-      // corrupted data): cap it to one full cycle from now.
-      leftMs = maxMs;
-      timerEndAt = now + maxMs;
-    } else if (leftMs > 0) {
-      timerEndAt = saved.endAt;
-    }
-    if (leftMs > 0) {
-      // Still running: keep counting against the same real end time
-      remainingSeconds = Math.ceil(leftMs / 1000);
-      timerId = setInterval(timerTick, 250);
-      saveTimerState();
+    remainingSeconds = saved.remainingSeconds;
+    if (!clockVerifiedThisSession) {
+      // Wait for the server-anchored clock before deciding whether a restored
+      // session finished. Nothing is awarded from the device clock.
+      deferredRestore = saved;
+      stopTimer();
       renderTimer();
       return;
     }
-    // It reached 0 while the page was closed: complete that period right away
-    // (focus -> auto-start the break; break -> stop) and tell the user.
-    stopTimer();
-    remainingSeconds = 0;
-    finishTimerPeriod(saved.mode, saved.endAt);
+    const serverSession =
+      saved.mode === "focus" && saved.serverSessionId && isLoggedIn() ? null : null;
+    resumeRestoredRunningTimer(saved, serverSession);
     return;
   }
 
@@ -2847,6 +3018,7 @@ function stopTimer() {
 // running in the background. Stop it, drop any finish notice and go back to a
 // fresh focus countdown.
 function haltActiveTimer() {
+  cancelServerFocus();
   stopTimer();
   hideTimerNotice();
   timerMode = "focus";
@@ -2857,17 +3029,180 @@ function haltActiveTimer() {
   renderTimer();
 }
 
-function startTimer() {
+function startLocalTimer() {
   if (remainingSeconds <= 0) remainingSeconds = getTimerMinutes(timerMode) * 60;
   if (timerMode === "focus" && focusSessionMinutes == null) focusSessionMinutes = getTimerMinutes("focus");
+  if (timerMode === "focus" && !focusStartedAt && !serverFocusId) focusStartedAt = trustedNow();
   // Count against the trusted clock, so the timer stays exact even if the
   // browser slows down background tabs and cannot be sped up by changing the
   // device date.
+  stopTimer();
   timerEndAt = trustedNow() + remainingSeconds * 1000;
   persistTrustedClock(true);
   timerId = setInterval(timerTick, 250);
   saveTimerState();
   renderTimer();
+}
+
+function clearFocusState() {
+  serverFocusId = null;
+  focusStartedAt = null;
+  focusServerPaused = false;
+  focusServerPending = false;
+  focusPausePromise = null;
+  focusStartRequestId += 1;
+}
+
+function cancelServerFocus() {
+  const id = serverFocusId;
+  if (id && isLoggedIn()) {
+    apiRequest("/focus/stop", { method: "POST", body: { sessionId: id } }).catch(() => {});
+  }
+  clearFocusState();
+}
+
+function beginFocusSession() {
+  if (focusServerPending) return;
+  if (deferredRestore) {
+    syncServerClock(true).then(() => {
+      resolveDeferredRestore();
+      if (restoredPendingFocus) return; // wait for /me reconciliation
+      if (!deferredRestore) {
+        if (!timerId && !focusStartedAt && timerMode === "focus") beginFocusSession();
+        return;
+      }
+      // Still unverified (offline): run locally without leaderboard credit.
+      deferredRestore = null;
+      focusSessionMinutes = getTimerMinutes("focus");
+      remainingSeconds = focusSessionMinutes * 60;
+      serverFocusId = null;
+      focusStartedAt = trustedNow();
+      focusServerPaused = false;
+      startLocalTimer();
+    });
+    return;
+  }
+  focusSessionMinutes = getTimerMinutes("focus");
+  remainingSeconds = focusSessionMinutes * 60;
+  const finishLocal = () => {
+    serverFocusId = null;
+    focusStartedAt = trustedNow();
+    focusServerPaused = false;
+    startLocalTimer();
+  };
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  if (!isLoggedIn() || offline) {
+    // Strict offline policy: a session started offline still runs the local
+    // timer and farm, but can never earn leaderboard credit.
+    finishLocal();
+    return;
+  }
+  const run = async () => {
+    if (!clockVerifiedThisSession) {
+      await syncServerClock(true);
+    }
+    if (!clockVerifiedThisSession) {
+      finishLocal();
+      return;
+    }
+    const minutes = focusSessionMinutes;
+    const sessionId = randomHex(16);
+    focusServerPending = true;
+    const requestId = ++focusStartRequestId;
+    try {
+      const data = await apiRequest("/focus/start", {
+        method: "POST",
+        body: { sessionId, minutes },
+      });
+      if (requestId !== focusStartRequestId) return;
+      focusServerPending = false;
+      const active = data && data.active ? data.active : { sessionId, minutes, startedAt: trustedNow(), pausedAt: 0, pausedTotal: 0 };
+      serverFocusId = active.sessionId;
+      focusStartedAt = active.startedAt;
+      focusServerPaused = active.pausedAt > 0;
+      const elapsedMs = Math.max(
+        0,
+        (active.pausedAt > 0 ? active.pausedAt : trustedNow()) - active.startedAt - (active.pausedTotal || 0)
+      );
+      const leftMs = active.minutes * 60000 - elapsedMs;
+      remainingSeconds = Math.max(1, Math.ceil(leftMs / 1000));
+      if (leftMs <= 0) {
+        finishTimerPeriod("focus", trustedNow(), { serverSessionId: active.sessionId });
+        return;
+      }
+      startLocalTimer();
+    } catch (err) {
+      if (requestId !== focusStartRequestId) return;
+      focusServerPending = false;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      if (err && err.code === "focus_active" && err.data && err.data.active) {
+        showToast(t("focus.activeElsewhere"));
+        reconcileActiveFocus(err.data.active);
+        return;
+      }
+      if (err && err.code === "focus_paused") {
+        showToast(t("focus.activeElsewhere"));
+        return;
+      }
+      // Network / server hiccup: run locally without leaderboard credit.
+      finishLocal();
+    }
+  };
+  run();
+}
+
+function startTimer() {
+  if (focusServerPending) return;
+  if (timerMode === "focus" && !focusStartedAt && !serverFocusId) {
+    beginFocusSession();
+    return;
+  }
+  if (timerMode === "focus" && serverFocusId && focusServerPaused) {
+    resumeFocusOnServer();
+    return;
+  }
+  startLocalTimer();
+}
+
+function resumeFocusOnServer() {
+  const id = serverFocusId;
+  if (!id) {
+    startLocalTimer();
+    return;
+  }
+  focusServerPaused = false;
+  const local = () => startLocalTimer();
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    local();
+    return;
+  }
+  const ready = focusPausePromise ? focusPausePromise.catch(() => {}) : Promise.resolve();
+  ready
+    .then(() => apiRequest("/focus/resume", { method: "POST", body: { sessionId: id } }))
+    .then((data) => {
+      if (data && data.active) {
+        const active = data.active;
+        focusStartedAt = active.startedAt;
+        const elapsedMs = Math.max(0, trustedNow() - active.startedAt - (active.pausedTotal || 0));
+        const leftMs = active.minutes * 60000 - elapsedMs;
+        remainingSeconds = Math.max(1, Math.ceil(leftMs / 1000));
+        if (leftMs <= 0) {
+          finishTimerPeriod("focus", trustedNow(), { serverSessionId: id });
+          return;
+        }
+      }
+      local();
+    })
+    .catch((err) => {
+      if (err && err.code === "no_active_focus") {
+        serverFocusId = null;
+        focusServerPaused = false;
+      }
+      local();
+    });
 }
 
 function pauseTimer() {
@@ -2877,11 +3212,20 @@ function pauseTimer() {
   timerId = null;
   timerEndAt = null;
   remainingSeconds = Math.ceil(leftMs / 1000);
+  if (timerMode === "focus" && serverFocusId && !focusServerPaused) {
+    focusServerPaused = true;
+    if (isLoggedIn()) {
+      focusPausePromise = apiRequest("/focus/pause", { method: "POST", body: { sessionId: serverFocusId } }).catch(
+        () => null
+      );
+    }
+  }
   saveTimerState();
   renderTimer();
 }
 
 function setTimerMode(mode) {
+  cancelServerFocus();
   stopTimer();
   hideTimerNotice();
   timerMode = mode;
@@ -2893,9 +3237,16 @@ function setTimerMode(mode) {
   renderTimer();
 }
 
+let lastTimerPersistMono = 0;
+
 function timerTick() {
+  const nowMono = monoNow();
   const leftMs = timerEndAt - trustedNow();
   remainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
+  if (nowMono - lastTimerPersistMono > 2000) {
+    lastTimerPersistMono = nowMono;
+    saveTimerState();
+  }
   if (leftMs <= 0) {
     const finishedMode = timerMode;
     const finishedAt = timerEndAt || trustedNow();
@@ -2942,7 +3293,7 @@ function isDaytime(date = new Date()) {
 }
 
 function resolvedTheme() {
-  if (settings.themeMode === "day") return "light";
+  if (settings.themeMode === "day" || settings.themeMode === "sepia" || settings.themeMode === "rose") return "light";
   if (settings.themeMode === "night") return "dark";
   return isDaytime() ? "light" : "dark";
 }
@@ -3041,19 +3392,47 @@ function updateFarmSky(date = new Date()) {
   }
 }
 
+function applyAccent() {
+  const accent = ACCENT_MODES.includes(settings.accent) ? settings.accent : "violet";
+  document.documentElement.dataset.accent = accent;
+  accentButtons.forEach((btn) => {
+    const active = btn.dataset.accentOption === accent;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+
 function applyTheme() {
   const theme = resolvedTheme();
-  document.documentElement.dataset.theme = theme;
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", theme === "dark" ? "#0D1126" : "#F4F1EA");
-  }
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.dataset.themeMode = settings.themeMode;
+  applyAccent();
+  const metaColor =
+    settings.themeMode === "sepia"
+      ? "#F1E7D3"
+      : settings.themeMode === "rose"
+        ? "#FBEAEE"
+        : theme === "dark"
+          ? "#0D1126"
+          : "#F4F1EA";
+  if (themeColorMeta) themeColorMeta.setAttribute("content", metaColor);
   updateFarmSky(new Date());
 
-  skyIcon.textContent = theme === "dark" ? "🌙" : "☀️";
+  skyIcon.textContent =
+    settings.themeMode === "sepia" || settings.themeMode === "rose"
+      ? "🎨"
+      : theme === "dark"
+        ? "🌙"
+        : "☀️";
   if (settings.themeMode === "auto") {
     skyLabel.textContent = t(theme === "dark" ? "sky.autoNight" : "sky.autoDay");
+  } else if (settings.themeMode === "day") {
+    skyLabel.textContent = t("sky.dayMode");
+  } else if (settings.themeMode === "night") {
+    skyLabel.textContent = t("sky.nightMode");
   } else {
-    skyLabel.textContent = t(settings.themeMode === "day" ? "sky.dayMode" : "sky.nightMode");
+    skyLabel.textContent = t(`theme.${settings.themeMode}`);
   }
   skyClock.textContent = new Date().toLocaleTimeString(TIME_LOCALES[currentLang] || TIME_LOCALES.en, {
     hour: "numeric",
@@ -3065,6 +3444,7 @@ function applyTheme() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
+  syncClockWarning();
 }
 
 // ---- Language ----
@@ -3112,6 +3492,14 @@ function applyLanguage(lang) {
   renderAccountUI();
   renderAuthGate();
   renderLeaderboard();
+  renderBoardFilters();
+  renderFriends();
+  renderProfileCard();
+  renderStats();
+  renderAchievements();
+  renderShop();
+  renderIntroSettings();
+  renderRecoveryCode();
   updateIntroVideoUI();
 }
 
@@ -3139,6 +3527,90 @@ function randomHex(bytes) {
   return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// ---- Device id (non-secret label shown to the account owner) ----
+function deviceId() {
+  try {
+    let id = localStorage.getItem("lazy-list-device-id");
+    if (!id || !/^[a-z0-9-]{8,64}$/.test(id)) {
+      id = "web-" + randomHex(8);
+      try {
+        localStorage.setItem("lazy-list-device-id", id);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return id;
+  } catch {
+    return "web";
+  }
+}
+
+// ---- Recovery codes (kept locally per account, never shown to anyone else) ----
+function recoveryKeyFor(username) {
+  return RECOVERY_PREFIX + String(username || "").trim().toLowerCase();
+}
+
+function getStoredRecoveryCode(username = auth.username) {
+  const name = String(username || "").trim();
+  if (!name) return "";
+  try {
+    return String(localStorage.getItem(recoveryKeyFor(name)) || "");
+  } catch {
+    return "";
+  }
+}
+
+function storeRecoveryCode(username, code) {
+  const name = String(username || "").trim();
+  const value = String(code || "").trim();
+  if (!name || !value) return;
+  try {
+    localStorage.setItem(recoveryKeyFor(name), value);
+  } catch {
+    // ignore storage errors
+  }
+  renderRecoveryCode();
+}
+
+function renderRecoveryCode() {
+  if (!recoveryCodeEl) return;
+  const code = isLoggedIn() ? getStoredRecoveryCode(auth.username) : "";
+  recoveryCodeEl.textContent = code || t("account.recoveryNotStored");
+  if (regenRecoverySubmitBtn) {
+    regenRecoverySubmitBtn.disabled = !isLoggedIn() || Boolean(accountBusy);
+  }
+}
+
+// ---- Password strength meter ----
+function passwordStrengthLevel(password) {
+  const value = String(password || "");
+  if (!value) return "";
+  let score = 0;
+  if (value.length >= 6) score += 1;
+  if (value.length >= 10) score += 1;
+  if (value.length >= 14) score += 1;
+  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1;
+  if (/[0-9]/.test(value)) score += 1;
+  if (/[^A-Za-z0-9]/.test(value)) score += 1;
+  if (value.length < 6) return "weak";
+  if (score >= 5) return "strong";
+  if (score >= 4) return "good";
+  if (score >= 2) return "fair";
+  return "weak";
+}
+
+function renderPasswordStrength(el, password) {
+  if (!el) return;
+  const level = passwordStrengthLevel(password);
+  if (!level) {
+    el.textContent = "";
+    el.removeAttribute("data-level");
+    return;
+  }
+  el.dataset.level = level;
+  el.textContent = t("strength.label", { level: t(`strength.${level}`) });
+}
+
 // ---- Unsent focus sessions (offline queue) ----
 // Kept separately from the login and grouped by username, so logging out,
 // resetting, or an expired token never throws finished sessions away, and a
@@ -3158,13 +3630,15 @@ function cleanPendingItem(item) {
   if (!Number.isFinite(finishedAt) || finishedAt <= 0 || finishedAt > now + 5 * 60 * 1000) {
     finishedAt = now;
   }
-  const streakRaw = Math.round(Number(item.streak));
-  const streak = Number.isFinite(streakRaw) ? Math.min(100000, Math.max(0, streakRaw)) : 0;
+  // Strict offline policy: only sessions that were started on the server
+  // (serverStarted) can ever be sent for leaderboard credit.
+  if (item.serverStarted !== true) return null;
   return {
     sessionId: item.sessionId,
     minutes,
     finishedAt: Math.round(finishedAt),
-    streak,
+    streak: 0,
+    serverStarted: true,
   };
 }
 
@@ -3347,7 +3821,10 @@ function apiRequest(path, options = {}) {
           if (!res.ok || !data || data.ok !== true) {
             const code =
               (data && data.error) || (res.status >= 500 ? "server_error" : "http_error");
-            throw apiError(code);
+            const err = apiError(code);
+            err.data = data;
+            err.status = res.status;
+            throw err;
           }
           return data;
         })
@@ -3415,12 +3892,87 @@ function introLanguage() {
   return LANGUAGES.includes(settings.lang) ? settings.lang : "en";
 }
 
+function isPortraitViewport() {
+  try {
+    return Boolean(window.matchMedia && window.matchMedia("(orientation: portrait)").matches);
+  } catch {
+    return false;
+  }
+}
+
 function introVideoSourceFor(lang = introLanguage()) {
+  if (isPortraitViewport()) {
+    return INTRO_VIDEO_VERTICAL_FILES[lang] || INTRO_VIDEO_VERTICAL_FILES.en || INTRO_VIDEO_FILES[lang] || INTRO_VIDEO_FILES.en;
+  }
   return INTRO_VIDEO_FILES[lang] || INTRO_VIDEO_FILES.en;
 }
 
+function syncIntroCaptions(lang = introLanguage()) {
+  if (!introVideoEl) return;
+  const existing = introVideoEl.querySelector("track[data-intro-captions]");
+  if (existing) existing.remove();
+  if (!introCaptionsOn) return;
+  const src = INTRO_VIDEO_CAPTIONS[lang] || INTRO_VIDEO_CAPTIONS.en;
+  if (!src) return;
+  const track = document.createElement("track");
+  track.kind = "captions";
+  track.label = t("intro.captions");
+  track.srclang = lang;
+  track.src = src;
+  track.default = true;
+  track.dataset.introCaptions = "1";
+  introVideoEl.appendChild(track);
+  try {
+    if (introVideoEl.textTracks && introVideoEl.textTracks.length) {
+      Array.from(introVideoEl.textTracks).forEach((t) => {
+        t.mode = "showing";
+      });
+    }
+  } catch {
+    // captions are progressive enhancement
+  }
+}
+
+function syncIntroToolButtons() {
+  if (introMuteBtn) {
+    introMuteBtn.setAttribute("aria-pressed", String(introMuted));
+    introMuteBtn.textContent = t(introMuted ? "intro.muteOn" : "intro.mute");
+  }
+  if (introCaptionsBtn) {
+    introCaptionsBtn.setAttribute("aria-pressed", String(introCaptionsOn));
+  }
+  if (introSkipBtn) {
+    introSkipBtn.hidden = !(settings.skipIntro && !introReplay && needsIntroVideo());
+  }
+  if (introVideoEl) {
+    try {
+      introVideoEl.muted = introMuted;
+    } catch {
+      // ignore media errors
+    }
+  }
+}
+
+function introProgressKey(lang = introLanguage()) {
+  return "lazy-list-intro-progress:" + lang;
+}
+
+function saveIntroProgress() {
+  if (!introVideoEl || introReplay || introEnded) return;
+  const now = Date.now();
+  if (now - introProgressSavedAt < 1000) return;
+  introProgressSavedAt = now;
+  const time = Number(introVideoEl.currentTime) || 0;
+  if (time <= 0) return;
+  try {
+    localStorage.setItem(introProgressKey(introSourceLang || introLanguage()), String(time));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function introVideoPosterFor(lang = introLanguage()) {
-  return INTRO_VIDEO_POSTERS[lang] || INTRO_VIDEO_POSTERS.en;
+  return INTRO_VIDEO_POSTERS_WEBP[lang] || INTRO_VIDEO_POSTERS_WEBP.en || INTRO_VIDEO_POSTERS[lang] || INTRO_VIDEO_POSTERS.en;
 }
 
 function updateIntroVideoUI() {
@@ -3462,7 +4014,11 @@ function syncIntroVideoSource(force = false) {
   introVideoEl.pause();
   introVideoEl.setAttribute("poster", introVideoPosterFor(lang));
   introVideoEl.src = introVideoSourceFor(lang);
+  introProgressApplied = false;
+  syncIntroCaptions(lang);
+  syncIntroToolButtons();
   introVideoEl.load();
+  if (settings.cacheIntro) syncIntroCache(true);
   updateIntroVideoUI();
 }
 
@@ -3474,6 +4030,14 @@ function openIntroVideoGate(replay = false) {
   introEnded = false;
   introLoaded = false;
   introError = false;
+  introProgressApplied = false;
+  if (introReplay && introVideoEl) {
+    try {
+      introVideoEl.currentTime = 0;
+    } catch {
+      // ignore
+    }
+  }
   if (onboardingEl) onboardingEl.hidden = true;
   introVideoGate.hidden = false;
   syncIntroVideoSource(true);
@@ -3525,6 +4089,13 @@ function renderIntroVideoGate() {
   syncModalState();
 }
 
+function renderIntroSettings() {
+  if (skipIntroToggle) skipIntroToggle.checked = settings.skipIntro === true;
+  if (cacheIntroToggle) cacheIntroToggle.checked = settings.cacheIntro === true;
+  if (notifyToggle) notifyToggle.checked = settings.notifications === true;
+  if (installAppBtn) installAppBtn.hidden = !installPromptEvent;
+}
+
 function handleIntroVideoContinue() {
   if (!introVideoGate || introVideoGate.hidden) return;
   if (introReplay) {
@@ -3532,13 +4103,41 @@ function handleIntroVideoContinue() {
     return;
   }
   if (!introEnded) return;
-  if (needsIntroVideo()) markIntroVideoSeen(auth.username);
+  if (needsIntroVideo()) {
+    markIntroVideoSeen(auth.username);
+    recordIntroSeenServer();
+    try {
+      localStorage.removeItem(introProgressKey(introSourceLang || introLanguage()));
+    } catch {
+      // ignore storage errors
+    }
+  }
   hideIntroVideoGate();
   if (!farm.onboarded) {
     showOnboardingStep(onboardingResumeStep());
   } else if (input) {
     input.focus();
   }
+}
+
+function recordIntroSeenServer() {
+  if (!isLoggedIn()) return;
+  apiRequest("/intro/seen", { method: "POST", body: { lang: introLanguage() } }).catch(() => {});
+}
+
+function skipIntroVideo() {
+  if (!introVideoGate || introVideoGate.hidden || introReplay) return;
+  if (!(settings.skipIntro && needsIntroVideo())) return;
+  markIntroVideoSeen(auth.username);
+  recordIntroSeenServer();
+  try {
+    localStorage.removeItem(introProgressKey(introSourceLang || introLanguage()));
+  } catch {
+    // ignore storage errors
+  }
+  hideIntroVideoGate();
+  if (!farm.onboarded) showOnboardingStep(onboardingResumeStep());
+  else if (input) input.focus();
 }
 
 function retryIntroVideo() {
@@ -3646,24 +4245,40 @@ function renderAuthGate() {
     btn.disabled = authBusy;
   });
   if (authTitleEl) {
-    authTitleEl.textContent = t(authMode === "signup" ? "auth.signupTitle" : "auth.loginTitle");
+    authTitleEl.textContent = t(
+      authMode === "signup" ? "auth.signupTitle" : authMode === "reset" ? "auth.resetTitle" : "auth.loginTitle"
+    );
   }
   if (authCopyEl) {
-    authCopyEl.textContent = t(authMode === "signup" ? "auth.signupCopy" : "auth.loginCopy");
+    authCopyEl.textContent = t(
+      authMode === "signup" ? "auth.signupCopy" : authMode === "reset" ? "auth.resetCopy" : "auth.loginCopy"
+    );
   }
   if (authPasswordInput) {
-    authPasswordInput.setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
+    authPasswordInput.setAttribute(
+      "autocomplete",
+      authMode === "signup" || authMode === "reset" ? "new-password" : "current-password"
+    );
   }
-  if (authConfirmField) authConfirmField.hidden = authMode !== "signup";
+  if (authRecoveryField) authRecoveryField.hidden = authMode !== "reset";
+  if (authConfirmField) authConfirmField.hidden = authMode === "login";
+  if (authPasswordInput) {
+    const label = authPasswordInput.closest(".auth-field")?.querySelector("label");
+    if (label) label.textContent = t(authMode === "reset" ? "auth.newPasswordLabel" : "auth.passwordLabel");
+  }
   syncPasswordToggle();
   if (authSubmitBtn) {
     const key = authBusy
       ? authMode === "signup"
         ? "auth.signingUp"
-        : "auth.loggingIn"
+        : authMode === "reset"
+          ? "auth.resetting"
+          : "auth.loggingIn"
       : authMode === "signup"
         ? "auth.signupBtn"
-        : "auth.loginBtn";
+        : authMode === "reset"
+          ? "auth.resetBtn"
+          : "auth.loginBtn";
     authSubmitBtn.textContent = t(key);
     authSubmitBtn.disabled = authBusy;
   }
@@ -3705,6 +4320,8 @@ function renderAccountUI() {
       accountBusy === "logoutAll" ? "account.logoutOthersBusy" : "account.logoutOthers"
     );
   }
+  if (authLogoutEverywhereBtn) authLogoutEverywhereBtn.disabled = !loggedIn || Boolean(accountBusy);
+  renderRecoveryCode();
   if (changePasswordSubmitBtn) {
     changePasswordSubmitBtn.disabled = !loggedIn || Boolean(accountBusy);
     changePasswordSubmitBtn.textContent = t(
@@ -3721,6 +4338,7 @@ function renderAccountUI() {
   if (!loggedIn) {
     if (changePasswordPanel) changePasswordPanel.open = false;
     if (deleteAccountPanel) deleteAccountPanel.open = false;
+    if (recoveryPanel) recoveryPanel.open = false;
   }
   renderAccountMessage(accountMessageEl, accountMessage);
   renderAccountMessage(changePasswordMessageEl, changePasswordMessage);
@@ -3783,11 +4401,12 @@ function setAuthNotice(key) {
 
 function setAuthMode(mode) {
   if (authBusy) return;
-  authMode = mode === "login" ? "login" : "signup";
+  authMode = mode === "login" ? "login" : mode === "reset" ? "reset" : "signup";
   authErrorKey = "";
   setAuthNotice("");
   if (authUsernameInput) authUsernameInput.removeAttribute("aria-invalid");
   if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+  if (authRecoveryInput) authRecoveryInput.removeAttribute("aria-invalid");
   if (authConfirmInput) {
     authConfirmInput.removeAttribute("aria-invalid");
     authConfirmInput.value = "";
@@ -3796,13 +4415,18 @@ function setAuthMode(mode) {
 }
 
 function clearAuthState() {
+  // Stop any server-registered focus session with the token that still works.
+  haltActiveTimer();
   authRequestId += 1; // ignore any signup/login/me reply still on its way
   pendingFlush = null;
   pendingSessions = []; // queued sessions stay in PENDING_KEY for this username
   boardRequestId += 1; // ignore any leaderboard reply still on its way
   boardState = "idle";
   boardData = null;
+  currentProfile = null;
+  profileRequestId += 1;
   auth = { token: "", username: "" };
+  syncAccountScopedData();
   authBusy = false;
   authErrorKey = "";
   accountBusy = "";
@@ -3814,8 +4438,6 @@ function clearAuthState() {
   setPasswordVisible(false);
   if (onboardingEl) onboardingEl.hidden = true;
   if (introVideoGate && !introVideoGate.hidden) hideIntroVideoGate();
-  // No timer may keep running (or grow the farm) behind the account gate.
-  haltActiveTimer();
   try {
     localStorage.removeItem(AUTH_KEY);
   } catch {
@@ -3864,6 +4486,111 @@ function logoutOtherDevices() {
       setAccountMessage(accountErrorKey(err), true);
       renderAccountUI();
     });
+}
+
+// Sign out this device and every other device, then return to the account gate.
+function logoutEverywhere() {
+  if (!isLoggedIn() || accountBusy) return;
+  const token = auth.token;
+  accountBusy = "logoutAll";
+  setAccountMessage("");
+  renderAccountUI();
+  apiRequest("/auth/logout-all", { method: "POST", token, body: {} })
+    .catch(() => null)
+    .then(() => apiRequest("/auth/logout", { method: "POST", token }).catch(() => null))
+    .then(() => {
+      if (auth.token !== token) return;
+      accountBusy = "";
+      authMode = "login";
+      setAuthNotice("");
+      clearAuthState();
+      closeMenu();
+      renderAuthGate();
+      if (authGate && !authGate.hidden && authUsernameInput) authUsernameInput.focus();
+    });
+}
+
+function handleRegenRecoverySubmit(event) {
+  if (event) event.preventDefault();
+  if (!isLoggedIn() || accountBusy) return;
+  const password = regenRecoveryPasswordInput ? regenRecoveryPasswordInput.value : "";
+  if (!password) {
+    if (regenRecoveryMessageEl) {
+      regenRecoveryMessageEl.textContent = t("account.passwordRequired");
+      regenRecoveryMessageEl.hidden = false;
+      regenRecoveryMessageEl.classList.add("is-error");
+    }
+    if (regenRecoveryPasswordInput) regenRecoveryPasswordInput.focus();
+    return;
+  }
+  accountBusy = "recovery";
+  renderAccountUI();
+  const token = auth.token;
+  const username = auth.username;
+  apiRequest("/auth/recovery", { method: "POST", token, body: { password } })
+    .then((data) => {
+      if (auth.token !== token) return;
+      accountBusy = "";
+      if (regenRecoveryPasswordInput) regenRecoveryPasswordInput.value = "";
+      if (data && data.recoveryCode) storeRecoveryCode(username, data.recoveryCode);
+      if (regenRecoveryMessageEl) {
+        regenRecoveryMessageEl.textContent = t("account.recoveryDone");
+        regenRecoveryMessageEl.hidden = false;
+        regenRecoveryMessageEl.classList.remove("is-error");
+      }
+      renderRecoveryCode();
+      renderAccountUI();
+      showToast(t("account.recoveryDone"));
+    })
+    .catch((err) => {
+      if (auth.token !== token) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      accountBusy = "";
+      if (regenRecoveryMessageEl) {
+        regenRecoveryMessageEl.textContent = t(accountErrorKey(err));
+        regenRecoveryMessageEl.hidden = false;
+        regenRecoveryMessageEl.classList.add("is-error");
+      }
+      renderAccountUI();
+    });
+}
+
+function copyRecoveryCode() {
+  const code = getStoredRecoveryCode(auth.username);
+  if (!code) {
+    showToast(t("account.copyFailed"));
+    return;
+  }
+  const done = () => showToast(t("account.copied"));
+  const fallback = () => {
+    try {
+      const area = document.createElement("textarea");
+      area.value = code;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand && document.execCommand("copy");
+      area.remove();
+      if (ok) done();
+      else showToast(t("account.copyFailed"));
+    } catch {
+      showToast(t("account.copyFailed"));
+    }
+  };
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(code).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  } catch {
+    fallback();
+  }
 }
 
 function handleChangePasswordSubmit(event) {
@@ -4004,6 +4731,79 @@ function handleUnauthorized() {
   if (authGate && !authGate.hidden && authUsernameInput) authUsernameInput.focus();
 }
 
+let boardRankBefore = null;
+
+function rememberBoardRank(player) {
+  if (!player) return;
+  if (typeof player.rank === "number" && player.rank > 0) {
+    boardRankBefore = player.rank;
+  }
+}
+
+function adoptServerFocus(active) {
+  if (!active || !isSessionIdValue(active.sessionId)) return;
+  const now = trustedNow();
+  stopTimer();
+  hideTimerNotice();
+  timerMode = "focus";
+  focusSessionMinutes = Math.max(MIN_MINUTES, Math.min(MAX_MINUTES, Number(active.minutes) || getTimerMinutes("focus")));
+  focusStartedAt = Number(active.startedAt) || now;
+  serverFocusId = active.sessionId;
+  focusServerPaused = Number(active.pausedAt) > 0;
+  applyTimerModeUI();
+  const elapsedMs = Math.max(
+    0,
+    ((Number(active.pausedAt) > 0 ? Number(active.pausedAt) : now) - focusStartedAt - (Number(active.pausedTotal) || 0))
+  );
+  const leftMs = focusSessionMinutes * 60000 - elapsedMs;
+  if (leftMs <= 0 && !focusServerPaused) {
+    remainingSeconds = 0;
+    finishTimerPeriod("focus", now, { serverSessionId: active.sessionId });
+    return;
+  }
+  remainingSeconds = Math.max(1, Math.ceil(leftMs / 1000));
+  if (focusServerPaused) {
+    stopTimer();
+    timerEndAt = null;
+    saveTimerState();
+    renderTimer();
+    return;
+  }
+  timerEndAt = now + leftMs;
+  timerId = setInterval(timerTick, 250);
+  saveTimerState();
+  renderTimer();
+}
+
+function reconcileActiveFocus(active) {
+  if (!isLoggedIn()) return;
+  if (active) {
+    // The server's active_focus row is the single source of truth for a focus
+    // session: remaining time is computed from server timestamps only.
+    adoptServerFocus(active);
+    restoredPendingFocus = false;
+    deferredRestore = null;
+    return;
+  }
+  if (restoredPendingFocus) {
+    // The server has no active session for the restored timer: run the local
+    // finish without leaderboard credit (strict policy).
+    restoredPendingFocus = false;
+    deferredRestore = null;
+    stopTimer();
+    remainingSeconds = 0;
+    finishTimerPeriod("focus", trustedNow(), { serverSessionId: null });
+    return;
+  }
+  if (serverFocusId && !focusServerPending) {
+    // Another device cancelled/expired this session: it can no longer earn
+    // leaderboard credit, but the local countdown may continue for the farm.
+    serverFocusId = null;
+    focusServerPaused = false;
+    saveTimerState();
+  }
+}
+
 function verifyAuth() {
   if (!isLoggedIn()) return Promise.resolve();
   const activeAuth = auth;
@@ -4018,6 +4818,25 @@ function verifyAuth() {
         renderAccountUI();
         if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
       }
+      if (data.user && typeof data.user.country === "string") {
+        myCountry = data.user.country.toUpperCase();
+      }
+      if (data.introSeen === true && isLoggedIn()) {
+        markIntroVideoSeen(auth.username);
+        renderIntroVideoGate();
+      }
+      if (data.player && typeof data.player.streak === "number") {
+        // Keep the local streak alive if it was cleared but the server knows it.
+        if (!farm.streak || toSafeCount(farm.streak.best) < data.player.streak) {
+          farm.streak = farm.streak || freshStreak();
+          farm.streak.best = toSafeCount(data.player.streak);
+          saveFarm();
+          renderStreak();
+        }
+      }
+      reconcileActiveFocus(data.activeFocus || null);
+      renderRecoveryCode();
+      maybeRestoreFarmFromServer(data.farmUpdatedAt);
     })
     .catch((err) => {
       if (auth !== activeAuth) return;
@@ -4047,7 +4866,7 @@ function handleAuthSubmit() {
     return;
   }
   if (authConfirmInput) {
-    if (mode === "signup" && authConfirmInput.value !== password) {
+    if ((mode === "signup" || mode === "reset") && authConfirmInput.value !== password) {
       authConfirmInput.setAttribute("aria-invalid", "true");
       authConfirmInput.focus();
       setAuthError("auth.passwordMismatch");
@@ -4056,18 +4875,61 @@ function handleAuthSubmit() {
     authConfirmInput.removeAttribute("aria-invalid");
   }
   if (authPasswordInput) authPasswordInput.removeAttribute("aria-invalid");
+  if (mode === "reset") {
+    const recovery = authRecoveryInput ? authRecoveryInput.value.trim() : "";
+    if (!recovery) {
+      if (authRecoveryInput) {
+        authRecoveryInput.setAttribute("aria-invalid", "true");
+        authRecoveryInput.focus();
+      }
+      setAuthError("auth.recoveryRequired");
+      return;
+    }
+    if (authRecoveryInput) authRecoveryInput.removeAttribute("aria-invalid");
+  }
 
   const requestId = authRequestId;
   authBusy = true;
   authErrorKey = "";
   renderAuthGate();
-  apiRequest(mode === "signup" ? "/auth/signup" : "/auth/login", {
+  const path =
+    mode === "signup" ? "/auth/signup" : mode === "reset" ? "/auth/reset-password" : "/auth/login";
+  const body =
+    mode === "reset"
+      ? {
+          username: usernameResult.name,
+          recoveryCode: authRecoveryInput ? authRecoveryInput.value.trim().toUpperCase() : "",
+          newPassword: password,
+          device: deviceId(),
+        }
+      : { username: usernameResult.name, password, device: deviceId() };
+  apiRequest(path, {
     method: "POST",
-    body: { username: usernameResult.name, password },
+    body,
     token: "", // not logged in yet
   })
     .then((data) => {
       if (requestId !== authRequestId) return;
+      if (mode === "reset") {
+        authBusy = false;
+        const name =
+          data.user && typeof data.user.username === "string" && data.user.username.trim()
+            ? data.user.username.trim().slice(0, 16)
+            : usernameResult.name;
+        if (data.recoveryCode) storeRecoveryCode(name, data.recoveryCode);
+        if (authPasswordInput) authPasswordInput.value = "";
+        if (authConfirmInput) {
+          authConfirmInput.value = "";
+          authConfirmInput.removeAttribute("aria-invalid");
+        }
+        if (authRecoveryInput) authRecoveryInput.value = "";
+        if (authUsernameInput) authUsernameInput.value = "";
+        authMode = "login";
+        authErrorKey = "";
+        setAuthNotice("auth.resetDone");
+        renderAuthGate();
+        return;
+      }
       if (!isTokenValue(data.token)) throw new Error("bad_token");
       const username =
         data.user && typeof data.user.username === "string" && data.user.username.trim()
@@ -4075,8 +4937,14 @@ function handleAuthSubmit() {
           : usernameResult.name;
       authBusy = false;
       auth = { token: data.token, username };
+      syncAccountScopedData();
       pendingSessions = loadPendingSessions(username);
       pendingFlush = null;
+      if (data.recoveryCode) {
+        storeRecoveryCode(username, data.recoveryCode);
+        showToast(t("account.recoveryReady"));
+      }
+      if (data.introSeen === true) markIntroVideoSeen(username);
       saveAuth();
       markReturningAccount();
       if (authPasswordInput) authPasswordInput.value = "";
@@ -4084,6 +4952,7 @@ function handleAuthSubmit() {
         authConfirmInput.value = "";
         authConfirmInput.removeAttribute("aria-invalid");
       }
+      if (authRecoveryInput) authRecoveryInput.value = "";
       if (authUsernameInput) authUsernameInput.value = "";
       authPasswordVisible = false;
       syncPasswordToggle();
@@ -4110,9 +4979,13 @@ function handleAuthSubmit() {
       else if (code === "weak_password") setAuthError("auth.passwordTooShort");
       else if (code === "invalid_username") setAuthError("auth.usernameInvalid");
       else if (code === "invalid_credentials") setAuthError("auth.badCredentials");
+      else if (code === "invalid_recovery") setAuthError("auth.invalidRecovery");
       else if (code === "rate_limited") setAuthError("auth.rateLimited");
       else if (code === "network" || code === "no_fetch") setAuthError("auth.offline");
       else setAuthError("auth.serverError");
+      if (code === "invalid_recovery" && authRecoveryInput) {
+        authRecoveryInput.setAttribute("aria-invalid", "true");
+      }
       renderAuthGate();
     });
 }
@@ -4123,15 +4996,16 @@ function handleAuthSubmit() {
 // dropped connection never loses it; the queue is retried on the next visit.
 // The real finish time and streak travel with the session so the leaderboard
 // credits it to the day/week it actually happened.
-function submitFocusSession(minutes, finishedAt = trustedNow()) {
+function submitFocusSession(minutes, finishedAt = trustedNow(), sessionId = null) {
   const rounded = Math.round(Number(minutes));
   if (!Number.isFinite(rounded) || rounded < MIN_MINUTES || rounded > MAX_MINUTES) return;
   if (!isLoggedIn()) return;
+  if (!isSessionIdValue(sessionId)) return;
   const item = cleanPendingItem({
-    sessionId: randomHex(16),
+    sessionId,
     minutes: rounded,
     finishedAt,
-    streak: farm.streak ? farm.streak.days : 0,
+    serverStarted: true,
   });
   if (!item) return;
   pendingSessions.push(item);
@@ -4140,17 +5014,26 @@ function submitFocusSession(minutes, finishedAt = trustedNow()) {
   }
   savePendingSessions(auth.username, pendingSessions);
   flushPendingSessions();
+  requestBackgroundSync();
 }
 
 function flushPendingSessions() {
   if (pendingFlush) return pendingFlush;
-  if (!isLoggedIn() || pendingSessions.length === 0) return Promise.resolve();
+  if (!isLoggedIn() || pendingSessions.length === 0) {
+    if (syncBatchCount > 0) {
+      const count = syncBatchCount;
+      syncBatchCount = 0;
+      if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
+      showToast(t("sync.done", { n: count }));
+    }
+    return Promise.resolve();
+  }
   const item = pendingSessions[0];
+  // The server ignores client timestamps completely: it validates sessionId
+  // against its own active_focus row and computes elapsed time itself.
   const payload = {
     sessionId: item.sessionId,
     minutes: item.minutes,
-    finishedAt: item.finishedAt,
-    streak: item.streak,
   };
   const activeAuth = auth; // a logout/reset replaces this object
   const activeName = auth.username;
@@ -4167,19 +5050,10 @@ function flushPendingSessions() {
       finishFlush();
       // Remove the sent item (and only it) from the current queue.
       pendingSessions = pendingSessions.filter((p) => p.sessionId !== item.sessionId);
-      const credited = Math.max(0, Math.round(Number(data && data.credited)));
-      if (data && data.duplicate !== true && credited > 0 && credited < item.minutes) {
-        // Only part of the session fit under the daily cap: put the rest back
-        // at the front of the queue with a fresh id, keeping its real finish time.
-        const rest = cleanPendingItem({
-          sessionId: randomHex(16),
-          minutes: item.minutes - credited,
-          finishedAt: item.finishedAt,
-          streak: item.streak,
-        });
-        if (rest) pendingSessions.unshift(rest);
-      }
       savePendingSessions(activeName, pendingSessions);
+      if (syncBatchCount === 0) syncToastTimer = Date.now();
+      syncBatchCount += 1;
+      rememberBoardRank(data && data.player ? data.player : null);
       if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
       return flushPendingSessions();
     })
@@ -4194,14 +5068,39 @@ function flushPendingSessions() {
         handleUnauthorized();
         return null;
       }
-      if (code === "bad_minutes" || code === "bad_session") {
-        // The server will never accept this one: drop it so it cannot block the queue.
+      if (code === "too_early") {
+        // The server clock says a little more real time must pass (clock skew
+        // or network delay). Keep the session queued and retry automatically.
+        const waitMs = Math.max(1000, Math.min(120000, Number(err.data && err.data.waitMs) || 2000)) + 600;
+        setTimeout(() => {
+          if (isLoggedIn()) flushPendingSessions();
+        }, waitMs);
+        return null;
+      }
+      if (
+        code === "bad_minutes" ||
+        code === "bad_session" ||
+        code === "no_active_focus" ||
+        code === "focus_paused"
+      ) {
+        // The server rejected this session for good (not started on the server
+        // or cancelled/paused elsewhere): drop it.
         pendingSessions = pendingSessions.filter((p) => p.sessionId !== item.sessionId);
         savePendingSessions(activeName, pendingSessions);
         return flushPendingSessions();
       }
+      if (code === "rate_limited") {
+        const waitMs = Math.max(2000, Math.min(120000, Number(err.data && err.data.retryAfter) * 1000 || 15000));
+        setTimeout(() => {
+          if (isLoggedIn()) flushPendingSessions();
+        }, waitMs);
+        return null;
+      }
       // Network problem, server hiccup or daily_limit: keep the session queued
       // and try again later (next online event, menu open, reload or login).
+      if (code === "network" || code === "server_error" || code === "http_error") {
+        requestBackgroundSync();
+      }
       return null;
     });
   pendingFlush = flushPromise;
@@ -4215,9 +5114,296 @@ function boardMessage(text) {
   return p;
 }
 
+let lastBoardCountries = [];
+let profileLoadingName = "";
+
+function updateBoardCountries(countries) {
+  if (Array.isArray(countries)) {
+    lastBoardCountries = countries
+      .filter((c) => c && typeof c.code === "string" && c.code)
+      .map((c) => ({ code: c.code, count: Number(c.count) || 0 }));
+  }
+  renderBoardFilters();
+}
+
+function renderBoardFilters() {
+  if (boardCountrySelect) {
+    const current = boardCountry;
+    boardCountrySelect.replaceChildren();
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = t("leaderboard.allCountries");
+    boardCountrySelect.append(all);
+    const seen = new Set();
+    lastBoardCountries.forEach((c) => {
+      if (seen.has(c.code)) return;
+      seen.add(c.code);
+      const opt = document.createElement("option");
+      opt.value = c.code;
+      opt.textContent = `${c.code} (${c.count})`;
+      boardCountrySelect.append(opt);
+    });
+    if (current && !seen.has(current)) {
+      const opt = document.createElement("option");
+      opt.value = current;
+      opt.textContent = current;
+      boardCountrySelect.append(opt);
+    }
+    boardCountrySelect.value = current;
+  }
+  if (boardFriendsOnlyInput) boardFriendsOnlyInput.checked = boardFriendsOnly;
+  renderFriends();
+}
+
+function saveBoardFilters() {
+  try {
+    localStorage.setItem(
+      BOARD_FILTER_KEY,
+      JSON.stringify({ country: boardCountry, friendsOnly: boardFriendsOnly })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadBoardFilters() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(BOARD_FILTER_KEY) || "null");
+    if (parsed && typeof parsed === "object") {
+      boardCountry = typeof parsed.country === "string" ? parsed.country.toUpperCase().slice(0, 3) : "";
+      boardFriendsOnly = parsed.friendsOnly === true;
+    }
+  } catch {
+    boardCountry = "";
+    boardFriendsOnly = false;
+  }
+}
+
+function syncAccountScopedData() {
+  if (isLoggedIn()) {
+    loadFriends(auth.username);
+    loadBoardFilters();
+  } else {
+    friends = [];
+    boardCountry = "";
+    boardFriendsOnly = false;
+  }
+  renderFriends();
+  renderBoardFilters();
+}
+
+function loadFriends(username = auth.username) {
+  const name = String(username || "").trim();
+  let list = [];
+  if (name) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(FRIENDS_PREFIX + name.toLowerCase()) || "[]");
+      if (Array.isArray(parsed)) {
+        const seen = new Set();
+        parsed.forEach((value) => {
+          const result = validateUsername(value);
+          if (!result.ok) return;
+          const key = result.name.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          list.push(result.name);
+        });
+      }
+    } catch {
+      list = [];
+    }
+  }
+  friends = list;
+  renderFriends();
+}
+
+function saveFriends() {
+  if (!isLoggedIn()) return;
+  try {
+    localStorage.setItem(FRIENDS_PREFIX + auth.username.toLowerCase(), JSON.stringify(friends));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function addFriend() {
+  if (!isLoggedIn() || !friendInput) return;
+  const result = validateUsername(friendInput.value);
+  if (!result.ok) {
+    showToast(t("leaderboard.friendInvalid"));
+    friendInput.focus();
+    return;
+  }
+  if (result.name.toLowerCase() === auth.username.toLowerCase()) {
+    showToast(t("leaderboard.friendInvalid"));
+    friendInput.focus();
+    return;
+  }
+  if (friends.some((n) => n.toLowerCase() === result.name.toLowerCase())) {
+    friendInput.value = "";
+    return;
+  }
+  friends.push(result.name);
+  saveFriends();
+  friendInput.value = "";
+  renderFriends();
+  showToast(t("leaderboard.friendAdded", { name: result.name }));
+  if (boardFriendsOnly) loadLeaderboard(boardRange);
+}
+
+function removeFriend(name) {
+  friends = friends.filter((n) => n.toLowerCase() !== String(name || "").toLowerCase());
+  saveFriends();
+  renderFriends();
+  if (boardFriendsOnly) loadLeaderboard(boardRange);
+}
+
+function renderFriends() {
+  if (!friendListEl) return;
+  const items = friends.map((name) => {
+    const chip = document.createElement("span");
+    chip.className = "friend-chip";
+    chip.dataset.friend = name;
+    const label = document.createElement("span");
+    label.textContent = name;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "friend-remove";
+    remove.dataset.removeFriend = name;
+    remove.setAttribute("aria-label", t("leaderboard.removeFriend"));
+    remove.title = t("leaderboard.removeFriend");
+    remove.textContent = "×";
+    chip.append(label, remove);
+    return chip;
+  });
+  friendListEl.replaceChildren(...items);
+}
+
+function openProfile(name) {
+  const result = validateUsername(name);
+  if (!result.ok) return;
+  const id = ++profileRequestId;
+  currentProfile = { loading: true, username: result.name };
+  profileLoadingName = result.name;
+  renderProfileCard();
+  apiRequest(`/profile?name=${encodeURIComponent(result.name)}`)
+    .then((data) => {
+      if (id !== profileRequestId) return;
+      currentProfile = data && data.profile ? data.profile : { error: "not_found" };
+      profileLoadingName = "";
+      renderProfileCard();
+    })
+    .catch((err) => {
+      if (id !== profileRequestId) return;
+      profileLoadingName = "";
+      currentProfile = {
+        error:
+          err && err.code === "user_not_found"
+            ? "not_found"
+            : "error",
+      };
+      renderProfileCard();
+    });
+}
+
+function closeProfile() {
+  profileRequestId += 1;
+  currentProfile = null;
+  profileLoadingName = "";
+  renderProfileCard();
+}
+
+function renderProfileCard() {
+  if (!profileCardEl) return;
+  if (!currentProfile) {
+    profileCardEl.hidden = true;
+    profileCardEl.replaceChildren();
+    return;
+  }
+  profileCardEl.hidden = false;
+  profileCardEl.replaceChildren();
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "profile-back";
+  back.textContent = t("profile.back");
+  back.addEventListener("click", closeProfile);
+  if (currentProfile.loading) {
+    const p = document.createElement("p");
+    p.className = "profile-loading";
+    p.textContent = t("profile.loading");
+    profileCardEl.append(p, back);
+    return;
+  }
+  if (currentProfile.error) {
+    const p = document.createElement("p");
+    p.className = "profile-error";
+    p.textContent = t(
+      currentProfile.error === "not_found" ? "profile.notFound" : "leaderboard.profileError"
+    );
+    profileCardEl.append(p, back);
+    return;
+  }
+  const profile = currentProfile;
+  const head = document.createElement("div");
+  head.className = "profile-head";
+  const title = document.createElement("h4");
+  title.className = "profile-name";
+  title.textContent = profile.username;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "profile-close";
+  close.setAttribute("aria-label", t("leaderboard.profileClose"));
+  close.textContent = "×";
+  close.addEventListener("click", closeProfile);
+  head.append(title, close);
+  if (profile.country) {
+    const country = document.createElement("span");
+    country.className = "profile-country";
+    country.textContent = profile.country;
+    head.append(country);
+  }
+  const joined = document.createElement("p");
+  joined.className = "profile-joined";
+  const joinedDate = new Date(Number(profile.joinedAt) || trustedNow());
+  joined.textContent = t("leaderboard.profileJoined", {
+    date: joinedDate.toLocaleDateString(LOCALES[currentLang] || LOCALES.en, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }),
+  });
+  const player = profile.player || {};
+  const stats = document.createElement("dl");
+  stats.className = "profile-stats";
+  const rows = [
+    ["leaderboard.profileWeek", `${Number(player.weekMinutes) || 0} ${t("leaderboard.minShort")}`],
+    ["leaderboard.profileMonth", `${Number(player.monthMinutes) || 0} ${t("leaderboard.minShort")}`],
+    ["leaderboard.profileAll", `${Number(player.totalMinutes) || 0} ${t("leaderboard.minShort")}`],
+    ["leaderboard.profileStreak", `${Number(player.streak) || 0}`],
+  ];
+  rows.forEach(([key, value]) => {
+    const dt = document.createElement("dt");
+    dt.textContent = t(key);
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    stats.append(dt, dd);
+  });
+  const ranks = profile.ranks || {};
+  const rankLine = document.createElement("p");
+  rankLine.className = "profile-ranks";
+  const parts = [];
+  if (ranks.week && ranks.week.rank) parts.push(`#${ranks.week.rank} ${t("leaderboard.week")}`);
+  if (ranks.month && ranks.month.rank) parts.push(`#${ranks.month.rank} ${t("leaderboard.month")}`);
+  if (ranks.all && ranks.all.rank) parts.push(`#${ranks.all.rank} ${t("leaderboard.all")}`);
+  rankLine.textContent = parts.join(" · ");
+  profileCardEl.append(head, joined, stats);
+  if (parts.length) profileCardEl.append(rankLine);
+  profileCardEl.append(back);
+}
+
 function loadLeaderboard(range = boardRange, options = {}) {
   if (!boardListEl) return Promise.resolve();
-  boardRange = range === "all" ? "all" : "week";
+  boardRange = range === "all" ? "all" : range === "month" || range === "year" ? range : "week";
   const requestId = ++boardRequestId;
   if (!isLoggedIn()) {
     boardState = "idle";
@@ -4230,12 +5416,36 @@ function loadLeaderboard(range = boardRange, options = {}) {
     boardState = "loading";
     boardData = null;
   }
+  if (boardFriendsOnly && friends.length === 0) {
+    boardState = "loaded";
+    boardData = { range: boardRange, top: [], me: null, countries: lastBoardCountries };
+    renderLeaderboard();
+    return Promise.resolve();
+  }
   renderLeaderboard();
-  return apiRequest(`/leaderboard?range=${boardRange}`)
+  const params = new URLSearchParams();
+  params.set("range", boardRange);
+  if (boardCountry) params.set("country", boardCountry);
+  if (boardFriendsOnly) params.set("names", friends.join(","));
+  return apiRequest(`/leaderboard?${params.toString()}`)
     .then((data) => {
       if (requestId !== boardRequestId) return;
+      const previousRank =
+        boardData && boardData.me && typeof boardData.me.rank === "number" ? boardData.me.rank : null;
       boardState = "loaded";
       boardData = data;
+      updateBoardCountries(data && data.countries);
+      if (
+        silent &&
+        previousRank &&
+        data &&
+        data.me &&
+        typeof data.me.rank === "number" &&
+        data.me.rank > 0 &&
+        data.me.rank < previousRank
+      ) {
+        showToast(t("leaderboard.rankUp", { rank: data.me.rank }));
+      }
       renderLeaderboard();
     })
     .catch((err) => {
@@ -4262,6 +5472,7 @@ function renderLeaderboard() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
+  renderBoardFilters();
   boardListEl.replaceChildren();
 
   if (boardState === "loading") {
@@ -4281,7 +5492,9 @@ function renderLeaderboard() {
   } else if (boardState === "loaded" && boardData) {
     const top = Array.isArray(boardData.top) ? boardData.top : [];
     if (top.length === 0) {
-      boardListEl.append(boardMessage(t("leaderboard.empty")));
+      const emptyKey =
+        boardFriendsOnly && friends.length === 0 ? "leaderboard.friendsEmpty" : "leaderboard.empty";
+      boardListEl.append(boardMessage(t(emptyKey)));
     } else {
       const rows = document.createElement("ol");
       rows.className = "board-rows";
@@ -4293,7 +5506,17 @@ function renderLeaderboard() {
         rank.textContent = String(index + 1);
         const player = document.createElement("span");
         player.className = "board-player" + (row.name ? "" : " is-anonymous");
-        player.textContent = row.name || t("leaderboard.anonymous");
+        if (row.name) {
+          const nameBtn = document.createElement("button");
+          nameBtn.type = "button";
+          nameBtn.className = "board-player-btn";
+          nameBtn.dataset.profilePlayer = row.name;
+          nameBtn.textContent = row.name;
+          nameBtn.title = t("leaderboard.profile");
+          player.append(nameBtn);
+        } else {
+          player.textContent = t("leaderboard.anonymous");
+        }
         const meta = document.createElement("span");
         meta.className = "board-meta";
         const minutes = document.createElement("span");
@@ -4355,6 +5578,7 @@ function openMenu() {
   renderAccountUI();
   syncModalState();
   if (menuCloseBtn) menuCloseBtn.focus();
+  syncAccountScopedData();
   loadLeaderboard(boardRange);
   flushPendingSessions();
   if (isLoggedIn()) verifyAuth();
@@ -4704,6 +5928,7 @@ form.addEventListener("submit", (event) => {
   addTask(text, due);
   input.value = "";
   dueInput.value = "";
+  saveUiState();
   input.focus();
 });
 
@@ -4757,6 +5982,7 @@ topicButtons.forEach((btn) => {
     hideTaskError();
     dueInput.value = "";
     render();
+    saveUiState();
   });
 });
 
@@ -4765,6 +5991,7 @@ todayTabButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     todayFilter = btn.dataset.todayFilter;
     render();
+    saveUiState();
   });
 });
 
@@ -4910,13 +6137,172 @@ if (appMenu) {
   // Clicking a language or character choice keeps the menu open while the
   // whole app (including the menu itself) updates behind it.
 }
+// ---- Events: accent, presets, premium UI controls ----
+accentButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const choice = btn.dataset.accentOption;
+    if (!ACCENT_MODES.includes(choice)) return;
+    settings.accent = choice;
+    saveSettings();
+    applyAccent();
+  });
+});
+
+document.querySelectorAll("[data-timer-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const parts = String(btn.dataset.timerPreset || "").split("-").map(Number);
+    if (parts.length !== 2 || !parts.every((n) => Number.isFinite(n) && n >= MIN_MINUTES && n <= MAX_MINUTES)) return;
+    settings.focus = clampSettingMinutes(parts[0], settings.focus);
+    settings.break = clampSettingMinutes(parts[1], settings.break);
+    saveSettings();
+    renderDurationInputs();
+    renderFarm();
+    if (!timerId) setTimerMode(timerMode);
+  });
+});
+
+if (shopItemsEl) {
+  shopItemsEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-shop-buy]");
+    if (btn && !btn.disabled) buyShopItem(btn.dataset.shopBuy);
+  });
+}
+
+if (clockWarningClose) {
+  clockWarningClose.addEventListener("click", () => {
+    clockWarningDismissed = true;
+    if (clockWarning) clockWarning.hidden = true;
+  });
+}
+
+if (skipIntroToggle) {
+  skipIntroToggle.addEventListener("change", () => {
+    settings.skipIntro = skipIntroToggle.checked === true;
+    saveSettings();
+    syncIntroToolButtons();
+    syncClockWarning();
+    renderIntroSettings();
+  });
+}
+if (cacheIntroToggle) {
+  cacheIntroToggle.addEventListener("change", () => {
+    settings.cacheIntro = cacheIntroToggle.checked === true;
+    saveSettings();
+    renderIntroSettings();
+    syncIntroCache(settings.cacheIntro);
+    showToast(t(settings.cacheIntro ? "intro.cacheOn" : "intro.cacheOff"));
+  });
+}
+if (notifyToggle) {
+  notifyToggle.addEventListener("change", () => {
+    if (notifyToggle.checked) {
+      requestNotifyPermission();
+    } else {
+      settings.notifications = false;
+      saveSettings();
+      renderIntroSettings();
+    }
+  });
+}
+
+if (exportDataBtn) exportDataBtn.addEventListener("click", exportAllData);
+if (importDataInput) {
+  importDataInput.addEventListener("change", () => {
+    const file = importDataInput.files && importDataInput.files[0];
+    importDataInput.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showToast(t("data.importError"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => importAllData(String(reader.result || ""));
+    reader.onerror = () => showToast(t("data.importError"));
+    reader.readAsText(file);
+  });
+}
+if (restoreFarmBtn) restoreFarmBtn.addEventListener("click", restoreFarmFromCloud);
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPromptEvent = event;
+  renderIntroSettings();
+});
+window.addEventListener("appinstalled", () => {
+  installPromptEvent = null;
+  renderIntroSettings();
+  showToast(t("pwa.installDone"));
+});
+if (installAppBtn) {
+  installAppBtn.addEventListener("click", () => {
+    if (!installPromptEvent) {
+      renderIntroSettings();
+      return;
+    }
+    const promptEvent = installPromptEvent;
+    installPromptEvent = null;
+    renderIntroSettings();
+    try {
+      promptEvent.prompt();
+      if (promptEvent.userChoice && typeof promptEvent.userChoice.then === "function") {
+        promptEvent.userChoice.catch(() => {}).then((choice) => {
+          if (choice && choice.outcome === "accepted") showToast(t("pwa.installDone"));
+        });
+      }
+    } catch {
+      // ignore
+    }
+  });
+}
+
+// ---- Keyboard shortcuts ----
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (activeOverlay()) return;
+  const target = event.target instanceof Element ? event.target : null;
+  const typing =
+    target &&
+    (target.closest("input, textarea, select, button, a, summary, [contenteditable='true']") ||
+      (target.isContentEditable === true));
+  if (typing) return;
+  if (event.key === " " || event.code === "Space") {
+    if (!timerToggle || !timerPanel) return;
+    event.preventDefault();
+    hideTimerNotice();
+    if (timerId) pauseTimer();
+    else startTimer();
+    return;
+  }
+  if (event.key === "n" || event.key === "N") {
+    if (!input) return;
+    event.preventDefault();
+    input.focus();
+  }
+});
+
 // ---- Events: intro video ----
 if (introVideoEl) {
   introVideoEl.addEventListener("loadedmetadata", () => {
     if (!introVideoGate || introVideoGate.hidden || !introSourceLang) return;
     introLoaded = true;
     introError = false;
+    if (!introReplay && !introProgressApplied) {
+      introProgressApplied = true;
+      try {
+        const savedTime = Number(localStorage.getItem(introProgressKey(introSourceLang)) || 0);
+        const duration = Number(introVideoEl.duration);
+        if (savedTime > 1 && Number.isFinite(duration) && savedTime < duration - 1) {
+          introVideoEl.currentTime = savedTime;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
     updateIntroVideoUI();
+  });
+  introVideoEl.addEventListener("timeupdate", () => {
+    if (!introVideoGate || introVideoGate.hidden || introReplay || introEnded) return;
+    saveIntroProgress();
   });
   introVideoEl.addEventListener("playing", () => {
     if (!introVideoGate || introVideoGate.hidden) return;
@@ -4928,6 +6314,11 @@ if (introVideoEl) {
     introEnded = true;
     introLoaded = true;
     introError = false;
+    try {
+      localStorage.removeItem(introProgressKey(introSourceLang || introLanguage()));
+    } catch {
+      // ignore storage errors
+    }
     updateIntroVideoUI();
   });
   introVideoEl.addEventListener("error", () => {
@@ -4940,6 +6331,20 @@ if (introVideoEl) {
     updateIntroVideoUI();
   });
 }
+if (introMuteBtn) {
+  introMuteBtn.addEventListener("click", () => {
+    introMuted = !introMuted;
+    syncIntroToolButtons();
+  });
+}
+if (introCaptionsBtn) {
+  introCaptionsBtn.addEventListener("click", () => {
+    introCaptionsOn = !introCaptionsOn;
+    syncIntroCaptions(introSourceLang || introLanguage());
+    syncIntroToolButtons();
+  });
+}
+if (introSkipBtn) introSkipBtn.addEventListener("click", skipIntroVideo);
 if (introVideoContinueBtn) {
   introVideoContinueBtn.addEventListener("click", handleIntroVideoContinue);
 }
@@ -5037,6 +6442,47 @@ boardTabs.forEach((btn) => {
   });
 });
 
+if (boardCountrySelect) {
+  boardCountrySelect.addEventListener("change", () => {
+    boardCountry = String(boardCountrySelect.value || "").toUpperCase().slice(0, 3);
+    saveBoardFilters();
+    if (isLoggedIn()) loadLeaderboard(boardRange);
+  });
+}
+if (boardFriendsOnlyInput) {
+  boardFriendsOnlyInput.addEventListener("change", () => {
+    boardFriendsOnly = boardFriendsOnlyInput.checked === true;
+    saveBoardFilters();
+    if (isLoggedIn()) loadLeaderboard(boardRange);
+  });
+}
+if (friendAddBtn) friendAddBtn.addEventListener("click", addFriend);
+if (friendInput) {
+  friendInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addFriend();
+    }
+  });
+}
+if (friendListEl) {
+  friendListEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-remove-friend]");
+    if (btn) removeFriend(btn.dataset.removeFriend);
+  });
+}
+if (boardListEl) {
+  boardListEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-profile-player]");
+    if (btn) openProfile(btn.dataset.profilePlayer);
+  });
+}
+if (profileCardEl) {
+  profileCardEl.addEventListener("click", (event) => {
+    if (event.target.closest(".profile-back")) closeProfile();
+  });
+}
+
 authTabs.forEach((btn) => {
   btn.addEventListener("click", () => {
     setAuthMode(btn.dataset.authMode);
@@ -5050,13 +6496,14 @@ if (authForm) {
   });
 }
 
-[authUsernameInput, authPasswordInput, authConfirmInput].forEach((field) => {
+[authUsernameInput, authPasswordInput, authConfirmInput, authRecoveryInput].forEach((field) => {
   if (!field) return;
   field.addEventListener("input", () => {
     field.removeAttribute("aria-invalid");
     if (field === authPasswordInput && authConfirmInput) {
       authConfirmInput.removeAttribute("aria-invalid");
     }
+    if (field === authPasswordInput) renderPasswordStrength(authPasswordStrengthEl, field.value);
     if (authErrorKey) setAuthError("");
     if (authNoticeKey) setAuthNotice("");
   });
@@ -5074,6 +6521,22 @@ if (authLogoutBtn) {
 if (authLogoutOthersBtn) {
   authLogoutOthersBtn.addEventListener("click", logoutOtherDevices);
 }
+if (authLogoutEverywhereBtn) {
+  authLogoutEverywhereBtn.addEventListener("click", logoutEverywhere);
+}
+if (copyRecoveryBtn) copyRecoveryBtn.addEventListener("click", copyRecoveryCode);
+if (regenRecoveryForm) {
+  regenRecoveryForm.addEventListener("submit", handleRegenRecoverySubmit);
+}
+if (regenRecoveryPasswordInput) {
+  regenRecoveryPasswordInput.addEventListener("input", () => {
+    regenRecoveryPasswordInput.removeAttribute("aria-invalid");
+    if (regenRecoveryMessageEl) {
+      regenRecoveryMessageEl.hidden = true;
+      regenRecoveryMessageEl.textContent = "";
+    }
+  });
+}
 if (changePasswordForm) {
   changePasswordForm.addEventListener("submit", handleChangePasswordSubmit);
 }
@@ -5085,6 +6548,7 @@ if (deleteAccountForm) {
   input.addEventListener("input", () => {
     input.removeAttribute("aria-invalid");
     if (changePasswordMessage) setChangePasswordMessage("");
+    if (input === newPasswordInput) renderPasswordStrength(changePasswordStrengthEl, input.value);
   });
 });
 if (deleteAccountPasswordInput) {
@@ -5102,6 +6566,29 @@ window.addEventListener("online", () => {
   if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
 });
 window.addEventListener("offline", syncOnlineStatus);
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const data = event.data;
+    if (data && data.type === "sync-pending") {
+      syncOnlineStatus();
+      if (isLoggedIn()) verifyAuth();
+      flushPendingSessions();
+    }
+  });
+}
+
+window.addEventListener("error", (event) => {
+  if (!event || !event.message) return;
+  reportClientError(event.message, event.filename || "", event.lineno || 0);
+});
+window.addEventListener("unhandledrejection", (event) => {
+  const reason = event && event.reason;
+  if (!reason) return;
+  const message = typeof reason === "string" ? reason : reason.message || "";
+  if (!message || /abort/i.test(message)) return;
+  reportClientError(message, "promise", 0);
+});
 
 // ---- Events: language ----
 
@@ -5190,7 +6677,22 @@ function registerServiceWorker() {
   });
 }
 
+window.addEventListener(
+  "scroll",
+  () => {
+    if (scrollSaveTimer) return;
+    scrollSaveTimer = setTimeout(() => {
+      scrollSaveTimer = null;
+      saveUiState();
+    }, 250);
+  },
+  { passive: true }
+);
+
 // ---- Start ----
+loadUiState();
+loadBoardFilters();
+if (isLoggedIn()) loadFriends();
 timerProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
 paintGuideIcons(); // draw the small plant icons in the onboarding guide
 paintCharacterArt(); // draw Milo and Perla in the onboarding picker
@@ -5202,6 +6704,7 @@ if (!isLoggedIn()) syncServerClock(true);
 flushPendingSessions();
 syncOnlineStatus();
 registerServiceWorker();
+window.setTimeout(restoreScrollPosition, 0);
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset).
 // Re-render the streak too, so a missed day shows up without a reload.
