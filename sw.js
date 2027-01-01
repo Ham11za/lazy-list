@@ -11,12 +11,15 @@
  * - The admin panel (admin.html + its css/js) is intentionally left out of the
  *   cache and bypasses this worker, so it is fetched from the network and an
  *   offline visit never falls back to the main app shell.
+ * - The intro videos (videos/*) are large, language-specific media files. They
+ *   bypass the service worker and its cache completely, so they never bloat
+ *   the offline shell and always come straight from the browser / network.
  *
  * Bump CACHE_VERSION when changing this file's caching rules or the precache
  * list. (Content updates are also picked up at runtime by the network-first
  * strategy, but a bump makes every device refresh its offline copy cleanly.)
  */
-const CACHE_VERSION = "2";
+const CACHE_VERSION = "3";
 const CACHE_PREFIX = "lazy-list-shell-";
 const CACHE_NAME = CACHE_PREFIX + "v" + CACHE_VERSION;
 
@@ -166,6 +169,8 @@ self.addEventListener("fetch", (event) => {
   // offline navigation to admin.html must not be answered with index.html.
   const scopeRelative = url.pathname.slice(SCOPE_PATH.length);
   if (ADMIN_ASSETS.has(scopeRelative)) return;
+  // Intro videos are intentionally not cached by the app shell.
+  if (scopeRelative.startsWith("videos/")) return;
 
   event.respondWith(
     (async () => {

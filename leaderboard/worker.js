@@ -2,7 +2,9 @@
 // Binding expected in the Worker settings: DB -> lazy-list-db
 //
 // Endpoints:
-//   GET  /health                                   -> { ok: true }
+//   GET  /health                                   -> { ok: true, serverTime }
+// Every public API reply also carries serverTime (epoch ms) so the app can
+// anchor its anti-cheat clock to real server time instead of the device date.
 //
 // Every table (users, auth_tokens, players, sessions) is created automatically
 // the first time an API request arrives, so no manual SQL step is required.
@@ -561,7 +563,7 @@ async function handleSignup(request, env) {
   }
 
   const token = await issueToken(env, userId);
-  return json({ ok: true, token, user: { username } });
+  return json({ ok: true, token, user: { username }, serverTime: Date.now() });
 }
 
 async function handleLogin(request, env) {
@@ -604,7 +606,7 @@ async function handleLogin(request, env) {
       .run();
   }
   const token = await issueToken(env, user.id);
-  return json({ ok: true, token, user: { username: user.username } });
+  return json({ ok: true, token, user: { username: user.username }, serverTime: Date.now() });
 }
 
 async function handleLogout(request, env) {
@@ -722,6 +724,7 @@ async function handleMe(request, env) {
     player: player
       ? publicState(player)
       : { name: auth.username, totalMinutes: 0, weekMinutes: 0, streak: 0 },
+    serverTime: Date.now(),
   });
 }
 
@@ -744,7 +747,13 @@ async function handleSession(request, env) {
   const seen = await env.DB.prepare("SELECT id FROM sessions WHERE id = ?").bind(body.sessionId).first();
   if (seen) {
     const player = await findPlayer(env, id);
-    return json({ ok: true, duplicate: true, credited: 0, player: player ? publicState(player) : null });
+    return json({
+      ok: true,
+      duplicate: true,
+      credited: 0,
+      player: player ? publicState(player) : null,
+      serverTime: Date.now(),
+    });
   }
 
   const now = Date.now();
@@ -791,8 +800,8 @@ async function handleSession(request, env) {
     0,
     accountAgeMinutes + FOCUS_BUDGET_GRACE_MINUTES - totalSoFar
   );
-  if (remaining <= 0) return errorJson(429, "daily_limit");
-  if (budgetRemaining <= 0) return errorJson(429, "time_limit");
+  if (remaining <= 0) return json({ ok: false, error: "daily_limit", serverTime: Date.now() }, 429);
+  if (budgetRemaining <= 0) return json({ ok: false, error: "time_limit", serverTime: Date.now() }, 429);
   const credited = Math.min(minutes, remaining, budgetRemaining);
 
   const total = totalSoFar + credited;
@@ -845,7 +854,13 @@ async function handleSession(request, env) {
     const again = await env.DB.prepare("SELECT id FROM sessions WHERE id = ?").bind(body.sessionId).first();
     if (again) {
       const current = await findPlayer(env, id);
-      return json({ ok: true, duplicate: true, credited: 0, player: current ? publicState(current) : null });
+      return json({
+        ok: true,
+        duplicate: true,
+        credited: 0,
+        player: current ? publicState(current) : null,
+        serverTime: Date.now(),
+      });
     }
     throw err;
   }
@@ -868,6 +883,7 @@ async function handleSession(request, env) {
     credited,
     minutes: credited,
     player: publicState(updated),
+    serverTime: now,
   });
 }
 
@@ -1230,6 +1246,7 @@ async function handleLeaderboard(request, url, env) {
     top,
     me,
     totalPlayers: Number(count.n) || 0,
+    serverTime: Date.now(),
   });
 }
 
@@ -1241,7 +1258,7 @@ export default {
     const url = new URL(request.url);
     try {
       if ((url.pathname === "/" || url.pathname === "/health") && request.method === "GET") {
-        return json({ ok: true, service: "lazy-list-leaderboard" });
+        return json({ ok: true, service: "lazy-list-leaderboard", serverTime: Date.now() });
       }
       if (
         url.pathname === "/auth/signup" ||

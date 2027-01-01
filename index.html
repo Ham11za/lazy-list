@@ -474,7 +474,7 @@
           <div id="board-list" class="board-list" aria-live="polite"></div>
           <p id="board-me" class="board-me" hidden></p>
           <p class="board-account-note" data-i18n="leaderboard.accountNote">Your username is the name shown on the board.</p>
-          <p class="board-account-note" data-i18n="leaderboard.timeNote">The daily limit and weekly board reset at 00:00 UTC. Your farm streak follows your device's date; the leaderboard streak uses UTC.</p>
+          <p class="board-account-note" data-i18n="leaderboard.timeNote">The daily limit and weekly board reset at 00:00 UTC. Your farm streak follows the app's verified clock; the leaderboard streak uses UTC.</p>
         </section>
 
         <!-- 7. Account -->
@@ -558,7 +558,14 @@
           </details>
         </section>
 
-        <!-- 8. Data -->
+        <!-- 8. Intro video -->
+        <section class="menu-section" aria-labelledby="menu-intro-title">
+          <h3 id="menu-intro-title" data-i18n="menu.introTitle">Intro video</h3>
+          <p class="menu-note" data-i18n="intro.replayHint">Watch the intro video again anytime.</p>
+          <button type="button" id="intro-replay-btn" class="menu-secondary-btn" data-i18n="intro.replay">Watch intro video</button>
+        </section>
+
+        <!-- 9. Data -->
         <section class="menu-section menu-section--data" aria-labelledby="menu-data-title">
           <h3 id="menu-data-title" data-i18n="menu.dataTitle">Your data</h3>
           <p class="menu-note" data-i18n="menu.resetHint">Erase your tasks, farm, settings, and sign you out on this device.</p>
@@ -768,6 +775,36 @@
         <button type="submit" id="auth-submit" class="onboarding-btn auth-submit">Create account</button>
       </form>
       <p class="auth-note" data-i18n="auth.dataNote">Your tasks and farm on this device stay as they are.</p>
+    </div>
+  </div>
+
+  <!-- Mandatory intro video: watched once per account before onboarding / app -->
+  <div id="intro-video-gate" class="onboarding intro-video-gate" hidden>
+    <div class="onboarding-card intro-video-card" role="dialog" aria-modal="true" aria-labelledby="intro-video-title">
+      <p class="onboarding-kicker" data-i18n="intro.kicker">Welcome</p>
+      <h2 id="intro-video-title" data-i18n="intro.title">A quick look at Lazy List</h2>
+      <p class="onboarding-copy" data-i18n="intro.copy">Watch this short video to the end to unlock your farm and study timer.</p>
+      <div class="intro-video-frame">
+        <video
+          id="intro-video"
+          class="intro-video"
+          playsinline
+          preload="metadata"
+          controls
+          poster="videos/intro-poster-en.jpg"
+          data-i18n-aria-label="intro.videoLabel"
+          aria-label="Lazy List intro video"
+        >
+          <p data-i18n="intro.fallback">Your browser cannot play this video.</p>
+        </video>
+      </div>
+      <p id="intro-video-status" class="intro-video-status" role="status" aria-live="polite"></p>
+      <p id="intro-video-error" class="auth-error" role="alert" hidden></p>
+      <div class="intro-video-actions">
+        <button type="button" id="intro-video-retry" class="menu-secondary-btn intro-video-retry" hidden data-i18n="intro.retry">Try again</button>
+        <button type="button" id="intro-video-continue" class="onboarding-btn intro-video-continue" disabled data-i18n="intro.continue">Continue</button>
+      </div>
+      <p class="intro-video-hint" data-i18n="intro.hint">You only need to watch it once. You can replay it anytime from the menu.</p>
     </div>
   </div>
 

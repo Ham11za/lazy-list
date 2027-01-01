@@ -17,7 +17,7 @@ a weekly and an all-time top 10.
    - [`schema.sql`](schema.sql) and [`migrate-accounts.sql`](migrate-accounts.sql)
      are kept only as optional manual references.
 2. Health check: <https://lazy-list-api.itismehamza65232.workers.dev/health>
-   should return `{"ok":true,"service":"lazy-list-leaderboard"}`.
+   should return `{"ok":true,"service":"lazy-list-leaderboard","serverTime":...}`.
 
 No secrets are needed for the app itself: passwords are stored as
 PBKDF2-SHA256 hashes with a random salt, and login tokens are stored as
@@ -125,7 +125,7 @@ Security notes:
 
 | Method | Path | Body / query | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/health` | — | Service check |
+| `GET` | `/health` | — | Service check (+ `serverTime`) |
 | `POST` | `/auth/signup` | `{ username, password }` | Create an account and get a token |
 | `POST` | `/auth/login` | `{ username, password }` | Log in and get a token |
 | `POST` | `/auth/logout` | `Authorization: Bearer <token>` | Invalidate the token |
@@ -161,6 +161,16 @@ The Worker does not trust client totals or streaks:
   An older queued day arriving late never lowers or breaks an existing streak.
 - **`finishedAt` limits:** a future or invalid value is treated as now, and a
   value older than 30 days is clamped to 30 days ago.
+
+Anti-cheat clock: every public API reply (`/health`, `/auth/signup`,
+`/auth/login`, `/me`, `/session`, `/leaderboard`) includes `serverTime` (epoch
+ms). The app anchors its focus timer, farm days, streak and watering to that
+server time plus the browser's monotonic clock, never directly to the device
+date. Changing the device date forward or backward therefore cannot finish
+timer sessions early, create extra streak/watering days, or award plants.
+While online the app re-syncs with the server (on load, on reconnect, and
+throttled in the background); offline it keeps counting monotonically from the
+last saved trusted time and never trusts a wall-clock jump.
 
 Offline sessions: the app queues finished focus sessions on the device and
 sends `finishedAt` (ms since epoch). A session finished in the current week is

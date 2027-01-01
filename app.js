@@ -162,7 +162,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "This week",
     "leaderboard.all": "All time",
     "leaderboard.accountNote": "Your username is the name shown on the board.",
-    "leaderboard.timeNote": "The daily limit and weekly board reset at 00:00 UTC. Your farm streak follows your device's date; the leaderboard streak uses UTC.",
+    "leaderboard.timeNote": "The daily limit and weekly board reset at 00:00 UTC. Your farm streak follows the app's verified clock; the leaderboard streak uses UTC.",
     "leaderboard.loading": "Loading…",
     "leaderboard.error": "Couldn't load the leaderboard. Check your connection and try again.",
     "leaderboard.errorServer": "The server had a problem loading the leaderboard. Try again in a moment.",
@@ -229,6 +229,23 @@ const TRANSLATIONS = {
     "auth.rateLimited": "Too many attempts. Please wait a few minutes and try again.",
     "auth.dataNote": "Your tasks and farm on this device stay as they are.",
     "offline.message": "You're offline — Lazy List still works. Focus sessions will sync when you're back online.",
+    "menu.introTitle": "Intro video",
+    "intro.replayHint": "Watch the intro video again anytime.",
+    "intro.replay": "Watch intro video",
+    "intro.kicker": "Welcome",
+    "intro.title": "A quick look at Lazy List",
+    "intro.copy": "Watch this short video to the end to unlock your farm and study timer.",
+    "intro.videoLabel": "Lazy List intro video",
+    "intro.fallback": "Your browser cannot play this video.",
+    "intro.statusRequired": "Watch the video to the end to continue.",
+    "intro.statusWatched": "Video finished — you can continue.",
+    "intro.statusReplay": "You already watched this video — close it anytime.",
+    "intro.loading": "Loading video…",
+    "intro.error": "The video could not be loaded. Check your connection and try again.",
+    "intro.retry": "Try again",
+    "intro.continue": "Continue",
+    "intro.back": "Back to app",
+    "intro.hint": "You only need to watch it once. You can replay it anytime from the menu.",
   },
   ar: {
     "app.title": "Lazy List — المهام",
@@ -383,7 +400,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "هذا الأسبوع",
     "leaderboard.all": "كل الأوقات",
     "leaderboard.accountNote": "اسم المستخدم بتاعك هو اللي بيظهر في القائمة.",
-    "leaderboard.timeNote": "الحد اليومي ولوحة الأسبوع بيتصفّروا الساعة 12 بالليل بتوقيت UTC. سلسلة مزرعتك بتتبع تاريخ جهازك، وسلسلة المتصدرين بتستخدم UTC.",
+    "leaderboard.timeNote": "الحد اليومي ولوحة الأسبوع بيتصفّروا الساعة 12 بالليل بتوقيت UTC. سلسلة مزرعتك بتتبع ساعة التطبيق الموثوقة، وسلسلة المتصدرين بتستخدم UTC.",
     "leaderboard.loading": "جارٍ التحميل…",
     "leaderboard.error": "تعذّر تحميل المتصدرين. تحقق من اتصالك وحاول مرة أخرى.",
     "leaderboard.errorServer": "حدثت مشكلة في الخادم أثناء تحميل المتصدرين. حاول مرة أخرى بعد قليل.",
@@ -450,6 +467,23 @@ const TRANSLATIONS = {
     "auth.rateLimited": "محاولات كتير جدًا. استنى شوية وحاول مرة أخرى.",
     "auth.dataNote": "مهامك ومزرعتك على هذا الجهاز ستبقى كما هي.",
     "offline.message": "أنت غير متصل بالإنترنت — Lazy List شغّال عادي. جلسات التركيز هتتزامن أول ما النت يرجع.",
+    "menu.introTitle": "فيديو التعريف",
+    "intro.replayHint": "أعد مشاهدة فيديو التعريف في أي وقت.",
+    "intro.replay": "مشاهدة فيديو التعريف",
+    "intro.kicker": "مرحبًا",
+    "intro.title": "نظرة سريعة على Lazy List",
+    "intro.copy": "شاهد هذا الفيديو القصير حتى النهاية لفتح مزرعتك ومؤقّت الدراسة.",
+    "intro.videoLabel": "فيديو التعريف بـ Lazy List",
+    "intro.fallback": "متصفحك لا يستطيع تشغيل هذا الفيديو.",
+    "intro.statusRequired": "شاهد الفيديو حتى النهاية للمتابعة.",
+    "intro.statusWatched": "انتهى الفيديو — يمكنك المتابعة.",
+    "intro.statusReplay": "لقد شاهدت هذا الفيديو بالفعل — يمكنك إغلاقه في أي وقت.",
+    "intro.loading": "جارٍ تحميل الفيديو…",
+    "intro.error": "تعذّر تحميل الفيديو. تحقق من اتصالك وحاول مرة أخرى.",
+    "intro.retry": "حاول مرة أخرى",
+    "intro.continue": "متابعة",
+    "intro.back": "العودة إلى التطبيق",
+    "intro.hint": "تحتاج مشاهدته مرة واحدة فقط. يمكنك إعادة تشغيله في أي وقت من القائمة.",
   },
   fr: {
     "app.title": "Lazy List — À faire",
@@ -604,7 +638,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "Cette semaine",
     "leaderboard.all": "Depuis le début",
     "leaderboard.accountNote": "Votre nom d'utilisateur est le nom affiché au classement.",
-    "leaderboard.timeNote": "La limite quotidienne et le classement hebdomadaire se réinitialisent à 00:00 UTC. Votre série de ferme suit la date de votre appareil ; la série du classement utilise UTC.",
+    "leaderboard.timeNote": "La limite quotidienne et le classement hebdomadaire se réinitialisent à 00:00 UTC. Votre série de ferme suit l'horloge vérifiée de l'application ; la série du classement utilise UTC.",
     "leaderboard.loading": "Chargement…",
     "leaderboard.error": "Impossible de charger le classement. Vérifiez votre connexion et réessayez.",
     "leaderboard.errorServer": "Le serveur n'a pas pu charger le classement. Réessayez dans un instant.",
@@ -671,6 +705,23 @@ const TRANSLATIONS = {
     "auth.rateLimited": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
     "auth.dataNote": "Vos tâches et votre ferme sur cet appareil restent intactes.",
     "offline.message": "Vous êtes hors ligne — Lazy List fonctionne quand même. Les sessions de concentration seront synchronisées dès votre retour en ligne.",
+    "menu.introTitle": "Vidéo de présentation",
+    "intro.replayHint": "Revoyez la vidéo de présentation à tout moment.",
+    "intro.replay": "Revoir la vidéo de présentation",
+    "intro.kicker": "Bienvenue",
+    "intro.title": "Un aperçu de Lazy List",
+    "intro.copy": "Regardez cette courte vidéo jusqu'à la fin pour débloquer votre ferme et votre minuteur d'étude.",
+    "intro.videoLabel": "Vidéo de présentation de Lazy List",
+    "intro.fallback": "Votre navigateur ne peut pas lire cette vidéo.",
+    "intro.statusRequired": "Regardez la vidéo jusqu'à la fin pour continuer.",
+    "intro.statusWatched": "Vidéo terminée — vous pouvez continuer.",
+    "intro.statusReplay": "Vous avez déjà regardé cette vidéo — fermez-la quand vous voulez.",
+    "intro.loading": "Chargement de la vidéo…",
+    "intro.error": "Impossible de charger la vidéo. Vérifiez votre connexion et réessayez.",
+    "intro.retry": "Réessayer",
+    "intro.continue": "Continuer",
+    "intro.back": "Retour à l'application",
+    "intro.hint": "Vous ne devez le regarder qu'une seule fois. Vous pouvez le revoir à tout moment depuis le menu.",
   },
   pt: {
     "app.title": "Lazy List — Tarefas",
@@ -825,7 +876,7 @@ const TRANSLATIONS = {
     "leaderboard.week": "Esta semana",
     "leaderboard.all": "Todo o período",
     "leaderboard.accountNote": "Seu nome de usuário é o nome exibido no ranking.",
-    "leaderboard.timeNote": "O limite diário e o ranking semanal são reiniciados às 00:00 UTC. Sua sequência da fazenda segue a data do seu dispositivo; a sequência do ranking usa UTC.",
+    "leaderboard.timeNote": "O limite diário e o ranking semanal são reiniciados às 00:00 UTC. Sua sequência da fazenda segue o relógio verificado do app; a sequência do ranking usa UTC.",
     "leaderboard.loading": "Carregando…",
     "leaderboard.error": "Não foi possível carregar o ranking. Verifique sua conexão e tente novamente.",
     "leaderboard.errorServer": "O servidor teve um problema ao carregar o ranking. Tente novamente em instantes.",
@@ -892,6 +943,23 @@ const TRANSLATIONS = {
     "auth.rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
     "auth.dataNote": "Suas tarefas e fazenda neste dispositivo continuam iguais.",
     "offline.message": "Você está offline — o Lazy List continua funcionando. As sessões de foco serão sincronizadas quando você voltar a ficar online.",
+    "menu.introTitle": "Vídeo de apresentação",
+    "intro.replayHint": "Assista ao vídeo de apresentação de novo quando quiser.",
+    "intro.replay": "Assistir ao vídeo de apresentação",
+    "intro.kicker": "Bem-vindo",
+    "intro.title": "Uma visão rápida do Lazy List",
+    "intro.copy": "Assista a este vídeo curto até o fim para liberar sua fazenda e o timer de estudos.",
+    "intro.videoLabel": "Vídeo de apresentação do Lazy List",
+    "intro.fallback": "Seu navegador não consegue reproduzir este vídeo.",
+    "intro.statusRequired": "Assista ao vídeo até o fim para continuar.",
+    "intro.statusWatched": "Vídeo concluído — você pode continuar.",
+    "intro.statusReplay": "Você já assistiu a este vídeo — feche quando quiser.",
+    "intro.loading": "Carregando vídeo…",
+    "intro.error": "Não foi possível carregar o vídeo. Verifique sua conexão e tente novamente.",
+    "intro.retry": "Tentar novamente",
+    "intro.continue": "Continuar",
+    "intro.back": "Voltar ao app",
+    "intro.hint": "Você só precisa assistir uma vez. Pode assistir de novo quando quiser no menu.",
   },
 };
 
@@ -918,6 +986,8 @@ const TIMER_KEY = "lazy-list-timer";
 const AUTH_KEY = "lazy-list-auth";
 const RETURNING_KEY = "lazy-list-returning"; // remembers this device has logged in before
 const PENDING_KEY = "lazy-list-pending"; // unsent focus sessions, kept per username
+const CLOCK_KEY = "lazy-list-clock-v1"; // high-water trusted clock for anti-cheat
+const INTRO_SEEN_PREFIX = "lazy-list-intro-seen-v1:"; // one "watched" flag per account
 const LEADERBOARD_API = "https://lazy-list-api.itismehamza65232.workers.dev";
 const API_TIMEOUT_MS = 15000; // give up on a request after 15 seconds
 const MAX_PENDING_PER_USER = 200; // queued focus sessions kept for one account
@@ -961,6 +1031,129 @@ const SOUND_TRACKS = {
   "8hz": { key: "sound.8hz", emoji: "🎧", file: "sounds/8hz.mp3" },
   night: { key: "sound.night", emoji: "🌙", file: "sounds/night.mp3" },
 };
+
+const INTRO_VIDEO_FILES = {
+  en: "videos/intro-en.mp4",
+  ar: "videos/intro-ar.mp4",
+  fr: "videos/intro-fr.mp4",
+  pt: "videos/intro-pt.mp4",
+};
+const INTRO_VIDEO_POSTERS = {
+  en: "videos/intro-poster-en.jpg",
+  ar: "videos/intro-poster-ar.jpg",
+  fr: "videos/intro-poster-fr.jpg",
+  pt: "videos/intro-poster-pt.jpg",
+};
+
+// ---- Trusted clock (anti-cheat for focus time, plants, streak and water) ----
+// The device date is never trusted for rewards. While the page is open the
+// clock advances with the monotonic performance timer, ignoring manual changes
+// to the device clock. Every API reply carrying `serverTime` re-anchors it to
+// the server. While offline (and after a reload), it resumes from the last
+// saved high-water mark and only advances monotonically, so rolling the device
+// date forward or backward never finishes timers or creates extra days.
+const CLOCK_PERSIST_INTERVAL_MS = 5000;
+const CLOCK_SYNC_INTERVAL_MS = 30 * 1000;
+
+function monoNow() {
+  if (typeof performance !== "undefined" && typeof performance.now === "function") {
+    return performance.now();
+  }
+  return Date.now();
+}
+
+function loadTrustedClock() {
+  let saved = 0;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CLOCK_KEY) || "null");
+    const value = parsed && Number(parsed.trusted);
+    if (Number.isFinite(value) && value > 1e12) saved = value;
+  } catch {
+    // ignore broken storage
+  }
+  const base = saved > 0 ? saved : Date.now();
+  return {
+    base,
+    highWater: base,
+    lastMono: monoNow(),
+    persistedAtMono: 0,
+    verified: false,
+  };
+}
+
+const trustedClock = loadTrustedClock();
+
+function persistTrustedClock(force = false) {
+  const mono = monoNow();
+  if (!force && mono - trustedClock.persistedAtMono < CLOCK_PERSIST_INTERVAL_MS) return;
+  trustedClock.persistedAtMono = mono;
+  try {
+    localStorage.setItem(
+      CLOCK_KEY,
+      JSON.stringify({ trusted: Math.round(trustedClock.base), verified: trustedClock.verified === true })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+// Current trusted wall time in milliseconds (same epoch as Date.now()).
+function trustedNow() {
+  const mono = monoNow();
+  let elapsed = mono - trustedClock.lastMono;
+  if (!Number.isFinite(elapsed) || elapsed < 0) elapsed = 0;
+  trustedClock.lastMono = mono;
+  trustedClock.base = Math.max(trustedClock.highWater, trustedClock.base + elapsed);
+  trustedClock.highWater = trustedClock.base;
+  persistTrustedClock(false);
+  return trustedClock.base;
+}
+
+// Anchor the clock to the server's time. Server time always wins, even if the
+// device clock or a saved local value was moved forward or backward.
+function applyServerTime(serverTime, halfRttMs = 0) {
+  const reported = Number(serverTime);
+  if (!Number.isFinite(reported) || reported < 1e12) return false;
+  const lag = Number.isFinite(halfRttMs) ? Math.min(5000, Math.max(0, halfRttMs)) : 0;
+  const target = Math.round(reported + lag);
+  trustedClock.base = target;
+  trustedClock.highWater = target;
+  trustedClock.lastMono = monoNow();
+  trustedClock.verified = true;
+  persistTrustedClock(true);
+  // A server sync may reveal that a running timer finished while the tab was
+  // asleep or closed; let the normal tick finish it immediately.
+  if (timerId) timerTick();
+  return true;
+}
+
+function introSeenKey(username) {
+  return INTRO_SEEN_PREFIX + String(username || "").trim().toLowerCase();
+}
+
+function hasSeenIntroVideo(username = auth.username) {
+  const name = String(username || "").trim();
+  if (!name) return false;
+  try {
+    return localStorage.getItem(introSeenKey(name)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markIntroVideoSeen(username = auth.username) {
+  const name = String(username || "").trim();
+  if (!name) return;
+  try {
+    localStorage.setItem(introSeenKey(name), "1");
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function needsIntroVideo() {
+  return isLoggedIn() && !hasSeenIntroVideo(auth.username);
+}
 
 // ---- Plants and fruits ----
 // Finishing a focus timer grows one of three plants, chosen by the focus length:
@@ -1417,6 +1610,13 @@ const authPasswordToggle = document.getElementById("auth-password-toggle");
 const authErrorEl = document.getElementById("auth-error");
 const authNoticeEl = document.getElementById("auth-notice");
 const authSubmitBtn = document.getElementById("auth-submit");
+const introVideoGate = document.getElementById("intro-video-gate");
+const introVideoEl = document.getElementById("intro-video");
+const introVideoStatusEl = document.getElementById("intro-video-status");
+const introVideoErrorEl = document.getElementById("intro-video-error");
+const introVideoRetryBtn = document.getElementById("intro-video-retry");
+const introVideoContinueBtn = document.getElementById("intro-video-continue");
+const introReplayBtn = document.getElementById("intro-replay-btn");
 
 // ---- State ----
 // Each task looks like:
@@ -1464,6 +1664,11 @@ let pendingFlush = null; // promise while queued sessions are being sent
 let pendingSessions = auth.token ? loadPendingSessions(auth.username) : []; // unsent focus sessions for the logged-in account
 let editDeletePointer = false; // pointer is pressing the delete button while editing
 let lastOverlayRoot = null; // lets us move focus when a dialog/gate opens
+let introReplay = false; // true while replaying from the menu after watching
+let introEnded = false; // true after the current video reached its end
+let introLoaded = false; // true once the current video has metadata
+let introError = false; // true when the current video failed to load
+let introSourceLang = ""; // language of the video src currently loaded
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -1634,11 +1839,11 @@ function dateKey(date) {
 }
 
 function todayString() {
-  return dateKey(new Date());
+  return dateKey(new Date(trustedNow()));
 }
 
 function tomorrowString() {
-  const now = new Date();
+  const now = new Date(trustedNow());
   return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
 }
 
@@ -1888,7 +2093,9 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-function localDayKey(date = new Date()) {
+// Local calendar day as YYYY-MM-DD. Rewards use the trusted clock so changing
+// the device date can never create extra streak days or watering days.
+function localDayKey(date = new Date(trustedNow())) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
@@ -2383,8 +2590,13 @@ function onboardingResumeStep() {
 }
 
 function showOnboardingStep(step) {
-  // Never show the onboarding picker behind the account gate.
-  if (!isLoggedIn()) {
+  // Never show the onboarding picker behind the language gate, account gate or
+  // the mandatory intro video.
+  if (
+    !isLoggedIn() ||
+    needsIntroVideo() ||
+    (languageGate && !languageGate.hidden)
+  ) {
     onboardingEl.hidden = true;
     syncModalState();
     return;
@@ -2465,7 +2677,8 @@ function loadTimerState() {
     const remaining = Number.isFinite(savedRemaining)
       ? Math.min(maxSeconds, Math.max(0, Math.round(savedRemaining)))
       : maxSeconds;
-    const endAt = Number.isFinite(Number(parsed.endAt)) ? Number(parsed.endAt) : null;
+    const endAtRaw = Number(parsed.endAt);
+    const endAt = Number.isFinite(endAtRaw) && endAtRaw > 0 ? endAtRaw : null;
     const sessionRaw = Number(parsed.sessionMinutes);
     const sessionMinutes = Number.isFinite(sessionRaw) && sessionRaw > 0 ? Math.round(sessionRaw) : null;
     return { mode, running: parsed.running === true && endAt !== null, endAt, remainingSeconds: remaining, sessionMinutes };
@@ -2549,7 +2762,7 @@ function hideTimerNotice() {
 //   focus -> award the session, switch to the break and start it automatically.
 //   break -> stop completely and get ready for the next focus (press Start again).
 // Only a finished FOCUS session grows the garden; breaks never give plants.
-function finishTimerPeriod(finishedMode, finishedAt = Date.now()) {
+function finishTimerPeriod(finishedMode, finishedAt = trustedNow()) {
   stopTimer();
   if (finishedMode === "focus") {
     // Use the focus length chosen when this session started, not a number the
@@ -2589,12 +2802,22 @@ function restoreTimer() {
   applyTimerModeUI();
 
   if (saved.running) {
-    const leftMs = saved.endAt - Date.now();
+    const now = trustedNow();
+    const maxMs = getTimerMinutes(saved.mode) * 60 * 1000;
+    let leftMs = saved.endAt - now;
+    if (leftMs > maxMs) {
+      // Saved end time is impossibly far away (old device-clock tampering or
+      // corrupted data): cap it to one full cycle from now.
+      leftMs = maxMs;
+      timerEndAt = now + maxMs;
+    } else if (leftMs > 0) {
+      timerEndAt = saved.endAt;
+    }
     if (leftMs > 0) {
       // Still running: keep counting against the same real end time
       remainingSeconds = Math.ceil(leftMs / 1000);
-      timerEndAt = saved.endAt;
       timerId = setInterval(timerTick, 250);
+      saveTimerState();
       renderTimer();
       return;
     }
@@ -2637,9 +2860,11 @@ function haltActiveTimer() {
 function startTimer() {
   if (remainingSeconds <= 0) remainingSeconds = getTimerMinutes(timerMode) * 60;
   if (timerMode === "focus" && focusSessionMinutes == null) focusSessionMinutes = getTimerMinutes("focus");
-  // Count against a real clock time, so the timer stays exact even if the
-  // browser slows down timers in a background tab.
-  timerEndAt = Date.now() + remainingSeconds * 1000;
+  // Count against the trusted clock, so the timer stays exact even if the
+  // browser slows down background tabs and cannot be sped up by changing the
+  // device date.
+  timerEndAt = trustedNow() + remainingSeconds * 1000;
+  persistTrustedClock(true);
   timerId = setInterval(timerTick, 250);
   saveTimerState();
   renderTimer();
@@ -2647,7 +2872,7 @@ function startTimer() {
 
 function pauseTimer() {
   if (!timerId) return;
-  const leftMs = Math.max(0, timerEndAt - Date.now());
+  const leftMs = Math.max(0, timerEndAt - trustedNow());
   clearInterval(timerId);
   timerId = null;
   timerEndAt = null;
@@ -2669,11 +2894,11 @@ function setTimerMode(mode) {
 }
 
 function timerTick() {
-  const leftMs = timerEndAt - Date.now();
+  const leftMs = timerEndAt - trustedNow();
   remainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
   if (leftMs <= 0) {
     const finishedMode = timerMode;
-    const finishedAt = timerEndAt || Date.now();
+    const finishedAt = timerEndAt || trustedNow();
     stopTimer();
     playFinishSound();
     // Focus finished -> auto-start the single break (which then stops).
@@ -2887,6 +3112,7 @@ function applyLanguage(lang) {
   renderAccountUI();
   renderAuthGate();
   renderLeaderboard();
+  updateIntroVideoUI();
 }
 
 // ---- Accounts + leaderboard API ----
@@ -2928,8 +3154,9 @@ function cleanPendingItem(item) {
   const minutes = Math.round(Number(item.minutes));
   if (!Number.isFinite(minutes) || minutes < MIN_MINUTES || minutes > MAX_MINUTES) return null;
   let finishedAt = Number(item.finishedAt);
-  if (!Number.isFinite(finishedAt) || finishedAt <= 0 || finishedAt > Date.now() + 5 * 60 * 1000) {
-    finishedAt = Date.now();
+  const now = trustedNow();
+  if (!Number.isFinite(finishedAt) || finishedAt <= 0 || finishedAt > now + 5 * 60 * 1000) {
+    finishedAt = now;
   }
   const streakRaw = Math.round(Number(item.streak));
   const streak = Number.isFinite(streakRaw) ? Math.min(100000, Math.max(0, streakRaw)) : 0;
@@ -3004,7 +3231,7 @@ function loadAuth() {
             ? cleanPendingItem({
                 sessionId: item.sessionId,
                 minutes: item.minutes,
-                finishedAt: Date.now(),
+                finishedAt: trustedNow(),
                 streak: 0,
               })
             : null
@@ -3100,6 +3327,7 @@ function apiRequest(path, options = {}) {
     init.signal = controller.signal;
     timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
   }
+  const startedMono = monoNow();
   return fetch(LEADERBOARD_API + path, init)
     .catch(() => {
       // The browser never got a reply (offline, DNS, CORS, blocked request, timeout).
@@ -3110,6 +3338,12 @@ function apiRequest(path, options = {}) {
         .json()
         .catch(() => ({}))
         .then((data) => {
+          // Server time is authoritative for the anti-cheat clock, even on
+          // error replies such as daily/time limits. Adding half the round
+          // trip gives a close estimate of the time on receipt.
+          if (data && data.serverTime !== undefined) {
+            applyServerTime(data.serverTime, (monoNow() - startedMono) / 2);
+          }
           if (!res.ok || !data || data.ok !== true) {
             const code =
               (data && data.error) || (res.status >= 500 ? "server_error" : "http_error");
@@ -3121,6 +3355,25 @@ function apiRequest(path, options = {}) {
     .finally(() => {
       if (timeoutId) clearTimeout(timeoutId);
     });
+}
+
+let clockSyncPromise = null;
+let lastClockSyncMono = -Infinity;
+
+// Ask the lightweight /health endpoint for the server clock (throttled).
+// Failures are silent: offline the trusted clock keeps advancing monotonically.
+function syncServerClock(force = false) {
+  if (clockSyncPromise) return clockSyncPromise;
+  const mono = monoNow();
+  if (!force && mono - lastClockSyncMono < CLOCK_SYNC_INTERVAL_MS) return Promise.resolve(false);
+  lastClockSyncMono = mono;
+  clockSyncPromise = apiRequest("/health", { token: "" })
+    .then((data) => Boolean(data && Number.isFinite(Number(data.serverTime))))
+    .catch(() => false)
+    .finally(() => {
+      clockSyncPromise = null;
+    });
+  return clockSyncPromise;
 }
 
 // Same list as BANNED_WORDS in leaderboard/worker.js: keep them in sync.
@@ -3157,17 +3410,160 @@ function validatePassword(raw) {
   return password.length >= 6 && password.length <= 128;
 }
 
+// ---- Intro video gate ----
+function introLanguage() {
+  return LANGUAGES.includes(settings.lang) ? settings.lang : "en";
+}
+
+function introVideoSourceFor(lang = introLanguage()) {
+  return INTRO_VIDEO_FILES[lang] || INTRO_VIDEO_FILES.en;
+}
+
+function introVideoPosterFor(lang = introLanguage()) {
+  return INTRO_VIDEO_POSTERS[lang] || INTRO_VIDEO_POSTERS.en;
+}
+
+function updateIntroVideoUI() {
+  if (!introVideoGate) return;
+  const failed = introError;
+  if (introVideoErrorEl) {
+    introVideoErrorEl.textContent = failed ? t("intro.error") : "";
+    introVideoErrorEl.hidden = !failed;
+  }
+  if (introVideoRetryBtn) introVideoRetryBtn.hidden = !failed;
+  if (introVideoContinueBtn) {
+    introVideoContinueBtn.disabled = !introReplay && !introEnded;
+    const labelKey = introReplay ? "intro.back" : "intro.continue";
+    introVideoContinueBtn.textContent = t(labelKey);
+    introVideoContinueBtn.dataset.i18n = labelKey;
+  }
+  if (introVideoStatusEl) {
+    let key = "";
+    if (introReplay) key = introLoaded ? "intro.statusReplay" : "intro.loading";
+    else if (failed) key = "";
+    else if (introEnded) key = "intro.statusWatched";
+    else if (!introLoaded) key = "intro.loading";
+    else key = "intro.statusRequired";
+    introVideoStatusEl.textContent = key ? t(key) : "";
+    introVideoStatusEl.hidden = !key || failed;
+    introVideoStatusEl.classList.toggle("is-ready", !introReplay && !failed && introEnded);
+  }
+}
+
+function syncIntroVideoSource(force = false) {
+  if (!introVideoEl) return;
+  if (introVideoGate && introVideoGate.hidden && !force) return;
+  const lang = introLanguage();
+  if (!force && lang === introSourceLang) return;
+  introSourceLang = lang;
+  introEnded = false;
+  introLoaded = false;
+  introError = false;
+  introVideoEl.pause();
+  introVideoEl.setAttribute("poster", introVideoPosterFor(lang));
+  introVideoEl.src = introVideoSourceFor(lang);
+  introVideoEl.load();
+  updateIntroVideoUI();
+}
+
+function openIntroVideoGate(replay = false) {
+  if (!introVideoGate || !isLoggedIn()) return;
+  const nextReplay = Boolean(replay);
+  if (!nextReplay && !needsIntroVideo()) return;
+  introReplay = nextReplay;
+  introEnded = false;
+  introLoaded = false;
+  introError = false;
+  if (onboardingEl) onboardingEl.hidden = true;
+  introVideoGate.hidden = false;
+  syncIntroVideoSource(true);
+  if (introReplay && introVideoEl) {
+    // Opened from a menu click, so the browser allows playback with sound.
+    const attempt = introVideoEl.play();
+    if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+  }
+  updateIntroVideoUI();
+  syncModalState();
+}
+
+function hideIntroVideoGate() {
+  if (!introVideoGate) return;
+  if (introVideoEl) introVideoEl.pause();
+  introVideoGate.hidden = true;
+  introReplay = false;
+  introEnded = false;
+  introError = false;
+  introLoaded = false;
+  updateIntroVideoUI();
+  syncModalState();
+}
+
+function closeIntroReplay() {
+  if (!introReplay) return;
+  hideIntroVideoGate();
+  if (input) input.focus();
+}
+
+function renderIntroVideoGate() {
+  if (!introVideoGate) {
+    syncModalState();
+    return;
+  }
+  const languageReady = Boolean(settings.lang) && !(languageGate && !languageGate.hidden);
+  const mandatory = needsIntroVideo();
+  if (mandatory && languageReady && isLoggedIn()) {
+    if (introVideoGate.hidden || introReplay) {
+      openIntroVideoGate(false);
+      return;
+    }
+    syncIntroVideoSource(false);
+  } else if (!introVideoGate.hidden && (!introReplay || !isLoggedIn())) {
+    hideIntroVideoGate();
+    return;
+  }
+  if (!introVideoGate.hidden && introReplay) syncIntroVideoSource(false);
+  syncModalState();
+}
+
+function handleIntroVideoContinue() {
+  if (!introVideoGate || introVideoGate.hidden) return;
+  if (introReplay) {
+    closeIntroReplay();
+    return;
+  }
+  if (!introEnded) return;
+  if (needsIntroVideo()) markIntroVideoSeen(auth.username);
+  hideIntroVideoGate();
+  if (!farm.onboarded) {
+    showOnboardingStep(onboardingResumeStep());
+  } else if (input) {
+    input.focus();
+  }
+}
+
+function retryIntroVideo() {
+  if (!introVideoEl || !introVideoGate || introVideoGate.hidden) return;
+  introEnded = false;
+  introLoaded = false;
+  introError = false;
+  updateIntroVideoUI();
+  introVideoEl.load();
+  const attempt = introVideoEl.play();
+  if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+}
+
 // ---- Modal locks: gates, onboarding and the menu ----
 // Only the topmost dialog may receive focus or clicks. Everything behind it is
 // marked `inert`, Tab / Shift+Tab loop inside the dialog, and focus that tries
 // to escape is pulled back in.
 
 const FOCUSABLE_SELECTOR =
-  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  'a[href], button, input, select, textarea, video[controls], [tabindex]:not([tabindex="-1"])';
 
 function activeOverlay() {
   if (languageGate && !languageGate.hidden) return languageGate;
   if (authGate && !authGate.hidden) return authGate;
+  if (introVideoGate && !introVideoGate.hidden) return introVideoGate;
   if (onboardingEl && !onboardingEl.hidden) return onboardingEl;
   if (appMenu && !appMenu.hidden) return appMenu;
   return null;
@@ -3178,6 +3574,7 @@ function hasBlockingOverlay() {
     !isLoggedIn() ||
     Boolean(languageGate && !languageGate.hidden) ||
     Boolean(authGate && !authGate.hidden) ||
+    Boolean(introVideoGate && !introVideoGate.hidden) ||
     Boolean(onboardingEl && !onboardingEl.hidden)
   );
 }
@@ -3195,7 +3592,7 @@ function focusableIn(root) {
 
 function syncModalState() {
   const active = activeOverlay();
-  [topbarEl, timerNotice, mainEl, appMenu, onboardingEl, languageGate, authGate].forEach((root) => {
+  [topbarEl, timerNotice, mainEl, appMenu, onboardingEl, languageGate, authGate, introVideoGate].forEach((root) => {
     if (!root) return;
     if (active && root !== active) root.setAttribute("inert", "");
     else root.removeAttribute("inert");
@@ -3280,7 +3677,7 @@ function renderAuthGate() {
       authNoticeEl.hidden = true;
     }
   }
-  syncModalState();
+  renderIntroVideoGate();
 }
 
 // One small status/error line in the menu or on the account gate.
@@ -3416,6 +3813,7 @@ function clearAuthState() {
   }
   setPasswordVisible(false);
   if (onboardingEl) onboardingEl.hidden = true;
+  if (introVideoGate && !introVideoGate.hidden) hideIntroVideoGate();
   // No timer may keep running (or grow the farm) behind the account gate.
   haltActiveTimer();
   try {
@@ -3693,10 +4091,11 @@ function handleAuthSubmit() {
       renderAccountUI();
       renderAuthGate();
       renderLeaderboard();
-      // Existing tasks and farm on this device stay; unfinished onboarding resumes.
+      // Existing tasks and farm on this device stay; unfinished onboarding resumes
+      // only after the mandatory intro video has been watched.
       if (!farm.onboarded) {
         showOnboardingStep(onboardingResumeStep());
-      } else if (input) {
+      } else if (!needsIntroVideo() && input) {
         input.focus();
       }
       flushPendingSessions();
@@ -3724,7 +4123,7 @@ function handleAuthSubmit() {
 // dropped connection never loses it; the queue is retried on the next visit.
 // The real finish time and streak travel with the session so the leaderboard
 // credits it to the day/week it actually happened.
-function submitFocusSession(minutes, finishedAt = Date.now()) {
+function submitFocusSession(minutes, finishedAt = trustedNow()) {
   const rounded = Math.round(Number(minutes));
   if (!Number.isFinite(rounded) || rounded < MIN_MINUTES || rounded > MAX_MINUTES) return;
   if (!isLoggedIn()) return;
@@ -3994,12 +4393,22 @@ function resetEverything() {
   if (farmGardenEl) farmGardenEl.classList.remove("is-watering");
   if (farmWaterBtn) farmWaterBtn.classList.remove("is-watering");
   try {
-    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, RETURNING_KEY, "lazy-list-profile"].forEach((k) =>
+    [STORAGE_KEY, FARM_KEY, SETTINGS_KEY, TIMER_KEY, RETURNING_KEY, "lazy-list-profile", CLOCK_KEY].forEach((k) =>
       localStorage.removeItem(k)
     );
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith(INTRO_SEEN_PREFIX)) localStorage.removeItem(key);
+    });
   } catch {
     // ignore storage errors
   }
+  // Forget the previous trusted clock anchor on a full reset. The next login
+  // syncs it to server time again.
+  trustedClock.base = Date.now();
+  trustedClock.highWater = trustedClock.base;
+  trustedClock.lastMono = monoNow();
+  trustedClock.persistedAtMono = trustedClock.lastMono;
+  trustedClock.verified = false;
   authMode = "signup";
   setAuthNotice("");
   clearAuthState(); // wipes the saved login (AUTH_KEY) + leaderboard state
@@ -4501,7 +4910,63 @@ if (appMenu) {
   // Clicking a language or character choice keeps the menu open while the
   // whole app (including the menu itself) updates behind it.
 }
+// ---- Events: intro video ----
+if (introVideoEl) {
+  introVideoEl.addEventListener("loadedmetadata", () => {
+    if (!introVideoGate || introVideoGate.hidden || !introSourceLang) return;
+    introLoaded = true;
+    introError = false;
+    updateIntroVideoUI();
+  });
+  introVideoEl.addEventListener("playing", () => {
+    if (!introVideoGate || introVideoGate.hidden) return;
+    introError = false;
+    updateIntroVideoUI();
+  });
+  introVideoEl.addEventListener("ended", () => {
+    if (!introVideoGate || introVideoGate.hidden) return;
+    introEnded = true;
+    introLoaded = true;
+    introError = false;
+    updateIntroVideoUI();
+  });
+  introVideoEl.addEventListener("error", () => {
+    if (!introVideoGate || introVideoGate.hidden || !introSourceLang) return;
+    // Ignore the abort event produced when the language source is swapped.
+    if (introVideoEl.error && introVideoEl.error.code === 1) return;
+    introError = true;
+    introLoaded = false;
+    introEnded = false;
+    updateIntroVideoUI();
+  });
+}
+if (introVideoContinueBtn) {
+  introVideoContinueBtn.addEventListener("click", handleIntroVideoContinue);
+}
+if (introVideoRetryBtn) {
+  introVideoRetryBtn.addEventListener("click", retryIntroVideo);
+}
+if (introReplayBtn) {
+  introReplayBtn.addEventListener("click", () => {
+    if (!isLoggedIn()) return;
+    closeMenu();
+    openIntroVideoGate(true);
+  });
+}
+if (introVideoGate) {
+  introVideoGate.addEventListener("click", (event) => {
+    if (event.target === introVideoGate && introReplay) closeIntroReplay();
+  });
+}
+
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && introVideoGate && !introVideoGate.hidden) {
+    if (introReplay) {
+      event.preventDefault();
+      closeIntroReplay();
+    }
+    return;
+  }
   if (event.key === "Escape" && appMenu && !appMenu.hidden) {
     closeMenu();
     return;
@@ -4631,6 +5096,7 @@ if (deleteAccountPasswordInput) {
 
 window.addEventListener("online", () => {
   syncOnlineStatus();
+  syncServerClock(true);
   flushPendingSessions();
   if (isLoggedIn()) verifyAuth();
   if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
@@ -4659,6 +5125,8 @@ gateButtons.forEach((btn) => {
     renderAuthGate();
     if (authGate && !authGate.hidden) {
       if (authUsernameInput) authUsernameInput.focus();
+    } else if (introVideoGate && !introVideoGate.hidden) {
+      // The intro gate's own focus lock moves focus to the video.
     } else if (!farm.onboarded) farmNameInput.focus();
     else input.focus();
   });
@@ -4730,6 +5198,7 @@ restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
 // Check the saved login in the background and retry unsent focus sessions.
 verifyAuth();
+if (!isLoggedIn()) syncServerClock(true);
 flushPendingSessions();
 syncOnlineStatus();
 registerServiceWorker();
@@ -4739,13 +5208,21 @@ registerServiceWorker();
 function refreshLiveUI() {
   applyTheme();
   renderStreak();
+  // Re-anchor the anti-cheat clock to server time while online (throttled).
+  if (!document.hidden) syncServerClock(false);
   // When the day changes, move unfinished tasks from Today into Delayed
   if (todayString() !== lastRenderedDay) render();
 }
 setInterval(refreshLiveUI, 10000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refreshLiveUI();
+  if (document.hidden) {
+    persistTrustedClock(true);
+    return;
+  }
+  refreshLiveUI();
+  syncServerClock(false);
 });
+window.addEventListener("pagehide", () => persistTrustedClock(true));
 
 if (!farm.onboarded) {
   showOnboardingStep(onboardingResumeStep());
