@@ -900,6 +900,23 @@ const farmDecorEl = document.getElementById("farm-decor");
 const skipIntroToggle = document.getElementById("skip-intro-toggle");
 const cacheIntroToggle = document.getElementById("cache-intro-toggle");
 const notifyToggle = document.getElementById("notify-toggle");
+const syncStatusEl = document.getElementById("sync-status");
+const syncNowBtn = document.getElementById("sync-now-btn");
+const passkeysPanel = document.getElementById("passkeys-panel");
+const passkeyListEl = document.getElementById("passkey-list");
+const passkeyEmptyEl = document.getElementById("passkey-empty");
+const passkeyMessageEl = document.getElementById("passkey-message");
+const passkeyAddForm = document.getElementById("passkey-add-form");
+const passkeyNameInput = document.getElementById("passkey-name");
+const passkeyAddBtn = document.getElementById("passkey-add-btn");
+const passkeyLoginBtn = document.getElementById("passkey-login-btn");
+const passkeyLoginWrap = document.getElementById("auth-passkey-wrap");
+const pushToggle = document.getElementById("push-toggle");
+const pushRemindersToggle = document.getElementById("push-reminders-toggle");
+const pushReminderTime = document.getElementById("push-reminder-time");
+const pushTestBtn = document.getElementById("push-test-btn");
+const pushStatusEl = document.getElementById("push-status");
+const pushOptionsEl = document.getElementById("push-options");
 const exportDataBtn = document.getElementById("export-data-btn");
 const importDataInput = document.getElementById("import-data-input");
 const restoreFarmBtn = document.getElementById("restore-farm-btn");
@@ -994,6 +1011,23 @@ let currentProfile = null;
 let profileRequestSeq = 0;
 let installPromptEvent = null;
 let statsRenderQueued = false;
+let syncTimer = null; // debounce timer for automatic cross-device sync
+let syncInFlight = null; // promise while /sync is running
+let syncAgain = false; // another local change arrived during a sync run
+let syncState = "idle"; // idle | syncing | error | offline
+let syncLastAt = 0; // last successful sync timestamp
+let applyingRemoteData = false; // true while applying merged data from the server
+const sectionVersions = { tasks: 0, settings: 0, stats: 0 };
+let swRegistration = null; // service worker registration once ready
+let pushServerConfigured = null; // null unknown, true/false from /push/key
+let pushPublicKey = "";
+let pushBusy = false;
+let pushSyncTimer = null;
+let passkeyBusy = false;
+let passkeyList = [];
+let passkeyMessage = null;
+let passkeyLoadedFor = "";
+let passkeyRequestId = 0;
 
 // ---- Settings (theme choice + timer minutes) ----
 // Saved separately from the farm so both stay simple to read in localStorage.
@@ -1014,6 +1048,9 @@ function defaultSettings() {
     break: 5,
     lang: null,
     notifications: false,
+    pushEnabled: false,
+    remindersEnabled: false,
+    reminderTime: "09:00",
     skipIntro: false,
     cacheIntro: false,
   };
@@ -1029,6 +1066,11 @@ function sanitizeSettings(raw) {
     break: clampSettingMinutes(parsed.break, defaults.break),
     lang: LANGUAGES.includes(parsed.lang) ? parsed.lang : null,
     notifications: parsed.notifications === true,
+    pushEnabled: parsed.pushEnabled === true,
+    remindersEnabled: parsed.remindersEnabled === true,
+    reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.reminderTime || ""))
+      ? String(parsed.reminderTime)
+      : defaults.reminderTime,
     skipIntro: parsed.skipIntro === true,
     cacheIntro: parsed.cacheIntro === true,
   };
@@ -1049,6 +1091,7 @@ function saveSettings() {
   } catch {
     // ignore storage errors
   }
+  notifySectionChanged("settings");
 }
 
 function getTimerMinutes(mode) {
@@ -1095,6 +1138,7 @@ function saveTasks() {
   } catch {
     // Storage can be blocked (e.g. private mode) — the app still works for this session.
   }
+  notifySectionChanged("tasks");
 }
 
 // ---- Actions: tasks ----
@@ -1680,6 +1724,367 @@ function requestBackgroundSync() {
   }
 }
 
+
+// ---- Cross-device sync (tasks / settings / stats) ----
+// The Worker stores one revisioned snapshot per section. When two devices changed
+// the same section, sync-core.js merges both sides against the last synced base
+// so progress is never silently overwritten. Focus sessions keep using their own
+// server-authoritative /session queue; farm keeps using /farm.
+
+const SYNC_META_PREFIX = "lazy-list-sync-v1:";
+
+function syncMetaKey(username) {
+  return SYNC_META_PREFIX + String(username || "").trim().toLowerCase();
+}
+
+function loadSyncMeta(username) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(syncMetaKey(username)) || "null");
+    if (parsed && typeof parsed === "object" && parsed.sections && typeof parsed.sections === "object") {
+      return {
+        sections: parsed.sections,
+        lastSyncAt: Number(parsed.lastSyncAt) || 0,
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { sections: {}, lastSyncAt: 0 };
+}
+
+function saveSyncMeta(username, meta) {
+  try {
+    localStorage.setItem(syncMetaKey(username), JSON.stringify(meta));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function notifySectionChanged(section) {
+  if (!section || !isLoggedIn() || applyingImportedData || applyingRemoteData) return;
+  sectionVersions[section] = (Number(sectionVersions[section]) || 0) + 1;
+  scheduleSync();
+}
+
+function bumpAllSectionsForLocalChange() {
+  if (!isLoggedIn() || applyingRemoteData) return;
+  for (const section of (window.LazySyncCore ? window.LazySyncCore.SYNC_SECTIONS : ["tasks", "settings", "stats"])) {
+    sectionVersions[section] = (Number(sectionVersions[section]) || 0) + 1;
+  }
+  scheduleSync();
+}
+
+function currentSyncSection(section) {
+  const core = window.LazySyncCore;
+  if (!core) return null;
+  if (section === "tasks") return core.normalizeTasks(tasks);
+  if (section === "settings") return core.normalizeSettingsForSync(settings);
+  if (section === "stats") return core.normalizeStats(stats);
+  return null;
+}
+
+function syncSectionHasContent(section, data) {
+  const core = window.LazySyncCore;
+  if (!core) return false;
+  if (section === "tasks") return Array.isArray(data) && data.length > 0;
+  if (section === "stats") {
+    if (!data) return false;
+    return (
+      data.totalMinutes > 0 ||
+      data.sessions > 0 ||
+      data.harvests > 0 ||
+      data.watered > 0 ||
+      data.tasksDone > 0 ||
+      Object.keys(data.daily || {}).length > 0 ||
+      (data.achievements || []).length > 0
+    );
+  }
+  if (section === "settings") {
+    return core.SYNC_SETTINGS_KEYS.some((key) => !core.equal(data[key], core.DEFAULT_SYNC_SETTINGS[key]));
+  }
+  return false;
+}
+
+function applyRemoteSection(section, data) {
+  const core = window.LazySyncCore;
+  if (!core) return;
+  applyingRemoteData = true;
+  try {
+    if (section === "tasks") {
+      tasks = core.normalizeTasks(data);
+      if (editingId && !tasks.some((task) => task.id === editingId)) editingId = null;
+      saveTasks();
+      render();
+    } else if (section === "stats") {
+      stats = readStats(core.normalizeStats(data));
+      saveStats();
+      renderStats();
+      renderAchievements();
+      renderShop();
+    } else if (section === "settings") {
+      const merged = core.normalizeSettingsForSync(data);
+      Object.assign(settings, merged);
+      saveSettings();
+      applyAccent();
+      applyTheme();
+      renderDurationInputs();
+      renderIntroSettings();
+      renderPushSettings();
+      if (!timerId && !deferredRestore && !restoredPendingFocus) {
+        remainingSeconds = getTimerMinutes(timerMode) * 60;
+        renderTimer();
+        renderFarm();
+      }
+    }
+  } catch {
+    // A bad remote copy must never break local state.
+  } finally {
+    applyingRemoteData = false;
+  }
+}
+
+function formatSyncTime(ms) {
+  try {
+    return new Date(Number(ms) || Date.now()).toLocaleTimeString(TIME_LOCALES[currentLang] || TIME_LOCALES.en, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function renderSyncStatus() {
+  if (!syncStatusEl && !syncNowBtn) return;
+  let text = "";
+  if (!isLoggedIn()) text = t("sync.statusLocalOnly");
+  else if (syncState === "syncing") text = t("sync.statusBusy");
+  else if (syncState === "offline" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+    text = t("sync.statusOffline");
+  } else if (syncState === "error") text = t("sync.statusError");
+  else if (syncLastAt > 0) text = t("sync.statusTime", { time: formatSyncTime(syncLastAt) });
+  else text = t("sync.statusNever");
+  if (syncStatusEl) syncStatusEl.textContent = text;
+  if (syncNowBtn) {
+    syncNowBtn.disabled = !isLoggedIn() || syncState === "syncing" || Boolean(syncInFlight);
+    syncNowBtn.setAttribute("aria-busy", String(syncState === "syncing"));
+  }
+}
+
+function scheduleSync(delay = 1800) {
+  if (!isLoggedIn() || applyingImportedData || applyingRemoteData) return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncTimer = null;
+    syncNow();
+  }, delay);
+}
+
+async function pushSyncSection(section, data, baseRev, activeAuth) {
+  const result = await apiRequest("/sync", {
+    method: "POST",
+    body: { sections: { [section]: { baseRev, data } } },
+  });
+  if (auth !== activeAuth) return null;
+  const entry = result && result.results && result.results[section];
+  if (!entry || !entry.status) throw apiError("bad_sync_response");
+  return entry;
+}
+
+async function syncOneSection(section, remote, meta, activeAuth) {
+  const core = window.LazySyncCore;
+  let currentRemote = {
+    data: remote && remote.data !== undefined ? remote.data : null,
+    rev: Number(remote && remote.rev) || 0,
+    updatedAt: Number(remote && remote.updatedAt) || 0,
+  };
+  let mergedAnything = false;
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (auth !== activeAuth) return { merged: mergedAnything };
+    const version = Number(sectionVersions[section]) || 0;
+    const local = currentSyncSection(section);
+    const stored = meta.sections[section];
+    const base = stored && stored.base !== undefined ? stored.base : null;
+
+    if (currentRemote.rev === 0 || currentRemote.data === null) {
+      if (!syncSectionHasContent(section, local)) {
+        meta.sections[section] = { rev: 0, base: local };
+        return { merged: mergedAnything };
+      }
+      // First device to store this section: push it as revision 1.
+      const result = await pushSyncSection(section, local, 0, activeAuth);
+      if (!result) return { merged: mergedAnything };
+      if (result.status === "accepted") {
+        const accepted = result.data !== undefined ? result.data : local;
+        meta.sections[section] = { rev: Number(result.rev) || 1, base: accepted };
+        if ((Number(sectionVersions[section]) || 0) !== version) {
+          currentRemote = { data: accepted, rev: Number(result.rev) || 1, updatedAt: Date.now() };
+          continue;
+        }
+        if (!core.equal(accepted, local)) {
+          applyRemoteSection(section, accepted);
+          mergedAnything = true;
+        }
+        return { merged: mergedAnything };
+      }
+      currentRemote = {
+        data: result.data !== undefined ? result.data : null,
+        rev: Number(result.rev) || 0,
+        updatedAt: Number(result.updatedAt) || 0,
+      };
+      continue;
+    }
+
+    if (core.equal(local, currentRemote.data)) {
+      if ((Number(sectionVersions[section]) || 0) !== version) continue;
+      meta.sections[section] = { rev: currentRemote.rev, base: currentRemote.data };
+      return { merged: mergedAnything };
+    }
+
+    // Local unchanged since the last sync, remote changed -> follow remote.
+    if (base !== null && core.equal(local, base) && !core.equal(currentRemote.data, base)) {
+      if ((Number(sectionVersions[section]) || 0) !== version) continue;
+      applyRemoteSection(section, currentRemote.data);
+      meta.sections[section] = { rev: currentRemote.rev, base: currentRemote.data };
+      return { merged: true };
+    }
+
+    const merged = core.mergeSection(section, local, currentRemote.data, base, settings);
+    if (!core.equal(merged, local)) {
+      if ((Number(sectionVersions[section]) || 0) !== version) continue;
+      applyRemoteSection(section, merged);
+      mergedAnything = true;
+    }
+    if (core.equal(merged, currentRemote.data)) {
+      if ((Number(sectionVersions[section]) || 0) !== version) continue;
+      meta.sections[section] = { rev: currentRemote.rev, base: currentRemote.data };
+      return { merged: mergedAnything };
+    }
+
+    const result = await pushSyncSection(section, merged, currentRemote.rev, activeAuth);
+    if (!result) return { merged: mergedAnything };
+    if (result.status === "accepted") {
+      const accepted = result.data !== undefined ? result.data : merged;
+      const acceptedRev = Number(result.rev) || currentRemote.rev + 1;
+      meta.sections[section] = { rev: acceptedRev, base: accepted };
+      if ((Number(sectionVersions[section]) || 0) !== version) {
+        currentRemote = { data: accepted, rev: acceptedRev, updatedAt: Date.now() };
+        continue;
+      }
+      if (!core.equal(accepted, currentSyncSection(section))) {
+        applyRemoteSection(section, accepted);
+        mergedAnything = true;
+      }
+      return { merged: mergedAnything };
+    }
+    // Another device wrote in between: merge again against the newest copy.
+    currentRemote = {
+      data: result.data !== undefined ? result.data : null,
+      rev: Number(result.rev) || 0,
+      updatedAt: Number(result.updatedAt) || 0,
+    };
+  }
+  return { merged: mergedAnything };
+}
+
+function syncNow(options = {}) {
+  const manual = options && options.manual === true;
+  if (!isLoggedIn()) {
+    syncState = "idle";
+    renderSyncStatus();
+    return Promise.resolve();
+  }
+  if (!window.LazySyncCore) {
+    syncState = "error";
+    renderSyncStatus();
+    return Promise.resolve();
+  }
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  if (syncInFlight) {
+    syncAgain = true;
+    return syncInFlight;
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    syncState = "offline";
+    renderSyncStatus();
+    if (manual) showToast(t("sync.statusOffline"));
+    return Promise.resolve();
+  }
+  const activeAuth = auth;
+  syncState = "syncing";
+  renderSyncStatus();
+  const run = (async () => {
+    let mergedAny = false;
+    try {
+      const serverData = await apiRequest("/sync");
+      if (auth !== activeAuth) return;
+      const serverSections = (serverData && serverData.sections) || {};
+      const meta = loadSyncMeta(activeAuth.username);
+      for (const section of window.LazySyncCore.SYNC_SECTIONS) {
+        if (auth !== activeAuth) return;
+        const result = await syncOneSection(
+          section,
+          serverSections[section] || { data: null, rev: 0, updatedAt: 0 },
+          meta,
+          activeAuth
+        );
+        if (result && result.merged) mergedAny = true;
+      }
+      if (auth !== activeAuth) return;
+      meta.lastSyncAt = Date.now();
+      saveSyncMeta(activeAuth.username, meta);
+      syncLastAt = meta.lastSyncAt;
+      syncState = "idle";
+      if (manual) showToast(t(mergedAny ? "sync.merged" : "sync.upToDate"));
+      else if (mergedAny) showToast(t("sync.merged"));
+    } catch (err) {
+      if (auth !== activeAuth) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      syncState =
+        (typeof navigator !== "undefined" && navigator.onLine === false) || (err && err.code === "network")
+          ? "offline"
+          : "error";
+      if (manual) showToast(t("sync.error"));
+    } finally {
+      if (auth === activeAuth) renderSyncStatus();
+      syncInFlight = null;
+      if (syncAgain) {
+        syncAgain = false;
+        if (isLoggedIn()) {
+          syncTimer = setTimeout(() => {
+            syncTimer = null;
+            syncNow();
+          }, 700);
+        }
+      }
+    }
+  })();
+  syncInFlight = run;
+  return run;
+}
+
+function resetSyncRuntime() {
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  syncInFlight = null;
+  syncAgain = false;
+  syncState = "idle";
+  syncLastAt = 0;
+  sectionVersions.tasks = 0;
+  sectionVersions.settings = 0;
+  sectionVersions.stats = 0;
+  renderSyncStatus();
+}
+
 // ---- Local data export / import ----
 function exportAllData() {
   const payload = {
@@ -1696,6 +2101,9 @@ function exportAllData() {
       break: settings.break,
       lang: settings.lang,
       notifications: settings.notifications,
+      pushEnabled: settings.pushEnabled,
+      remindersEnabled: settings.remindersEnabled,
+      reminderTime: settings.reminderTime,
       skipIntro: settings.skipIntro,
       cacheIntro: settings.cacheIntro,
     },
@@ -1807,6 +2215,7 @@ function importAllData(text) {
   if (introFarmName) introFarmName.textContent = farm.name || t("farm.defaultName");
   showToast(t("data.imported"));
   uploadFarmBackup();
+  bumpAllSectionsForLocalChange();
 }
 
 // ---- Timer finish notifications + PWA install prompt ----
@@ -1864,6 +2273,321 @@ function showFinishNotification(finishedMode) {
   } catch {
     // Notifications are optional.
   }
+}
+
+
+// ---- Web Push: browser notifications + daily focus reminders ----
+// Real push notifications require the Worker's VAPID secrets (VAPID_PUBLIC_KEY,
+// VAPID_PRIVATE_KEY) and a Cloudflare Cron Trigger. When they are unavailable
+// the app keeps working with the in-page Notification above.
+
+function pushSupported() {
+  if (typeof window === "undefined" || window.isSecureContext === false) return false;
+  return (
+    "Notification" in window &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window
+  );
+}
+
+function pushPermission() {
+  try {
+    return notificationsSupported() ? Notification.permission : "denied";
+  } catch {
+    return "denied";
+  }
+}
+
+function bytesToArrayBuffer(bytes) {
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  return view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength);
+}
+
+function serializePushSubscription(subscription) {
+  let json = null;
+  try {
+    if (subscription && typeof subscription.toJSON === "function") json = subscription.toJSON();
+  } catch {
+    json = null;
+  }
+  let p256dh = json && json.keys && typeof json.keys.p256dh === "string" ? json.keys.p256dh : "";
+  let auth = json && json.keys && typeof json.keys.auth === "string" ? json.keys.auth : "";
+  if (!p256dh && typeof subscription.getKey === "function") {
+    const key = subscription.getKey("p256dh");
+    if (key) p256dh = window.LazySyncCore.bytesToBase64Url(new Uint8Array(key));
+  }
+  if (!auth && typeof subscription.getKey === "function") {
+    const key = subscription.getKey("auth");
+    if (key) auth = window.LazySyncCore.bytesToBase64Url(new Uint8Array(key));
+  }
+  return {
+    endpoint: subscription && typeof subscription.endpoint === "string" ? subscription.endpoint : "",
+    keys: { p256dh, auth },
+  };
+}
+
+function getServiceWorkerRegistration() {
+  if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+  if (swRegistration) return Promise.resolve(swRegistration);
+  return navigator.serviceWorker.ready
+    .then((reg) => {
+      swRegistration = reg;
+      return reg;
+    })
+    .catch(() => null);
+}
+
+function refreshPushConfig() {
+  if (!pushSupported()) {
+    renderPushSettings();
+    return Promise.resolve({ configured: false, publicKey: "" });
+  }
+  return apiRequest("/push/key", { token: "" })
+    .then((data) => {
+      pushServerConfigured = data && data.configured === true;
+      pushPublicKey = data && typeof data.publicKey === "string" ? data.publicKey : "";
+      renderPushSettings();
+      return { configured: pushServerConfigured, publicKey: pushPublicKey };
+    })
+    .catch(() => {
+      renderPushSettings();
+      return { configured: pushServerConfigured === true, publicKey: pushPublicKey };
+    });
+}
+
+function buildPushSubscribeBody(subscription) {
+  const serialized = serializePushSubscription(subscription);
+  return {
+    subscription: serialized,
+    lang: currentLang,
+    notifyFinish: true,
+    reminders: settings.remindersEnabled === true,
+    reminderTime: settings.reminderTime || "09:00",
+    timezoneOffset: -new Date().getTimezoneOffset(),
+  };
+}
+
+async function subscribePush() {
+  if (!isLoggedIn()) throw apiError("login_required");
+  if (!pushSupported()) throw apiError("push_unsupported");
+  let permission = pushPermission();
+  if (permission === "default") {
+    try {
+      permission = await Notification.requestPermission();
+    } catch {
+      permission = "denied";
+    }
+  }
+  if (permission !== "granted") throw apiError("push_blocked");
+  const config = await refreshPushConfig();
+  if (!config || config.configured !== true || !config.publicKey) throw apiError("push_not_configured");
+  const reg = await getServiceWorkerRegistration();
+  if (!reg || !reg.pushManager) throw apiError("push_unsupported");
+  let subscription = null;
+  try {
+    subscription = await reg.pushManager.getSubscription();
+  } catch {
+    subscription = null;
+  }
+  if (!subscription) {
+    subscription = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: bytesToArrayBuffer(window.LazySyncCore.base64UrlToBytes(config.publicKey)),
+    });
+  }
+  if (!subscription) throw apiError("push_unsupported");
+  await apiRequest("/push/subscribe", { method: "POST", body: buildPushSubscribeBody(subscription) });
+  return subscription;
+}
+
+async function unsubscribePush(options = {}) {
+  if (!pushSupported()) return;
+  const reg = await getServiceWorkerRegistration();
+  if (!reg || !reg.pushManager) return;
+  let subscription = null;
+  try {
+    subscription = await reg.pushManager.getSubscription();
+  } catch {
+    subscription = null;
+  }
+  if (!subscription) return;
+  const token = options.token !== undefined ? options.token : auth.token;
+  if (options.notifyServer !== false && token) {
+    try {
+      await apiRequest("/push/unsubscribe", {
+        method: "POST",
+        token,
+        body: { endpoint: subscription.endpoint },
+      });
+    } catch {
+      // Even if the server cannot be told, stop this browser from receiving pushes.
+    }
+  }
+  try {
+    await subscription.unsubscribe();
+  } catch {
+    // ignore browser errors
+  }
+}
+
+async function enablePushNotifications() {
+  if (pushBusy) return;
+  if (!isLoggedIn()) {
+    showToast(t("push.needLogin"));
+    renderPushSettings();
+    return;
+  }
+  if (!pushSupported()) {
+    showToast(t("push.unsupported"));
+    renderPushSettings();
+    return;
+  }
+  pushBusy = true;
+  renderPushSettings();
+  try {
+    await subscribePush();
+    if (!isLoggedIn()) return;
+    settings.pushEnabled = true;
+    saveSettings();
+    renderPushSettings();
+    showToast(t("push.enabled"));
+  } catch (err) {
+    if (err && err.code === "unauthorized") {
+      handleUnauthorized();
+      return;
+    }
+    const name = err && err.name;
+    const code = err && err.code;
+    let key = "push.error";
+    if (code === "push_blocked" || name === "NotAllowedError" || name === "SecurityError") key = "push.blocked";
+    else if (code === "push_not_configured") key = "push.notConfigured";
+    else if (code === "push_unsupported" || name === "NotSupportedError") key = "push.unsupported";
+    settings.pushEnabled = false;
+    if (key === "push.blocked" || key === "push.notConfigured" || key === "push.unsupported") {
+      showToast(t(key));
+    } else {
+      showToast(t("push.error"));
+    }
+    renderPushSettings();
+  } finally {
+    pushBusy = false;
+    renderPushSettings();
+  }
+}
+
+function disablePushNotifications() {
+  if (pushBusy) return;
+  const had = settings.pushEnabled === true;
+  settings.pushEnabled = false;
+  settings.remindersEnabled = false;
+  saveSettings();
+  renderPushSettings();
+  unsubscribePush().catch(() => {});
+  if (had) showToast(t("push.disabled"));
+}
+
+function schedulePushPrefsSync() {
+  if (!settings.pushEnabled || !isLoggedIn()) return;
+  if (pushSyncTimer) clearTimeout(pushSyncTimer);
+  pushSyncTimer = setTimeout(() => {
+    pushSyncTimer = null;
+    if (!settings.pushEnabled || !isLoggedIn() || pushPermission() !== "granted") return;
+    subscribePush().catch((err) => {
+      if (err && err.code === "unauthorized") handleUnauthorized();
+    });
+  }, 700);
+}
+
+function refreshPushAfterLogin() {
+  renderPushSettings();
+  if (!pushSupported() || !isLoggedIn()) return;
+  refreshPushConfig().then((config) => {
+    if (!isLoggedIn() || !config) return;
+    if (settings.pushEnabled) {
+      if (config.configured && pushPermission() === "granted") {
+        subscribePush().catch(() => {});
+      } else if (pushPermission() === "denied" || !config.configured) {
+        settings.pushEnabled = false;
+        settings.remindersEnabled = false;
+        saveSettings();
+        renderPushSettings();
+      }
+    }
+  });
+}
+
+function sendPushTestNotification() {
+  if (pushBusy || !isLoggedIn() || !settings.pushEnabled) return;
+  pushBusy = true;
+  renderPushSettings();
+  apiRequest("/push/test", { method: "POST", body: {} })
+    .then((data) => {
+      const sent = Number(data && data.sent) || 0;
+      showToast(t(sent > 0 ? "push.testSent" : "push.testFailed"));
+    })
+    .catch((err) => {
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      showToast(t("push.error"));
+    })
+    .finally(() => {
+      pushBusy = false;
+      renderPushSettings();
+    });
+}
+
+function cleanupPushOnSessionEnd(token) {
+  if (pushSyncTimer) {
+    clearTimeout(pushSyncTimer);
+    pushSyncTimer = null;
+  }
+  const had = settings.pushEnabled === true || settings.remindersEnabled === true;
+  settings.pushEnabled = false;
+  settings.remindersEnabled = false;
+  if (had) {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // ignore storage errors
+    }
+  }
+  if (pushSupported()) unsubscribePush({ token: token || "", notifyServer: Boolean(token) }).catch(() => {});
+  pushBusy = false;
+  renderPushSettings();
+}
+
+function renderPushSettings() {
+  if (!pushToggle) return;
+  const supported = pushSupported();
+  const loggedIn = isLoggedIn();
+  const permission = pushPermission();
+  const configured = pushServerConfigured;
+  const enabled = settings.pushEnabled === true;
+  const reminders = settings.remindersEnabled === true;
+  pushToggle.checked = enabled;
+  pushToggle.disabled = pushBusy || !loggedIn || !supported || configured === false;
+  if (pushRemindersToggle) {
+    pushRemindersToggle.checked = reminders;
+    pushRemindersToggle.disabled = pushBusy || !supported || !enabled;
+  }
+  if (pushReminderTime) {
+    pushReminderTime.value = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(settings.reminderTime || ""))
+      ? settings.reminderTime
+      : "09:00";
+    pushReminderTime.disabled = pushBusy || !supported || !enabled || !reminders;
+  }
+  if (pushOptionsEl) pushOptionsEl.classList.toggle("is-disabled", !enabled);
+  if (pushTestBtn) pushTestBtn.disabled = pushBusy || !loggedIn || !supported || !enabled || configured === false;
+  let statusKey = "push.hint";
+  if (!supported) statusKey = "push.unsupported";
+  else if (!loggedIn) statusKey = "push.needLogin";
+  else if (configured === false) statusKey = "push.notConfigured";
+  else if (permission === "denied") statusKey = "push.blocked";
+  else if (enabled) statusKey = "push.enabled";
+  else if (permission === "granted") statusKey = "push.disabled";
+  if (pushStatusEl) pushStatusEl.textContent = t(statusKey);
 }
 
 async function syncIntroCache(enabled = settings.cacheIntro) {
@@ -1933,20 +2657,33 @@ function restoreScrollPosition() {
 }
 
 // ---- Friendly client error reporting ----
-function reportClientError(message, source = "", line = 0) {
+function reportClientError(message, source = "", line = 0, kind = "client") {
   const text = String(message || "").slice(0, 300);
   if (!text) return;
-  const key = `${text}|${source}|${line}`;
+  const safeKind = kind === "promise" || kind === "server" ? kind : "client";
+  const key = `${safeKind}|${text}|${source}|${line}`;
   if (reportedErrors.has(key)) return;
   const now = trustedNow();
-  if (reportedErrors.size > 50) return;
+  if (reportedErrors.size > 60) return;
   reportedErrors.set(key, now);
   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  let path = "";
+  try {
+    path = String(location.pathname || "").slice(0, 160);
+  } catch {
+    path = "";
+  }
   // Never send account details or tokens along with a crash report.
   apiRequest("/client-error", {
     method: "POST",
     token: "",
-    body: { message: text, source: String(source || "").slice(0, 160), line: Math.max(0, Math.round(Number(line) || 0)) },
+    body: {
+      message: text,
+      source: String(source || "").slice(0, 160),
+      line: Math.max(0, Math.round(Number(line) || 0)),
+      kind: safeKind,
+      path,
+    },
   }).catch(() => {});
 }
 
@@ -1997,6 +2734,7 @@ function saveStats() {
   } catch {
     // ignore storage errors
   }
+  notifySectionChanged("stats");
 }
 
 function recordFocusStats(minutes, harvested) {
@@ -3583,6 +4321,9 @@ function applyLanguage(lang) {
   renderShop();
   renderIntroSettings();
   renderRecoveryCode();
+  renderSyncStatus();
+  renderPushSettings();
+  renderPasskeys();
   updateIntroVideoUI();
 }
 
@@ -4329,7 +5070,7 @@ function renderAuthGate() {
     const active = btn.dataset.authMode === authMode;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
-    btn.disabled = authBusy;
+    btn.disabled = authBusy || passkeyBusy;
   });
   if (authTitleEl) {
     authTitleEl.textContent = t(
@@ -4367,7 +5108,13 @@ function renderAuthGate() {
           ? "auth.resetBtn"
           : "auth.loginBtn";
     authSubmitBtn.textContent = t(key);
-    authSubmitBtn.disabled = authBusy;
+    authSubmitBtn.disabled = authBusy || passkeyBusy;
+  }
+  if (passkeyLoginWrap) passkeyLoginWrap.hidden = !(authMode === "login" && passkeySupported());
+  if (passkeyLoginBtn) {
+    passkeyLoginBtn.disabled = authBusy || passkeyBusy;
+    passkeyLoginBtn.textContent = t(passkeyBusy ? "passkey.loginBusy" : "passkey.loginBtn");
+    passkeyLoginBtn.setAttribute("aria-busy", String(passkeyBusy));
   }
   renderAuthError();
   if (authNoticeEl) {
@@ -4426,10 +5173,14 @@ function renderAccountUI() {
     if (changePasswordPanel) changePasswordPanel.open = false;
     if (deleteAccountPanel) deleteAccountPanel.open = false;
     if (recoveryPanel) recoveryPanel.open = false;
+    if (passkeysPanel) passkeysPanel.open = false;
   }
   renderAccountMessage(accountMessageEl, accountMessage);
   renderAccountMessage(changePasswordMessageEl, changePasswordMessage);
   renderAccountMessage(deleteAccountMessageEl, deleteAccountMessage);
+  renderSyncStatus();
+  renderPushSettings();
+  renderPasskeys();
 }
 
 function resetAccountForms() {
@@ -4442,9 +5193,13 @@ function resetAccountForms() {
   );
   if (changePasswordPanel) changePasswordPanel.open = false;
   if (deleteAccountPanel) deleteAccountPanel.open = false;
+  if (passkeysPanel) passkeysPanel.open = false;
+  if (passkeyNameInput) passkeyNameInput.value = "";
+  passkeyLoadedFor = "";
   accountMessage = null;
   changePasswordMessage = null;
   deleteAccountMessage = null;
+  passkeyMessage = null;
 }
 
 function setChangePasswordMessage(key, isError) {
@@ -4487,7 +5242,7 @@ function setAuthNotice(key) {
 }
 
 function setAuthMode(mode) {
-  if (authBusy) return;
+  if (authBusy || passkeyBusy) return;
   authMode = mode === "login" ? "login" : mode === "reset" ? "reset" : "signup";
   authErrorKey = "";
   setAuthNotice("");
@@ -4504,7 +5259,15 @@ function setAuthMode(mode) {
 function clearAuthState() {
   // Stop any server-registered focus session with the token that still works.
   haltActiveTimer();
+  const expiredToken = auth.token;
+  cleanupPushOnSessionEnd(expiredToken);
+  resetSyncRuntime();
   authRequestId += 1; // ignore any signup/login/me reply still on its way
+  passkeyRequestId += 1;
+  passkeyBusy = false;
+  passkeyList = [];
+  passkeyLoadedFor = "";
+  passkeyMessage = null;
   pendingFlush = null;
   pendingSessions = []; // queued sessions stay in PENDING_KEY for this username
   boardRequestId += 1; // ignore any leaderboard reply still on its way
@@ -4924,6 +5687,8 @@ function verifyAuth() {
       reconcileActiveFocus(data.activeFocus || null);
       renderRecoveryCode();
       maybeRestoreFarmFromServer(data.farmUpdatedAt);
+      refreshPushAfterLogin();
+      syncNow();
     })
     .catch((err) => {
       if (auth !== activeAuth) return;
@@ -4931,8 +5696,426 @@ function verifyAuth() {
     });
 }
 
+function applyLoginSuccess(data, fallbackUsername) {
+  if (!isTokenValue(data.token)) throw new Error("bad_token");
+  const username =
+    data.user && typeof data.user.username === "string" && data.user.username.trim()
+      ? data.user.username.trim().slice(0, 16)
+      : fallbackUsername;
+  authBusy = false;
+  passkeyBusy = false;
+  auth = { token: data.token, username };
+  syncAccountScopedData();
+  pendingSessions = loadPendingSessions(username);
+  pendingFlush = null;
+  if (data.recoveryCode) {
+    storeRecoveryCode(username, data.recoveryCode);
+    showToast(t("account.recoveryReady"));
+  }
+  if (data.introSeen === true) markIntroVideoSeen(username);
+  saveAuth();
+  markReturningAccount();
+  if (authPasswordInput) authPasswordInput.value = "";
+  if (authConfirmInput) {
+    authConfirmInput.value = "";
+    authConfirmInput.removeAttribute("aria-invalid");
+  }
+  if (authRecoveryInput) authRecoveryInput.value = "";
+  if (authUsernameInput) authUsernameInput.value = "";
+  authPasswordVisible = false;
+  syncPasswordToggle();
+  authErrorKey = "";
+  passkeyLoadedFor = "";
+  passkeyMessage = null;
+  syncState = "idle";
+  syncLastAt = loadSyncMeta(username).lastSyncAt || 0;
+  renderAccountUI();
+  renderAuthGate();
+  renderLeaderboard();
+  // Existing tasks and farm on this device stay; unfinished onboarding resumes
+  // only after the mandatory intro video has been watched.
+  if (!farm.onboarded) {
+    showOnboardingStep(onboardingResumeStep());
+  } else if (!needsIntroVideo() && input) {
+    input.focus();
+  }
+  flushPendingSessions();
+  if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange);
+  refreshPushAfterLogin();
+  // Pull account data from the other devices and merge it with local changes.
+  syncNow();
+}
+
+// ---- Passkeys (WebAuthn) ----
+// Passwords stay available; passkeys are additive. The Worker verifies the
+// WebAuthn assertion and issues the same session token as a password login.
+
+function passkeySupported() {
+  return Boolean(
+    typeof window !== "undefined" &&
+      window.isSecureContext !== false &&
+      typeof window.PublicKeyCredential !== "undefined" &&
+      typeof navigator !== "undefined" &&
+      navigator.credentials &&
+      typeof navigator.credentials.create === "function" &&
+      typeof navigator.credentials.get === "function"
+  );
+}
+
+function decodeCredentialDescriptors(list) {
+  const core = window.LazySyncCore;
+  const out = [];
+  if (!Array.isArray(list) || !core) return out;
+  for (const item of list) {
+    if (!item || typeof item.id !== "string" || !item.id) continue;
+    const descriptor = {
+      type: item.type === "public-key" ? "public-key" : "public-key",
+      id: core.base64UrlToBytes(item.id),
+    };
+    if (Array.isArray(item.transports) && item.transports.length) {
+      descriptor.transports = item.transports.filter((t) =>
+        ["usb", "nfc", "ble", "internal", "hybrid"].includes(t)
+      );
+    }
+    out.push(descriptor);
+  }
+  return out;
+}
+
+function serializeAttestationCredential(credential) {
+  const core = window.LazySyncCore;
+  const response = credential && credential.response ? credential.response : {};
+  const rawId = core.bytesToBase64Url(new Uint8Array(credential.rawId));
+  const transports =
+    typeof response.getTransports === "function"
+      ? response.getTransports().filter((t) => ["usb", "nfc", "ble", "internal", "hybrid"].includes(t))
+      : [];
+  const serialized = {
+    id: rawId,
+    rawId,
+    type: "public-key",
+    transports,
+    response: {
+      clientDataJSON: core.bytesToBase64Url(new Uint8Array(response.clientDataJSON)),
+      attestationObject: core.bytesToBase64Url(new Uint8Array(response.attestationObject)),
+      transports,
+    },
+  };
+  return serialized;
+}
+
+function serializeAssertionCredential(credential) {
+  const core = window.LazySyncCore;
+  const response = credential && credential.response ? credential.response : {};
+  const rawId = core.bytesToBase64Url(new Uint8Array(credential.rawId));
+  const serializedResponse = {
+    clientDataJSON: core.bytesToBase64Url(new Uint8Array(response.clientDataJSON)),
+    authenticatorData: core.bytesToBase64Url(new Uint8Array(response.authenticatorData)),
+    signature: core.bytesToBase64Url(new Uint8Array(response.signature)),
+  };
+  if (response.userHandle) {
+    serializedResponse.userHandle = core.bytesToBase64Url(new Uint8Array(response.userHandle));
+  }
+  return { id: rawId, rawId, type: "public-key", response: serializedResponse };
+}
+
+function passkeyErrorKey(err) {
+  const code = err && err.code;
+  const name = err && err.name;
+  if (name === "NotAllowedError" || name === "AbortError") return "passkey.cancelled";
+  if (name === "SecurityError" || name === "NotSupportedError") return "passkey.unavailable";
+  if (code === "challenge_expired") return "passkey.expired";
+  if (code === "passkey_limit") return "passkey.limit";
+  if (code === "passkey_exists") return "passkey.exists";
+  if (code === "network" || code === "no_fetch") return "auth.offline";
+  if (code === "rate_limited") return "auth.rateLimited";
+  return "passkey.failed";
+}
+
+function formatPasskeyDate(ms) {
+  const value = Number(ms) || 0;
+  if (!(value > 0)) return "";
+  try {
+    return new Date(value).toLocaleDateString(TIME_LOCALES[currentLang] || TIME_LOCALES.en, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function setPasskeyMessage(key, isError) {
+  passkeyMessage = key ? { key, error: Boolean(isError) } : null;
+  renderPasskeyMessage();
+}
+
+function renderPasskeyMessage() {
+  renderAccountMessage(passkeyMessageEl, passkeyMessage);
+}
+
+function renderPasskeys() {
+  if (!passkeyListEl) return;
+  const loggedIn = isLoggedIn();
+  const supported = passkeySupported();
+  const busy = Boolean(passkeyBusy);
+  if (passkeyAddForm) passkeyAddForm.hidden = !loggedIn;
+  if (passkeyNameInput) passkeyNameInput.disabled = busy || !loggedIn;
+  if (passkeyAddBtn) {
+    passkeyAddBtn.disabled = busy || !loggedIn || !supported;
+    passkeyAddBtn.textContent = t(busy ? "passkey.adding" : "passkey.add");
+  }
+  const items = loggedIn ? passkeyList : [];
+  passkeyListEl.textContent = "";
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.className = "passkey-item";
+    const info = document.createElement("div");
+    info.className = "passkey-info";
+    const nameEl = document.createElement("span");
+    nameEl.className = "passkey-name";
+    nameEl.textContent = item.name || t("passkey.nameDefault");
+    const metaEl = document.createElement("span");
+    metaEl.className = "passkey-meta";
+    const parts = [];
+    const created = formatPasskeyDate(item.createdAt);
+    if (created) parts.push(t("passkey.created", { date: created }));
+    const lastUsed = Number(item.lastUsedAt) > 0 ? formatPasskeyDate(item.lastUsedAt) : "";
+    parts.push(lastUsed ? t("passkey.lastUsed", { date: lastUsed }) : t("passkey.neverUsed"));
+    metaEl.textContent = parts.join(" · ");
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "menu-secondary-btn passkey-remove";
+    action.dataset.passkeyDelete = item.id;
+    action.disabled = busy;
+    action.textContent = t("passkey.remove");
+    action.setAttribute("aria-label", t("passkey.removeAria", { name: item.name || t("passkey.nameDefault") }));
+    li.appendChild(info);
+    li.appendChild(action);
+    passkeyListEl.appendChild(li);
+  }
+  if (passkeyEmptyEl) {
+    passkeyEmptyEl.hidden = !loggedIn || items.length > 0;
+    passkeyEmptyEl.textContent = t(
+      loggedIn && !supported ? "passkey.unsupported" : "passkey.empty"
+    );
+  }
+  renderPasskeyMessage();
+}
+
+function loadPasskeys(force) {
+  if (!isLoggedIn()) {
+    passkeyList = [];
+    passkeyLoadedFor = "";
+    renderPasskeys();
+    return Promise.resolve();
+  }
+  const username = auth.username;
+  if (!force && passkeyLoadedFor === username) return Promise.resolve();
+  const requestId = ++passkeyRequestId;
+  const activeAuth = auth;
+  return apiRequest("/auth/passkeys")
+    .then((data) => {
+      if (requestId !== passkeyRequestId || auth !== activeAuth) return;
+      passkeyList = Array.isArray(data.passkeys) ? data.passkeys : [];
+      passkeyLoadedFor = username;
+      renderPasskeys();
+    })
+    .catch((err) => {
+      if (requestId !== passkeyRequestId || auth !== activeAuth) return;
+      if (err && err.code === "unauthorized") {
+        handleUnauthorized();
+        return;
+      }
+      passkeyList = [];
+      if (!passkeyMessage) setPasskeyMessage("passkey.loadError", true);
+      renderPasskeys();
+    });
+}
+
+async function handlePasskeyAdd() {
+  if (passkeyBusy || !isLoggedIn()) return;
+  if (!passkeySupported()) {
+    setPasskeyMessage("passkey.unsupported", true);
+    renderPasskeys();
+    return;
+  }
+  const core = window.LazySyncCore;
+  if (!core) return;
+  const activeAuth = auth;
+  const requestId = authRequestId;
+  const name = passkeyNameInput ? passkeyNameInput.value.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+  passkeyBusy = true;
+  setPasskeyMessage("");
+  renderPasskeys();
+  let credential;
+  try {
+    const optionsData = await apiRequest("/auth/passkeys/register/options", { method: "POST", body: {} });
+    if (auth !== activeAuth || requestId !== authRequestId) return;
+    const options = optionsData && optionsData.options;
+    if (!options || typeof options.challenge !== "string" || !options.user) throw apiError("bad_passkey_options");
+    const publicKey = {
+      challenge: core.base64UrlToBytes(options.challenge),
+      rp: options.rp,
+      user: {
+        id: core.base64UrlToBytes(options.user.id),
+        name: options.user.name,
+        displayName: options.user.displayName || options.user.name,
+      },
+      pubKeyCredParams: Array.isArray(options.pubKeyCredParams) ? options.pubKeyCredParams : [],
+      timeout: Number(options.timeout) || 60000,
+      attestation: options.attestation || "none",
+      excludeCredentials: decodeCredentialDescriptors(options.excludeCredentials),
+    };
+    if (options.authenticatorSelection) publicKey.authenticatorSelection = options.authenticatorSelection;
+    credential = await navigator.credentials.create({ publicKey });
+    if (!credential) throw apiError("passkey_failed");
+    if (auth !== activeAuth || requestId !== authRequestId) return;
+    await apiRequest("/auth/passkeys/register", {
+      method: "POST",
+      body: {
+        challengeId: optionsData.challengeId,
+        name: name || t("passkey.nameDefault"),
+        credential: serializeAttestationCredential(credential),
+      },
+    });
+    if (auth !== activeAuth || requestId !== authRequestId) return;
+    passkeyBusy = false;
+    if (passkeyNameInput) passkeyNameInput.value = "";
+    setPasskeyMessage("passkey.added", false);
+    passkeyLoadedFor = "";
+    await loadPasskeys(true);
+  } catch (err) {
+    if (auth !== activeAuth || requestId !== authRequestId) return;
+    passkeyBusy = false;
+    if (err && err.code === "unauthorized") {
+      handleUnauthorized();
+      return;
+    }
+    let key = passkeyErrorKey(err);
+    if (key === "passkey.failed" || key === "passkey.cancelled") {
+      const code = err && err.code;
+      if (code === "unsupported_passkey" || code === "passkey_limit" || code === "passkey_exists") {
+        key = code === "unsupported_passkey" ? "passkey.registerFailed" : key;
+      } else if (!(err && err.name)) {
+        key = "passkey.registerFailed";
+      }
+    }
+    setPasskeyMessage(key, true);
+  } finally {
+    if (auth === activeAuth && requestId === authRequestId) {
+      passkeyBusy = false;
+      renderPasskeys();
+    }
+  }
+}
+
+async function handlePasskeyDelete(id) {
+  if (!id || passkeyBusy || !isLoggedIn()) return;
+  const activeAuth = auth;
+  const requestId = authRequestId;
+  passkeyBusy = true;
+  setPasskeyMessage("");
+  renderPasskeys();
+  try {
+    await apiRequest("/auth/passkeys/delete", { method: "POST", body: { id } });
+    if (auth !== activeAuth || requestId !== authRequestId) return;
+    passkeyList = passkeyList.filter((item) => item.id !== id);
+    setPasskeyMessage("passkey.deleted", false);
+  } catch (err) {
+    if (auth !== activeAuth || requestId !== authRequestId) return;
+    if (err && err.code === "unauthorized") {
+      handleUnauthorized();
+      return;
+    }
+    setPasskeyMessage(err && err.code === "passkey_not_found" ? "passkey.deleteError" : "passkey.deleteError", true);
+  } finally {
+    if (auth === activeAuth && requestId === authRequestId) {
+      passkeyBusy = false;
+      renderPasskeys();
+    }
+  }
+}
+
+async function handlePasskeyLogin() {
+  if (authBusy || passkeyBusy) return;
+  if (!passkeySupported()) {
+    setAuthError("passkey.unsupported");
+    return;
+  }
+  const core = window.LazySyncCore;
+  if (!core) return;
+  const rawName = authUsernameInput ? authUsernameInput.value.trim() : "";
+  let username = "";
+  if (rawName) {
+    const usernameResult = validateUsername(rawName);
+    if (!usernameResult.ok) {
+      if (authUsernameInput) {
+        authUsernameInput.setAttribute("aria-invalid", "true");
+        authUsernameInput.focus();
+      }
+      setAuthError(usernameResult.key || "auth.usernameInvalid");
+      return;
+    }
+    username = usernameResult.name;
+    if (authUsernameInput) authUsernameInput.value = username;
+  }
+  const requestId = authRequestId;
+  passkeyBusy = true;
+  authErrorKey = "";
+  renderAuthGate();
+  try {
+    const optionsData = await apiRequest("/auth/passkeys/login/options", {
+      method: "POST",
+      token: "",
+      body: { username },
+    });
+    if (requestId !== authRequestId) return;
+    const options = optionsData && optionsData.options;
+    if (!options || typeof options.challenge !== "string") throw apiError("bad_passkey_options");
+    const publicKey = {
+      challenge: core.base64UrlToBytes(options.challenge),
+      rpId: options.rpId,
+      timeout: Number(options.timeout) || 60000,
+      userVerification: options.userVerification || "preferred",
+      allowCredentials: decodeCredentialDescriptors(options.allowCredentials),
+    };
+    const credential = await navigator.credentials.get({ publicKey });
+    if (!credential) throw apiError("passkey_failed");
+    if (requestId !== authRequestId) return;
+    const data = await apiRequest("/auth/passkeys/login", {
+      method: "POST",
+      token: "",
+      body: {
+        challengeId: optionsData.challengeId,
+        device: deviceId(),
+        credential: serializeAssertionCredential(credential),
+      },
+    });
+    if (requestId !== authRequestId) return;
+    passkeyBusy = false;
+    applyLoginSuccess(data, username || (data && data.user && data.user.username) || "");
+  } catch (err) {
+    if (requestId !== authRequestId) return;
+    passkeyBusy = false;
+    let key = passkeyErrorKey(err);
+    if (key === "passkey.failed") {
+      const code = err && err.code;
+      if (code === "invalid_credentials" || code === "passkey_counter") key = "passkey.loginFailed";
+      else if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) key = "passkey.cancelled";
+    } else if (key === "passkey.cancelled" && err && err.code === "invalid_credentials") {
+      key = "passkey.loginFailed";
+    }
+    setAuthError(key);
+    renderAuthGate();
+  }
+}
+
 function handleAuthSubmit() {
-  if (authBusy) return;
+  if (authBusy || passkeyBusy) return;
   const mode = authMode;
   const usernameResult = validateUsername(authUsernameInput ? authUsernameInput.value : "");
   const password = authPasswordInput ? authPasswordInput.value : "";
@@ -5017,45 +6200,7 @@ function handleAuthSubmit() {
         renderAuthGate();
         return;
       }
-      if (!isTokenValue(data.token)) throw new Error("bad_token");
-      const username =
-        data.user && typeof data.user.username === "string" && data.user.username.trim()
-          ? data.user.username.trim().slice(0, 16)
-          : usernameResult.name;
-      authBusy = false;
-      auth = { token: data.token, username };
-      syncAccountScopedData();
-      pendingSessions = loadPendingSessions(username);
-      pendingFlush = null;
-      if (data.recoveryCode) {
-        storeRecoveryCode(username, data.recoveryCode);
-        showToast(t("account.recoveryReady"));
-      }
-      if (data.introSeen === true) markIntroVideoSeen(username);
-      saveAuth();
-      markReturningAccount();
-      if (authPasswordInput) authPasswordInput.value = "";
-      if (authConfirmInput) {
-        authConfirmInput.value = "";
-        authConfirmInput.removeAttribute("aria-invalid");
-      }
-      if (authRecoveryInput) authRecoveryInput.value = "";
-      if (authUsernameInput) authUsernameInput.value = "";
-      authPasswordVisible = false;
-      syncPasswordToggle();
-      authErrorKey = "";
-      renderAccountUI();
-      renderAuthGate();
-      renderLeaderboard();
-      // Existing tasks and farm on this device stay; unfinished onboarding resumes
-      // only after the mandatory intro video has been watched.
-      if (!farm.onboarded) {
-        showOnboardingStep(onboardingResumeStep());
-      } else if (!needsIntroVideo() && input) {
-        input.focus();
-      }
-      flushPendingSessions();
-      if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange);
+      applyLoginSuccess(data, usernameResult.name);
     })
     .catch((err) => {
       if (requestId !== authRequestId) return;
@@ -5705,6 +6850,7 @@ function openMenu() {
   loadLeaderboard(boardRange);
   flushPendingSessions();
   if (isLoggedIn()) verifyAuth();
+  if (pushSupported()) refreshPushConfig();
 }
 
 function closeMenu() {
@@ -5747,6 +6893,7 @@ function resetEverything() {
     );
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith(INTRO_SEEN_PREFIX)) localStorage.removeItem(key);
+      if (key.startsWith(SYNC_META_PREFIX)) localStorage.removeItem(key);
     });
   } catch {
     // ignore storage errors
@@ -6660,6 +7807,85 @@ if (authForm) {
   });
 }
 
+if (passkeyLoginBtn) {
+  passkeyLoginBtn.addEventListener("click", () => {
+    handlePasskeyLogin();
+  });
+}
+
+if (passkeysPanel) {
+  passkeysPanel.addEventListener("toggle", () => {
+    if (passkeysPanel.open) {
+      if (passkeyMessage) setPasskeyMessage("");
+      loadPasskeys(false);
+    }
+  });
+}
+if (passkeyAddForm) {
+  passkeyAddForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    handlePasskeyAdd();
+  });
+}
+if (passkeyNameInput) {
+  passkeyNameInput.addEventListener("input", () => {
+    if (passkeyMessage) setPasskeyMessage("");
+  });
+}
+if (passkeyListEl) {
+  passkeyListEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-passkey-delete]");
+    if (!btn) return;
+    handlePasskeyDelete(btn.dataset.passkeyDelete);
+  });
+}
+if (syncNowBtn) {
+  syncNowBtn.addEventListener("click", () => {
+    syncNow({ manual: true });
+  });
+}
+if (pushToggle) {
+  pushToggle.addEventListener("change", () => {
+    if (pushToggle.checked) enablePushNotifications();
+    else disablePushNotifications();
+  });
+}
+if (pushRemindersToggle) {
+  pushRemindersToggle.addEventListener("change", () => {
+    const wanted = pushRemindersToggle.checked;
+    if (wanted && !settings.pushEnabled) {
+      pushRemindersToggle.checked = false;
+      showToast(t("push.remindersNeedPush"));
+      renderPushSettings();
+      return;
+    }
+    settings.remindersEnabled = wanted;
+    saveSettings();
+    renderPushSettings();
+    showToast(t("push.saved"));
+    schedulePushPrefsSync();
+  });
+}
+if (pushReminderTime) {
+  pushReminderTime.addEventListener("change", () => {
+    const value = String(pushReminderTime.value || "");
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+      renderPushSettings();
+      return;
+    }
+    settings.reminderTime = value;
+    saveSettings();
+    renderPushSettings();
+    showToast(t("push.saved"));
+    schedulePushPrefsSync();
+  });
+}
+if (pushTestBtn) {
+  pushTestBtn.addEventListener("click", () => {
+    sendPushTestNotification();
+  });
+}
+
 [authUsernameInput, authPasswordInput, authConfirmInput, authRecoveryInput].forEach((field) => {
   if (!field) return;
   field.addEventListener("input", () => {
@@ -6727,6 +7953,7 @@ window.addEventListener("online", () => {
   syncServerClock(true);
   flushPendingSessions();
   if (isLoggedIn()) verifyAuth();
+  if (isLoggedIn()) syncNow();
   if (appMenu && !appMenu.hidden) loadLeaderboard(boardRange, { silent: true });
 });
 window.addEventListener("offline", syncOnlineStatus);
@@ -6738,20 +7965,22 @@ if ("serviceWorker" in navigator) {
       syncOnlineStatus();
       if (isLoggedIn()) verifyAuth();
       flushPendingSessions();
+    } else if (data && data.type === "push-subscription-change") {
+      if (isLoggedIn() && settings.pushEnabled) refreshPushAfterLogin();
     }
   });
 }
 
 window.addEventListener("error", (event) => {
   if (!event || !event.message) return;
-  reportClientError(event.message, event.filename || "", event.lineno || 0);
+  reportClientError(event.message, event.filename || "", event.lineno || 0, "client");
 });
 window.addEventListener("unhandledrejection", (event) => {
   const reason = event && event.reason;
   if (!reason) return;
   const message = typeof reason === "string" ? reason : reason.message || "";
   if (!message || /abort/i.test(message)) return;
-  reportClientError(message, "promise", 0);
+  reportClientError(message, "promise", 0, "promise");
 });
 
 // ---- Events: language ----
@@ -6830,6 +8059,8 @@ function registerServiceWorker() {
       .register("./sw.js", { updateViaCache: "none" })
       .then((reg) => {
         registration = reg;
+        swRegistration = reg;
+        if (isLoggedIn() && settings.pushEnabled) refreshPushAfterLogin();
       })
       .catch(() => {});
   } catch {
@@ -6862,12 +8093,17 @@ paintGuideIcons(); // draw the small plant icons in the onboarding guide
 paintCharacterArt(); // draw Milo and Perla in the onboarding picker
 restoreTimer(); // bring back the countdown saved in localStorage (if any)
 applyLanguage(settings.lang || "en");
+if (isLoggedIn()) {
+  syncLastAt = loadSyncMeta(auth.username).lastSyncAt || 0;
+  renderSyncStatus();
+}
 // Check the saved login in the background and retry unsent focus sessions.
 verifyAuth();
 if (!isLoggedIn()) syncServerClock(true);
 flushPendingSessions();
 syncOnlineStatus();
 registerServiceWorker();
+if (isLoggedIn()) refreshPushAfterLogin();
 window.setTimeout(restoreScrollPosition, 0);
 
 // In Auto mode the theme and clock refresh by themselves (e.g. at sunset).
@@ -6888,6 +8124,7 @@ document.addEventListener("visibilitychange", () => {
   }
   refreshLiveUI();
   syncServerClock(false);
+  if (isLoggedIn()) syncNow();
 });
 window.addEventListener("pagehide", () => persistTrustedClock(true));
 

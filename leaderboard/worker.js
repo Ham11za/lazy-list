@@ -25,10 +25,27 @@
 //   GET  /admin/user?id=&sessionLimit=&sessionOffset= (Authorization: Bearer <ADMIN_KEY>) -> one user in full
 //   POST /admin/delete-user (Authorization: Bearer <ADMIN_KEY>) { id, confirmUsername } -> { ok: true }
 //   POST /admin/adjust-minutes (Authorization: Bearer <ADMIN_KEY>) { id, scope, operation, minutes, reason, resetStreak? } -> { ok: true, player }
+//   GET/POST /sync          -> per-section (tasks/settings/stats) revisioned snapshots
+//   GET  /push/key          -> { configured, publicKey }
+//   GET  /push/status | POST /push/subscribe | POST /push/unsubscribe | POST /push/test
+//   GET  /auth/passkeys | POST /auth/passkeys/delete
+//   POST /auth/passkeys/register/options | POST /auth/passkeys/register
+//   POST /auth/passkeys/login/options    | POST /auth/passkeys/login
+//   GET/POST /admin/backups -> list/create daily logical D1 snapshots, ?id= downloads one
 //
 // Admin endpoints require a Worker secret named ADMIN_KEY (at least 16
 // characters). Password hashes, salts, token hashes and raw tokens are never
 // returned by the admin API.
+//
+// Optional secrets for the 5th upgrade (add in Cloudflare -> Worker ->
+// Settings -> Variables and Secrets, then Deploy):
+//   VAPID_PUBLIC_KEY   base64url 65-byte P-256 public key  (enables Web Push)
+//   VAPID_PRIVATE_KEY  base64url 32-byte P-256 private key (keep secret)
+//   VAPID_SUBJECT      mailto:you@example.com (optional contact subject)
+//   PASSKEY_ORIGIN     https://ham11za.github.io (default; must match the site origin)
+//   PASSKEY_RP_ID      ham11za.github.io (optional; derived from the origin)
+// Add a Cron Trigger (recommended: * * * * *) so scheduled() can deliver daily
+// focus reminders, closed-tab timer push notifications and the daily D1 backup.
 // Accounts are username + password. Passwords are never stored in clear:
 // each one is hashed with PBKDF2 (random salt). Login returns a random token
 // and only the SHA-256 of that token is stored in D1. Tokens are valid for
@@ -37,9 +54,9 @@
 // a real-time budget, and the streak is counted by the Worker itself. Auth
 // endpoints are rate-limited in D1 (IPs are stored only as hashes).
 
-const WORKER_VERSION = "2.0.0";
+const WORKER_VERSION = "2.1.0";
 const LANGUAGES = ["en", "ar", "fr", "pt", "es"];
-const SCHEMA_VERSION = "4";
+const SCHEMA_VERSION = "5";
 const MAX_MINUTES = 180;
 const MAX_DAILY_MINUTES = 720; // 12 hours a day, counted in UTC days
 const TOP_LIMIT = 10;
@@ -63,6 +80,20 @@ const CLIENT_ERROR_WINDOW_MS = 60 * 60 * 1000;
 const MAX_FARM_BYTES = 12000;
 const MAX_PROFILE_BATCH = 20;
 const SUBTITLE_PLACEHOLDER = null;
+
+// Cross-device sync, push notifications, passkeys, backups and monitoring.
+const MAX_SYNC_BYTES = 320 * 1024;
+const MAX_SYNC_TASKS = 1000;
+const MAX_SYNC_TASK_BYTES = 180 * 1024;
+const MAX_SYNC_STATS_BYTES = 64 * 1024;
+const MAX_SYNC_SETTINGS_BYTES = 8 * 1024;
+const SYNC_SECTIONS = ["tasks", "settings", "stats"];
+const SYNC_RATE_LIMIT = 180; // sync batches per account
+const SYNC_RATE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_PUSH_SUBSCRIPTIONS = 5;
+const PUSH_ENDPOINT_MAX = 2048;
+const BACKUP_KEEP_DAYS = 30;
+const BACKUP_MAX_BYTES = 1500 * 1024; // keep each snapshot comfortably under D1's row limit
 
 // Simple D1-backed rate limits for the auth endpoints. The IP limits are kept
 // generous because several students can share one school or carrier IP.
@@ -409,7 +440,66 @@ const SCHEMA_STATEMENTS = [
     message TEXT NOT NULL,
     source TEXT NOT NULL DEFAULT '',
     line INTEGER NOT NULL DEFAULT 0,
-    at INTEGER NOT NULL
+    at INTEGER NOT NULL,
+    fingerprint TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'client',
+    path TEXT NOT NULL DEFAULT '',
+    hits INTEGER NOT NULL DEFAULT 1,
+    last_at INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS sync_sections (
+    user_id TEXT NOT NULL,
+    section TEXT NOT NULL,
+    data TEXT NOT NULL,
+    rev INTEGER NOT NULL DEFAULT 1,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, section)
+  )`,
+  `CREATE TABLE IF NOT EXISTS push_subscriptions (
+    endpoint_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    endpoint TEXT NOT NULL,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    lang TEXT NOT NULL DEFAULT 'en',
+    notify_finish INTEGER NOT NULL DEFAULT 1,
+    reminders INTEGER NOT NULL DEFAULT 0,
+    reminder_time INTEGER NOT NULL DEFAULT 540,
+    timezone_offset INTEGER NOT NULL DEFAULT 0,
+    last_sent_day TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS push_finish_log (
+    user_id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    sent_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, session_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS passkeys (
+    credential_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    public_key TEXT NOT NULL,
+    algorithm INTEGER NOT NULL DEFAULT -7,
+    sign_count INTEGER NOT NULL DEFAULT 0,
+    transports TEXT NOT NULL DEFAULT '[]',
+    name TEXT NOT NULL DEFAULT 'Passkey',
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS webauthn_challenges (
+    id TEXT PRIMARY KEY,
+    challenge TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    user_id TEXT NOT NULL DEFAULT '',
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS backup_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    data TEXT NOT NULL
   )`,
 ];
 
@@ -427,6 +517,13 @@ const INDEX_STATEMENTS = [
   "CREATE INDEX IF NOT EXISTS idx_sessions_created_at ON sessions (created_at)",
   "CREATE INDEX IF NOT EXISTS idx_admin_audit_at ON admin_audit (at DESC)",
   "CREATE INDEX IF NOT EXISTS idx_client_errors_at ON client_errors (at DESC)",
+  "CREATE INDEX IF NOT EXISTS idx_client_errors_fp ON client_errors (fingerprint, last_at)",
+  "CREATE INDEX IF NOT EXISTS idx_sync_sections_updated ON sync_sections (updated_at DESC)",
+  "CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions (user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_push_subscriptions_reminder ON push_subscriptions (reminders, reminder_time)",
+  "CREATE INDEX IF NOT EXISTS idx_passkeys_user ON passkeys (user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_webauthn_challenges_expires ON webauthn_challenges (expires_at)",
+  "CREATE INDEX IF NOT EXISTS idx_backup_snapshots_created ON backup_snapshots (created_at DESC)",
 ];
 
 function isDuplicateColumnError(err) {
@@ -477,6 +574,12 @@ function ensureSchema(env) {
         "ALTER TABLE auth_tokens ADD COLUMN device TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE active_focus ADD COLUMN paused_at INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE active_focus ADD COLUMN paused_total INTEGER NOT NULL DEFAULT 0",
+        // Version 5 additions: grouped error monitoring on existing databases.
+        "ALTER TABLE client_errors ADD COLUMN fingerprint TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE client_errors ADD COLUMN kind TEXT NOT NULL DEFAULT 'client'",
+        "ALTER TABLE client_errors ADD COLUMN path TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE client_errors ADD COLUMN hits INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE client_errors ADD COLUMN last_at INTEGER NOT NULL DEFAULT 0",
       ];
       for (const sql of alterStatements) {
         try {
@@ -524,6 +627,20 @@ function ensureSchema(env) {
       // are stored separately and are not touched).
       await env.DB.prepare("DELETE FROM sessions WHERE created_at < ?")
         .bind(Date.now() - SESSION_RETENTION_MS)
+        .run();
+      // Legacy error rows were only stored with "at"; give them a grouping
+      // fingerprint/last_at and a default kind so the admin monitor can show them.
+      await env.DB.prepare(
+        "UPDATE client_errors SET last_at = at WHERE last_at = 0"
+      ).run();
+      await env.DB.prepare(
+        "UPDATE client_errors SET fingerprint = 'legacy-' || id WHERE fingerprint = ''"
+      ).run();
+      await env.DB.prepare("DELETE FROM webauthn_challenges WHERE expires_at <= ?")
+        .bind(Date.now())
+        .run();
+      await env.DB.prepare("DELETE FROM push_finish_log WHERE sent_at < ?")
+        .bind(Date.now() - 7 * 24 * 60 * 60 * 1000)
         .run();
     })().catch((err) => {
       schemaReady = null; // try again on the next request
@@ -1042,6 +1159,11 @@ async function handleDeleteAccount(request, env) {
     env.DB.prepare("DELETE FROM active_focus WHERE user_id = ?").bind(auth.id),
     env.DB.prepare("DELETE FROM intro_seen WHERE user_id = ?").bind(auth.id),
     env.DB.prepare("DELETE FROM farm_backups WHERE user_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM sync_sections WHERE user_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM push_finish_log WHERE user_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM passkeys WHERE user_id = ?").bind(auth.id),
+    env.DB.prepare("DELETE FROM webauthn_challenges WHERE user_id = ?").bind(auth.id),
     env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`login:user:${user.username_lower}`),
     env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(confirmKey),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(auth.id),
@@ -1631,6 +1753,11 @@ async function handleAdminDeleteUser(request, env) {
     env.DB.prepare("DELETE FROM active_focus WHERE user_id = ?").bind(id),
     env.DB.prepare("DELETE FROM intro_seen WHERE user_id = ?").bind(id),
     env.DB.prepare("DELETE FROM farm_backups WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM sync_sections WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM push_finish_log WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM passkeys WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM webauthn_challenges WHERE user_id = ?").bind(id),
     env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`login:user:${user.username_lower}`),
     env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(`confirm:user:${id}`),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),
@@ -1823,7 +1950,8 @@ async function handleAdminAudit(request, url, env) {
     at: Number(row.at) || 0,
   }));
   const errorRows = await env.DB.prepare(
-    "SELECT id, message, source, line, at FROM client_errors ORDER BY at DESC, id DESC LIMIT ?"
+    `SELECT id, message, source, line, at, kind, path, hits, last_at
+       FROM client_errors ORDER BY last_at DESC, id DESC LIMIT ?`
   )
     .bind(limit)
     .all();
@@ -1833,8 +1961,25 @@ async function handleAdminAudit(request, url, env) {
     source: String(row.source || "").slice(0, 160),
     line: Number(row.line) || 0,
     at: Number(row.at) || 0,
+    kind: row.kind || "client",
+    path: row.path || "",
+    hits: Number(row.hits) || 1,
+    lastAt: Number(row.last_at) || Number(row.at) || 0,
   }));
-  return json({ ok: true, items, errors, serverTime: Date.now() });
+  const since = Date.now() - 24 * 60 * 60 * 1000;
+  const summaryRow = await env.DB.prepare(
+    `SELECT COUNT(*) AS groups, COALESCE(SUM(hits), 0) AS hits, MAX(last_at) AS latest
+       FROM client_errors WHERE last_at >= ?`
+  )
+    .bind(since)
+    .first();
+  const errorSummary = {
+    groups: Number(summaryRow && summaryRow.groups) || 0,
+    hits: Number(summaryRow && summaryRow.hits) || 0,
+    latestAt: Number(summaryRow && summaryRow.latest) || 0,
+    windowHours: 24,
+  };
+  return json({ ok: true, items, errors, errorSummary, serverTime: Date.now() });
 }
 
 async function handleClientError(request, env) {
@@ -1846,17 +1991,15 @@ async function handleClientError(request, env) {
     CLIENT_ERROR_WINDOW_MS
   );
   if (limit.limited) return rateLimitJson(limit.retryAfter);
-  const body = await readJson(request);
+  const body = await readJson(request, 4096);
   if (!body) return errorJson(400, "bad_json");
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 300) : "";
   if (!message) return errorJson(422, "bad_message");
   const source = typeof body.source === "string" ? body.source.trim().slice(0, 160) : "";
   const line = Math.max(0, Math.min(1000000, Math.round(Number(body.line)) || 0));
-  await env.DB.prepare(
-    "INSERT INTO client_errors (message, source, line, at) VALUES (?, ?, ?, ?)"
-  )
-    .bind(message, source, line, Date.now())
-    .run();
+  const kind = ["client", "promise", "server"].includes(body.kind) ? body.kind : "client";
+  const path = typeof body.path === "string" ? body.path.slice(0, 160) : "";
+  await recordErrorEvent(env, { kind, message, source, line, path });
   return json({ ok: true, serverTime: Date.now() });
 }
 
@@ -2123,6 +2266,1619 @@ async function handleFarm(request, env) {
   return json({ ok: true, updatedAt: now, serverTime: now });
 }
 
+// ===== Cross-device sync (tasks, settings, stats) =====
+// Each section is stored independently with a small revision counter. The
+// client sends the revision it last agreed on; a stale revision gets a 409-style
+// conflict result with the current server copy so the client can merge without
+// overwriting progress made on another device.
+
+function defaultSyncSection() {
+  return { data: null, rev: 0, updatedAt: 0 };
+}
+
+function parseStoredJson(text, fallback = null) {
+  if (typeof text !== "string" || !text) return fallback;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
+  }
+}
+
+function cleanSyncTask(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const id = typeof raw.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(raw.id) ? raw.id : "";
+  const text = typeof raw.text === "string" ? raw.text.trim() : "";
+  if (!id || !text || text.length > 120) return null;
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const due = typeof raw.due === "string" && datePattern.test(raw.due) ? raw.due : null;
+  const created = typeof raw.created === "string" && datePattern.test(raw.created) ? raw.created : null;
+  if (!created) return null;
+  return { id, text, done: raw.done === true, due, created };
+}
+
+function cleanSyncTasks(raw) {
+  if (!Array.isArray(raw) || raw.length > MAX_SYNC_TASKS) return null;
+  const seen = new Set();
+  const out = [];
+  for (const item of raw) {
+    const task = cleanSyncTask(item);
+    if (!task || seen.has(task.id)) continue;
+    seen.add(task.id);
+    out.push(task);
+  }
+  const text = JSON.stringify(out);
+  if (text.length > MAX_SYNC_TASK_BYTES) return null;
+  return out;
+}
+
+function cleanSyncStats(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const bound = (value, max) => Math.min(max, Math.max(0, Math.round(Number(value) || 0)));
+  const out = {
+    daily: {},
+    totalMinutes: bound(raw.totalMinutes, 10000000),
+    sessions: bound(raw.sessions, 1000000),
+    harvests: bound(raw.harvests, 1000000),
+    watered: bound(raw.watered, 1000000),
+    tasksDone: bound(raw.tasksDone, 1000000),
+    achievements: [],
+  };
+  if (raw.daily && typeof raw.daily === "object" && !Array.isArray(raw.daily)) {
+    for (const key of Object.keys(raw.daily).slice(0, 800)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      out.daily[key] = bound(raw.daily[key], 100000);
+    }
+  }
+  if (Array.isArray(raw.achievements)) {
+    const ids = [];
+    for (const id of raw.achievements.slice(0, 200)) {
+      if (typeof id === "string" && id.length > 0 && id.length <= 64 && !ids.includes(id)) ids.push(id);
+    }
+    out.achievements = ids;
+  }
+  if (JSON.stringify(out).length > MAX_SYNC_STATS_BYTES) return null;
+  return out;
+}
+
+function cleanSyncSettings(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const out = {};
+  if (["auto", "day", "night", "sepia", "rose"].includes(raw.themeMode)) out.themeMode = raw.themeMode;
+  if (["violet", "forest", "ocean", "sunset"].includes(raw.accent)) out.accent = raw.accent;
+  if (raw.focus !== undefined) {
+    const focus = Math.round(Number(raw.focus));
+    if (!Number.isFinite(focus) || focus < 1 || focus > 180) return null;
+    out.focus = focus;
+  }
+  if (raw.break !== undefined) {
+    const brk = Math.round(Number(raw.break));
+    if (!Number.isFinite(brk) || brk < 1 || brk > 180) return null;
+    out.break = brk;
+  }
+  if (raw.skipIntro !== undefined) out.skipIntro = raw.skipIntro === true;
+  if (raw.cacheIntro !== undefined) out.cacheIntro = raw.cacheIntro === true;
+  if (JSON.stringify(out).length > MAX_SYNC_SETTINGS_BYTES) return null;
+  return out;
+}
+
+function cleanSyncSection(section, raw) {
+  if (section === "tasks") return cleanSyncTasks(raw);
+  if (section === "stats") return cleanSyncStats(raw);
+  if (section === "settings") return cleanSyncSettings(raw);
+  return null;
+}
+
+async function handleSync(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare(
+      "SELECT section, data, rev, updated_at FROM sync_sections WHERE user_id = ?"
+    )
+      .bind(auth.id)
+      .all();
+    const sections = {
+      tasks: defaultSyncSection(),
+      settings: defaultSyncSection(),
+      stats: defaultSyncSection(),
+    };
+    for (const row of (rows && rows.results) || []) {
+      if (!SYNC_SECTIONS.includes(row.section)) continue;
+      const data = parseStoredJson(row.data, null);
+      if (data === null) continue;
+      sections[row.section] = {
+        data,
+        rev: Number(row.rev) || 0,
+        updatedAt: Number(row.updated_at) || 0,
+      };
+    }
+    return json({ ok: true, sections, serverTime: Date.now() });
+  }
+
+  const limit = await hitRateLimit(
+    env,
+    `sync:user:${auth.id}`,
+    SYNC_RATE_LIMIT,
+    SYNC_RATE_WINDOW_MS
+  );
+  if (limit.limited) return rateLimitJson(limit.retryAfter);
+  const body = await readJson(request, MAX_SYNC_BYTES);
+  if (!body || !body.sections || typeof body.sections !== "object" || Array.isArray(body.sections)) {
+    return errorJson(400, "bad_json");
+  }
+  const incoming = {};
+  for (const section of SYNC_SECTIONS) {
+    if (!Object.prototype.hasOwnProperty.call(body.sections, section)) continue;
+    const entry = body.sections[section];
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return errorJson(422, "bad_sync");
+    const baseRev = Math.max(0, Math.round(Number(entry.baseRev) || 0));
+    const data = cleanSyncSection(section, entry.data);
+    if (data === null) return errorJson(422, "bad_sync");
+    incoming[section] = { baseRev, data };
+  }
+  if (Object.keys(incoming).length === 0) return json({ ok: true, results: {}, serverTime: Date.now() });
+
+  await touchUser(env, auth, request);
+  const now = Date.now();
+  const results = {};
+  for (const section of Object.keys(incoming)) {
+    const { baseRev, data } = incoming[section];
+    const text = JSON.stringify(data);
+    const existing = await env.DB.prepare(
+      "SELECT data, rev, updated_at FROM sync_sections WHERE user_id = ? AND section = ?"
+    )
+      .bind(auth.id, section)
+      .first();
+    const current = existing
+      ? {
+          data: parseStoredJson(existing.data, null),
+          rev: Number(existing.rev) || 0,
+          updatedAt: Number(existing.updated_at) || 0,
+        }
+      : defaultSyncSection();
+
+    if (baseRev === current.rev) {
+      const nextRev = current.rev + 1;
+      let changed = 0;
+      if (existing) {
+        const write = await env.DB.prepare(
+          "UPDATE sync_sections SET data = ?, rev = ?, updated_at = ? WHERE user_id = ? AND section = ? AND rev = ?"
+        )
+          .bind(text, nextRev, now, auth.id, section, current.rev)
+          .run();
+        changed = Number(write && write.meta && write.meta.changes) || 0;
+      } else {
+        const write = await env.DB.prepare(
+          "INSERT OR IGNORE INTO sync_sections (user_id, section, data, rev, updated_at) VALUES (?, ?, ?, ?, ?)"
+        )
+          .bind(auth.id, section, text, 1, now)
+          .run();
+        changed = Number(write && write.meta && write.meta.changes) || 0;
+      }
+      if (changed > 0) {
+        results[section] = {
+          status: "accepted",
+          rev: existing ? nextRev : 1,
+          updatedAt: now,
+          data,
+        };
+        continue;
+      }
+      // Another request won the race between our read and write. Read again
+      // and return the newer copy as a conflict so the client can merge.
+      const raced = await env.DB.prepare(
+        "SELECT data, rev, updated_at FROM sync_sections WHERE user_id = ? AND section = ?"
+      )
+        .bind(auth.id, section)
+        .first();
+      const racedCurrent = raced
+        ? {
+            data: parseStoredJson(raced.data, null),
+            rev: Number(raced.rev) || 0,
+            updatedAt: Number(raced.updated_at) || 0,
+          }
+        : defaultSyncSection();
+      results[section] = { status: "conflict", ...racedCurrent };
+    } else {
+      results[section] = { status: "conflict", ...current };
+    }
+  }
+  return json({ ok: true, results, serverTime: now });
+}
+
+// ===== Push notifications + focus reminders =====
+// Real Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID). Configure these Worker
+// secrets, then add a Cron Trigger (* * * * * is recommended):
+//   VAPID_PUBLIC_KEY   base64url uncompressed P-256 public key (65 bytes, starts with 0x04)
+//   VAPID_PRIVATE_KEY  base64url P-256 private scalar (32 bytes)
+//   VAPID_SUBJECT      optional mailto: or https: contact for the VAPID token
+// Without the keys, every push endpoint reports "not configured" and the app
+// falls back to normal in-page timer notifications.
+
+const PUSH_LANGS = ["en", "ar", "fr", "pt", "es"];
+const PUSH_MESSAGES = {
+  finish: {
+    en: ["Focus finished", "Time for a short break."],
+    ar: ["انتهى التركيز", "حان وقت استراحة قصيرة."],
+    fr: ["Concentration terminée", "C'est l'heure d'une petite pause."],
+    pt: ["Foco concluído", "Hora de uma pausa curta."],
+    es: ["Enfoque terminado", "Es hora de un descanso corto."],
+  },
+  reminder: {
+    en: ["Time to focus", "Your focus reminder is due. Start a short session now."],
+    ar: ["حان وقت التركيز", "حان موعد تذكير التركيز. ابدأ جلسة قصيرة الآن."],
+    fr: ["C'est l'heure de se concentrer", "Votre rappel de concentration est arrivé. Commencez une courte session."],
+    pt: ["Hora de focar", "Seu lembrete de foco chegou. Comece uma sessão curta agora."],
+    es: ["Hora de concentrarse", "Llegó tu recordatorio de enfoque. Empieza una sesión corta ahora."],
+  },
+  test: {
+    en: ["Lazy List notifications are on", "You'll receive focus reminders and timer alerts here."],
+    ar: ["إشعارات Lazy List مفعّلة", "ستصلك هنا تذكيرات التركيز وتنبيهات المؤقت."],
+    fr: ["Les notifications Lazy List sont activées", "Vous recevrez ici les rappels de concentration et les alertes du minuteur."],
+    pt: ["As notificações do Lazy List estão ativas", "Você receberá aqui lembretes de foco e alertas do temporizador."],
+    es: ["Las notificaciones de Lazy List están activas", "Recibirás aquí recordatorios de enfoque y avisos del temporizador."],
+  },
+};
+
+function pushMessage(lang, kind) {
+  const safeLang = PUSH_LANGS.includes(lang) ? lang : "en";
+  const pair = (PUSH_MESSAGES[kind] && PUSH_MESSAGES[kind][safeLang]) || PUSH_MESSAGES[kind].en;
+  return { title: pair[0], body: pair[1] };
+}
+
+function blobToBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBytes(value) {
+  const input = String(value || "").trim();
+  if (!input || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(input)) throw new Error("bad base64url");
+  let text = input.replace(/-/g, "+").replace(/_/g, "/");
+  while (text.length % 4) text += "=";
+  const binary = atob(text);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+function concatBytes(...parts) {
+  let length = 0;
+  for (const part of parts) length += part.length;
+  const out = new Uint8Array(length);
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+}
+
+async function sha256Bytes(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return new Uint8Array(digest);
+}
+
+async function hkdfBytes(ikm, salt, info, length) {
+  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "HKDF", hash: "SHA-256", salt, info },
+    key,
+    length * 8
+  );
+  return new Uint8Array(bits);
+}
+
+function isValidPushEndpoint(endpoint) {
+  if (typeof endpoint !== "string" || endpoint.length < 12 || endpoint.length > PUSH_ENDPOINT_MAX) {
+    return false;
+  }
+  let url;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:") return false;
+  const host = url.hostname.toLowerCase();
+  return (
+    host === "fcm.googleapis.com" ||
+    host.endsWith(".push.services.mozilla.com") ||
+    host.endsWith(".notify.windows.com") ||
+    host.endsWith(".push.apple.com") ||
+    host === "web.push.apple.com"
+  );
+}
+
+function getVapidConfig(env) {
+  const publicKey = typeof env.VAPID_PUBLIC_KEY === "string" ? env.VAPID_PUBLIC_KEY.trim() : "";
+  const privateKey = typeof env.VAPID_PRIVATE_KEY === "string" ? env.VAPID_PRIVATE_KEY.trim() : "";
+  if (!publicKey || !privateKey) return null;
+  try {
+    const publicBytes = base64UrlToBytes(publicKey);
+    const privateBytes = base64UrlToBytes(privateKey);
+    if (publicBytes.length !== 65 || publicBytes[0] !== 4 || privateBytes.length !== 32) return null;
+    return {
+      publicKey,
+      publicBytes,
+      privateBytes,
+      subject:
+        typeof env.VAPID_SUBJECT === "string" && env.VAPID_SUBJECT.trim()
+          ? env.VAPID_SUBJECT.trim().slice(0, 200)
+          : "mailto:lazy-list@example.com",
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function vapidAuthorization(env, endpoint) {
+  const vapid = getVapidConfig(env);
+  if (!vapid) return null;
+  const audience = new URL(endpoint).origin;
+  const jwk = {
+    kty: "EC",
+    crv: "P-256",
+    x: blobToBase64Url(vapid.publicBytes.slice(1, 33)),
+    y: blobToBase64Url(vapid.publicBytes.slice(33, 65)),
+    d: blobToBase64Url(vapid.privateBytes),
+    ext: true,
+  };
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  const nowSec = Math.floor(Date.now() / 1000);
+  const header = blobToBase64Url(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const payload = blobToBase64Url(
+    new TextEncoder().encode(
+      JSON.stringify({ aud: audience, exp: nowSec + 12 * 60 * 60, sub: vapid.subject })
+    )
+  );
+  const unsigned = `${header}.${payload}`;
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    new TextEncoder().encode(unsigned)
+  );
+  return `vapid t=${unsigned}.${blobToBase64Url(new Uint8Array(signature))}, k=${vapid.publicKey}`;
+}
+
+async function encryptPushBody(subscription, plaintextText) {
+  const uaPublic = base64UrlToBytes(subscription.p256dh);
+  const authSecret = base64UrlToBytes(subscription.auth);
+  if (uaPublic.length !== 65 || uaPublic[0] !== 4 || authSecret.length !== 16) {
+    throw new Error("bad subscription keys");
+  }
+  const ephemeral = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"]
+  );
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", ephemeral.publicKey));
+  const uaKey = await crypto.subtle.importKey(
+    "raw",
+    uaPublic,
+    { name: "ECDH", namedCurve: "P-256" },
+    false,
+    []
+  );
+  const shared = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, ephemeral.privateKey, 256)
+  );
+  const keyInfo = concatBytes(new TextEncoder().encode("WebPush: info\0"), uaPublic, asPublic);
+  const ikm = await hkdfBytes(shared, authSecret, keyInfo, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdfBytes(
+    ikm,
+    salt,
+    new TextEncoder().encode("Content-Encoding: aes128gcm\0"),
+    16
+  );
+  const nonce = await hkdfBytes(
+    ikm,
+    salt,
+    new TextEncoder().encode("Content-Encoding: nonce\0"),
+    12
+  );
+  const data = concatBytes(new TextEncoder().encode(plaintextText), new Uint8Array([2]));
+  const aesKey = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, aesKey, data)
+  );
+  const header = new Uint8Array(16 + 4 + 1 + 65);
+  header.set(salt, 0);
+  new DataView(header.buffer).setUint32(16, 4096, false);
+  header[20] = 65;
+  header.set(asPublic, 21);
+  return concatBytes(header, ciphertext);
+}
+
+async function sendPushNotification(env, subscription, payload) {
+  const authorization = await vapidAuthorization(env, subscription.endpoint);
+  if (!authorization) return { ok: false, error: "push_not_configured" };
+  let body;
+  try {
+    body = await encryptPushBody(subscription, JSON.stringify(payload));
+  } catch (err) {
+    return { ok: false, error: "encrypt_failed" };
+  }
+  try {
+    const response = await fetch(subscription.endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: authorization,
+        "Content-Encoding": "aes128gcm",
+        "Content-Type": "application/octet-stream",
+        TTL: payload.kind === "finish" ? "300" : "600",
+        Urgency: "high",
+      },
+      body,
+    });
+    if (response.status === 404 || response.status === 410) {
+      return { ok: false, remove: true, status: response.status };
+    }
+    return { ok: response.ok, status: response.status };
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
+function pushSubscriptionView(row) {
+  return {
+    id: row.endpoint_hash,
+    notifyFinish: Number(row.notify_finish) === 1,
+    reminders: Number(row.reminders) === 1,
+    reminderTime: `${String(Math.floor((Number(row.reminder_time) || 0) / 60)).padStart(2, "0")}:${String((Number(row.reminder_time) || 0) % 60).padStart(2, "0")}`,
+    timezoneOffset: Number(row.timezone_offset) || 0,
+    lang: PUSH_LANGS.includes(row.lang) ? row.lang : "en",
+    updatedAt: Number(row.updated_at) || 0,
+  };
+}
+
+function handlePushKey(env) {
+  const vapid = getVapidConfig(env);
+  return json({
+    ok: true,
+    configured: Boolean(vapid),
+    publicKey: vapid ? vapid.publicKey : "",
+    serverTime: Date.now(),
+  });
+}
+
+async function handlePushStatus(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const rows = await env.DB.prepare(
+    "SELECT * FROM push_subscriptions WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?"
+  )
+    .bind(auth.id, MAX_PUSH_SUBSCRIPTIONS)
+    .all();
+  return json({
+    ok: true,
+    configured: Boolean(getVapidConfig(env)),
+    subscriptions: ((rows && rows.results) || []).map(pushSubscriptionView),
+    serverTime: Date.now(),
+  });
+}
+
+async function handlePushSubscribe(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const body = await readJson(request, 8192);
+  if (!body) return errorJson(400, "bad_json");
+  const subscription = body.subscription;
+  if (!subscription || typeof subscription !== "object") return errorJson(422, "bad_subscription");
+  const endpoint = typeof subscription.endpoint === "string" ? subscription.endpoint.trim() : "";
+  if (!isValidPushEndpoint(endpoint)) return errorJson(422, "bad_subscription");
+  const keys = subscription.keys && typeof subscription.keys === "object" ? subscription.keys : {};
+  const p256dh = typeof keys.p256dh === "string" ? keys.p256dh.trim() : "";
+  const authSecret = typeof keys.auth === "string" ? keys.auth.trim() : "";
+  try {
+    const pub = base64UrlToBytes(p256dh);
+    const authBytes = base64UrlToBytes(authSecret);
+    if (pub.length !== 65 || pub[0] !== 4 || authBytes.length !== 16) throw new Error("bad keys");
+  } catch {
+    return errorJson(422, "bad_subscription");
+  }
+  const limit = await hitRateLimit(env, `push:user:${auth.id}`, 60, 10 * 60 * 1000);
+  if (limit.limited) return rateLimitJson(limit.retryAfter);
+  const lang = PUSH_LANGS.includes(body.lang) ? body.lang : "en";
+  const reminderTimeMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(body.reminderTime || ""));
+  const reminderTime = reminderTimeMatch ? Number(reminderTimeMatch[1]) * 60 + Number(reminderTimeMatch[2]) : 9 * 60;
+  const timezoneOffset = clampInt(body.timezoneOffset, 0, -840, 840);
+  const reminders = body.reminders === true ? 1 : 0;
+  const notifyFinish = body.notifyFinish === false ? 0 : 1;
+  const endpointHash = await sha256Hex(endpoint);
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO push_subscriptions
+       (endpoint_hash, user_id, endpoint, p256dh, auth, lang, notify_finish, reminders, reminder_time, timezone_offset, last_sent_day, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?)
+     ON CONFLICT(endpoint_hash) DO UPDATE SET
+       user_id = excluded.user_id, endpoint = excluded.endpoint, p256dh = excluded.p256dh,
+       auth = excluded.auth, lang = excluded.lang, notify_finish = excluded.notify_finish,
+       reminders = excluded.reminders, reminder_time = excluded.reminder_time,
+       timezone_offset = excluded.timezone_offset, updated_at = excluded.updated_at`
+  )
+    .bind(
+      endpointHash,
+      auth.id,
+      endpoint,
+      p256dh,
+      authSecret,
+      lang,
+      notifyFinish,
+      reminders,
+      reminderTime,
+      timezoneOffset,
+      now,
+      now
+    )
+    .run();
+  await env.DB.prepare(
+    `DELETE FROM push_subscriptions
+      WHERE user_id = ?
+        AND endpoint_hash NOT IN (
+          SELECT endpoint_hash FROM push_subscriptions
+           WHERE user_id = ? ORDER BY updated_at DESC, endpoint_hash DESC LIMIT ?
+        )`
+  )
+    .bind(auth.id, auth.id, MAX_PUSH_SUBSCRIPTIONS)
+    .run();
+  const row = await env.DB.prepare("SELECT * FROM push_subscriptions WHERE endpoint_hash = ?")
+    .bind(endpointHash)
+    .first();
+  return json({ ok: true, subscription: pushSubscriptionView(row), serverTime: now });
+}
+
+async function handlePushUnsubscribe(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const body = (await readJson(request, 4096)) || {};
+  let result;
+  if (typeof body.endpoint === "string" && body.endpoint.trim()) {
+    const endpointHash = await sha256Hex(body.endpoint.trim());
+    result = await env.DB.prepare(
+      "DELETE FROM push_subscriptions WHERE endpoint_hash = ? AND user_id = ?"
+    )
+      .bind(endpointHash, auth.id)
+      .run();
+  } else {
+    result = await env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?")
+      .bind(auth.id)
+      .run();
+  }
+  return json({
+    ok: true,
+    removed: Number(result && result.meta && result.meta.changes) || 0,
+    serverTime: Date.now(),
+  });
+}
+
+async function handlePushTest(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  if (!getVapidConfig(env)) return errorJson(503, "push_not_configured");
+  const limit = await hitRateLimit(env, `push-test:user:${auth.id}`, 5, 10 * 60 * 1000);
+  if (limit.limited) return rateLimitJson(limit.retryAfter);
+  const rows = await env.DB.prepare(
+    "SELECT * FROM push_subscriptions WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?"
+  )
+    .bind(auth.id, MAX_PUSH_SUBSCRIPTIONS)
+    .all();
+  const subscriptions = (rows && rows.results) || [];
+  if (subscriptions.length === 0) return errorJson(422, "no_push_subscription");
+  let sent = 0;
+  let failed = 0;
+  for (const sub of subscriptions) {
+    const text = pushMessage(sub.lang, "test");
+    const result = await sendPushNotification(env, sub, {
+      kind: "test",
+      title: text.title,
+      body: text.body,
+      tag: "lazy-list-test",
+      lang: sub.lang,
+    });
+    if (result.ok) sent += 1;
+    else {
+      failed += 1;
+      if (result.remove) {
+        await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint_hash = ?")
+          .bind(sub.endpoint_hash)
+          .run();
+      }
+    }
+  }
+  return json({ ok: true, sent, failed, serverTime: Date.now() });
+}
+
+// Returns the push subscriptions that already exist for a user, used by the
+// cron handler and by test notifications.
+async function sendScheduledReminders(env, now) {
+  const rows = await env.DB.prepare(
+    "SELECT * FROM push_subscriptions WHERE reminders = 1 ORDER BY updated_at ASC LIMIT 500"
+  ).all();
+  const subscriptions = (rows && rows.results) || [];
+  let sent = 0;
+  let removed = 0;
+  for (const sub of subscriptions) {
+    const offset = Number(sub.timezone_offset) || 0;
+    const local = new Date(now - offset * 60 * 1000);
+    const dayKey = local.toISOString().slice(0, 10);
+    if (sub.last_sent_day === dayKey) continue;
+    const localMinutes = local.getUTCHours() * 60 + local.getUTCMinutes();
+    const diff = (localMinutes - (Number(sub.reminder_time) || 0) + 1440) % 1440;
+    if (diff > 4) continue;
+    // Don't interrupt a focus session that is already running.
+    const active = await getActiveFocusRaw(env, sub.user_id);
+    if (active && active.pausedAt === 0) continue;
+    const text = pushMessage(sub.lang, "reminder");
+    const result = await sendPushNotification(env, sub, {
+      kind: "reminder",
+      title: text.title,
+      body: text.body,
+      tag: "lazy-list-reminder",
+      lang: PUSH_LANGS.includes(sub.lang) ? sub.lang : "en",
+    });
+    // Mark the local day after the attempt so a temporarily unavailable push
+    // service doesn't cause endless retries in the same minute.
+    await env.DB.prepare("UPDATE push_subscriptions SET last_sent_day = ? WHERE endpoint_hash = ?")
+      .bind(dayKey, sub.endpoint_hash)
+      .run();
+    if (result.ok) sent += 1;
+    if (result.remove) {
+      removed += 1;
+      await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint_hash = ?")
+        .bind(sub.endpoint_hash)
+        .run();
+    }
+  }
+  return { sent, removed };
+}
+
+async function sendFinishedFocusPushes(env, now) {
+  // A focus session that has reached its end time while its tab was closed is
+  // announced once. Only sessions ending within the last 15 minutes qualify,
+  // so stale locks never generate old notifications.
+  const rows = await env.DB.prepare(
+    `SELECT af.user_id AS user_id, af.session_id AS session_id, p.*
+       FROM active_focus af
+       JOIN push_subscriptions p ON p.user_id = af.user_id AND p.notify_finish = 1
+      WHERE af.paused_at = 0
+        AND af.started_at + af.minutes * 60000 <= ?
+        AND af.started_at + af.minutes * 60000 > ?
+      ORDER BY af.started_at ASC
+      LIMIT 500`
+  )
+    .bind(now, now - 15 * 60 * 1000)
+    .all();
+  const groups = new Map();
+  for (const row of (rows && rows.results) || []) {
+    const key = `${row.user_id}|${row.session_id}`;
+    if (!groups.has(key)) groups.set(key, { userId: row.user_id, sessionId: row.session_id, subs: [] });
+    groups.get(key).subs.push(row);
+  }
+  let sent = 0;
+  let removed = 0;
+  for (const group of groups.values()) {
+    const claim = await env.DB.prepare(
+      "INSERT OR IGNORE INTO push_finish_log (user_id, session_id, sent_at) VALUES (?, ?, ?)"
+    )
+      .bind(group.userId, group.sessionId, now)
+      .run();
+    if (!Number(claim && claim.meta && claim.meta.changes)) continue;
+    for (const sub of group.subs) {
+      const text = pushMessage(sub.lang, "finish");
+      const result = await sendPushNotification(env, sub, {
+        kind: "finish",
+        title: text.title,
+        body: text.body,
+        tag: "lazy-list-timer",
+        lang: PUSH_LANGS.includes(sub.lang) ? sub.lang : "en",
+      });
+      if (result.ok) sent += 1;
+      if (result.remove) {
+        removed += 1;
+        await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint_hash = ?")
+          .bind(sub.endpoint_hash)
+          .run();
+      }
+    }
+  }
+  return { sent, removed };
+}
+
+// ===== Periodic D1 backups =====
+// A compact logical snapshot of the user-facing tables is stored in
+// backup_snapshots. The cron handler creates at most one daily snapshot; the
+// admin panel can also create/download one. Auth tokens, rate limits and
+// short-lived WebAuthn challenges are deliberately not included.
+
+async function createBackupSnapshot(env, kind, now = Date.now()) {
+  const tables = {};
+  const queries = [
+    ["users", "SELECT id, username, username_lower, salt, password_hash, created_at, country, recovery_hash, last_seen_at FROM users ORDER BY created_at ASC"],
+    ["players", "SELECT * FROM players ORDER BY id ASC"],
+    ["farm_backups", "SELECT * FROM farm_backups ORDER BY user_id ASC"],
+    ["sync_sections", "SELECT * FROM sync_sections ORDER BY user_id ASC, section ASC"],
+    ["intro_seen", "SELECT * FROM intro_seen ORDER BY user_id ASC"],
+    ["passkeys", "SELECT * FROM passkeys ORDER BY credential_id ASC"],
+  ];
+  for (const [name, sql] of queries) {
+    const result = await env.DB.prepare(sql).all();
+    tables[name] = (result && result.results) || [];
+  }
+  const payload = {
+    format: "lazy-list-d1-backup",
+    version: 1,
+    workerVersion: WORKER_VERSION,
+    schema: SCHEMA_VERSION,
+    createdAt: now,
+    tables,
+  };
+  const text = JSON.stringify(payload);
+  const size = new TextEncoder().encode(text).length;
+  if (size > BACKUP_MAX_BYTES) {
+    const err = new Error("backup_too_large");
+    err.code = "backup_too_large";
+    throw err;
+  }
+  const inserted = await env.DB.prepare(
+    "INSERT INTO backup_snapshots (kind, created_at, size, data) VALUES (?, ?, ?, ?)"
+  )
+    .bind(kind, now, size, text)
+    .run();
+  const id = Number(inserted && inserted.meta && inserted.meta.last_row_id) || 0;
+  // Keep 30 days of snapshots and never more than 45 rows total.
+  await env.DB.prepare("DELETE FROM backup_snapshots WHERE created_at < ?")
+    .bind(now - BACKUP_KEEP_DAYS * 24 * 60 * 60 * 1000)
+    .run();
+  await env.DB.prepare(
+    "DELETE FROM backup_snapshots WHERE id NOT IN (SELECT id FROM backup_snapshots ORDER BY created_at DESC, id DESC LIMIT 45)"
+  ).run();
+  return { id, kind, createdAt: now, size };
+}
+
+async function maybeCreateDailyBackup(env, now) {
+  const startOfDay = Math.floor(now / (24 * 60 * 60 * 1000)) * 24 * 60 * 60 * 1000;
+  const existing = await env.DB.prepare(
+    "SELECT id FROM backup_snapshots WHERE kind = 'daily' AND created_at >= ? LIMIT 1"
+  )
+    .bind(startOfDay)
+    .first();
+  if (existing) return null;
+  return createBackupSnapshot(env, "daily", now);
+}
+
+function backupSummary(row) {
+  return {
+    id: Number(row.id) || 0,
+    kind: row.kind || "manual",
+    createdAt: Number(row.created_at) || 0,
+    size: Number(row.size) || 0,
+  };
+}
+
+async function handleAdminBackups(request, url, env) {
+  const gate = await requireAdmin(request, env);
+  if (gate.error) return gate.error;
+  if (request.method === "POST") {
+    const body = (await readJson(request)) || {};
+    let kind = body.kind === "daily" ? "daily" : "manual";
+    try {
+      const meta = await createBackupSnapshot(env, kind, Date.now());
+      await recordAudit(
+        env,
+        "backup_create",
+        "",
+        kind,
+        JSON.stringify({ id: meta.id, size: meta.size })
+      );
+      return json({ ok: true, backup: meta, serverTime: Date.now() });
+    } catch (err) {
+      if (err && err.code === "backup_too_large") return errorJson(422, "backup_too_large");
+      throw err;
+    }
+  }
+  const id = clampInt(url.searchParams.get("id"), 0, 0, 1000000000);
+  if (id > 0) {
+    const row = await env.DB.prepare(
+      "SELECT id, kind, created_at, size, data FROM backup_snapshots WHERE id = ?"
+    )
+      .bind(id)
+      .first();
+    if (!row) return errorJson(404, "backup_not_found");
+    const data = parseStoredJson(row.data, null);
+    if (!data) return errorJson(500, "backup_corrupt");
+    return json({
+      ok: true,
+      backup: { ...backupSummary(row), data },
+      serverTime: Date.now(),
+    });
+  }
+  const rows = await env.DB.prepare(
+    "SELECT id, kind, created_at, size FROM backup_snapshots ORDER BY created_at DESC, id DESC LIMIT 30"
+  ).all();
+  return json({
+    ok: true,
+    backups: ((rows && rows.results) || []).map(backupSummary),
+    retentionDays: BACKUP_KEEP_DAYS,
+    serverTime: Date.now(),
+  });
+}
+
+// ===== Passkeys (WebAuthn) =====
+// Registration verifies the "none" attestation, stores the credential public
+// key as a JWK, and login verifies the signed challenge. Password login stays
+// available as the fallback, and one account can register several passkeys.
+
+const DEFAULT_PASSKEY_ORIGIN = "https://ham11za.github.io";
+const PASSKEY_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+const MAX_PASSKEYS_PER_USER = 10;
+const PASSKEY_RP_NAME = "Lazy List";
+const PASSKEY_ALGS = [-7, -35, -257];
+const WEBAUTHN_FLAG_UP = 0x01;
+const WEBAUTHN_FLAG_UV = 0x04;
+const WEBAUTHN_FLAG_AT = 0x40;
+
+function passkeyConfig(env) {
+  let origin =
+    typeof env.PASSKEY_ORIGIN === "string" && env.PASSKEY_ORIGIN.trim()
+      ? env.PASSKEY_ORIGIN.trim().replace(/\/+$/, "")
+      : DEFAULT_PASSKEY_ORIGIN;
+  let rpId =
+    typeof env.PASSKEY_RP_ID === "string" && env.PASSKEY_RP_ID.trim()
+      ? env.PASSKEY_RP_ID.trim()
+      : "";
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      origin = DEFAULT_PASSKEY_ORIGIN;
+    }
+    if (!rpId) rpId = new URL(origin).hostname;
+  } catch {
+    origin = DEFAULT_PASSKEY_ORIGIN;
+    rpId = "ham11za.github.io";
+  }
+  return { origin, rpId, rpName: PASSKEY_RP_NAME };
+}
+
+function passkeySummary(row) {
+  let transports = [];
+  try {
+    const parsed = JSON.parse(row.transports || "[]");
+    if (Array.isArray(parsed)) transports = parsed.filter((t) => typeof t === "string").slice(0, 4);
+  } catch {
+    transports = [];
+  }
+  return {
+    id: row.credential_id,
+    name: row.name || "Passkey",
+    transports,
+    createdAt: Number(row.created_at) || 0,
+    lastUsedAt: Number(row.last_used_at) || 0,
+  };
+}
+
+function parseClientData(value) {
+  try {
+    const raw = base64UrlToBytes(value);
+    const parsed = JSON.parse(new TextDecoder().decode(raw));
+    if (!parsed || typeof parsed !== "object") return null;
+    if (typeof parsed.challenge !== "string" || typeof parsed.origin !== "string") return null;
+    return {
+      raw,
+      type: typeof parsed.type === "string" ? parsed.type : "",
+      challenge: parsed.challenge,
+      origin: parsed.origin.replace(/\/+$/, ""),
+      crossOrigin: parsed.crossOrigin === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function consumeWebauthnChallenge(env, id, kind, userId = null) {
+  if (typeof id !== "string" || !/^[a-f0-9]{32}$/.test(id)) return null;
+  const row = await env.DB.prepare(
+    "SELECT id, challenge, kind, user_id, expires_at FROM webauthn_challenges WHERE id = ?"
+  )
+    .bind(id)
+    .first();
+  if (!row) return null;
+  await env.DB.prepare("DELETE FROM webauthn_challenges WHERE id = ?").bind(id).run();
+  if (row.kind !== kind) return null;
+  if (Number(row.expires_at) <= Date.now()) return null;
+  if (userId !== null && row.user_id !== userId) return null;
+  return row;
+}
+
+// Minimal CBOR decoder for WebAuthn attestation objects and COSE keys.
+function cborDecode(bytes, offset = 0) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  function readLength(ai, pos) {
+    if (ai < 24) return { length: ai, offset: pos };
+    if (ai === 24) {
+      if (pos + 1 > bytes.length) throw new Error("cbor short");
+      return { length: bytes[pos], offset: pos + 1 };
+    }
+    if (ai === 25) {
+      if (pos + 2 > bytes.length) throw new Error("cbor short");
+      return { length: view.getUint16(pos, false), offset: pos + 2 };
+    }
+    if (ai === 26) {
+      if (pos + 4 > bytes.length) throw new Error("cbor short");
+      return { length: view.getUint32(pos, false), offset: pos + 4 };
+    }
+    if (ai === 27) {
+      if (pos + 8 > bytes.length) throw new Error("cbor short");
+      const high = view.getUint32(pos, false);
+      const low = view.getUint32(pos + 4, false);
+      if (high > 0x001fffff) throw new Error("cbor too large");
+      return { length: high * 0x100000000 + low, offset: pos + 8 };
+    }
+    throw new Error("cbor unsupported length");
+  }
+  function readItem(pos) {
+    if (pos >= bytes.length) throw new Error("cbor short");
+    const initial = bytes[pos++];
+    const major = initial >> 5;
+    const ai = initial & 31;
+    if (major === 0 || major === 1) {
+      const { length, offset: next } = readLength(ai, pos);
+      return { value: major === 0 ? length : -1 - length, offset: next };
+    }
+    if (major === 2 || major === 3) {
+      const { length, offset: next } = readLength(ai, pos);
+      if (next + length > bytes.length) throw new Error("cbor short");
+      const slice = bytes.slice(next, next + length);
+      return {
+        value: major === 3 ? new TextDecoder().decode(slice) : slice,
+        offset: next + length,
+      };
+    }
+    if (major === 4) {
+      const { length, offset: next } = readLength(ai, pos);
+      const array = [];
+      let cursor = next;
+      for (let i = 0; i < length; i++) {
+        const item = readItem(cursor);
+        array.push(item.value);
+        cursor = item.offset;
+      }
+      return { value: array, offset: cursor };
+    }
+    if (major === 5) {
+      const { length, offset: next } = readLength(ai, pos);
+      const map = new Map();
+      let cursor = next;
+      for (let i = 0; i < length; i++) {
+        const key = readItem(cursor);
+        const val = readItem(key.offset);
+        map.set(key.value, val.value);
+        cursor = val.offset;
+      }
+      return { value: map, offset: cursor };
+    }
+    if (major === 6) {
+      const { offset: next } = readLength(ai, pos);
+      return readItem(next);
+    }
+    // Simple values, booleans, null, undefined and floats (mostly unused in
+    // the fields we read).
+    if (ai === 20) return { value: false, offset: pos };
+    if (ai === 21) return { value: true, offset: pos };
+    if (ai === 22 || ai === 23) return { value: null, offset: pos };
+    if (ai === 25) return { value: 0, offset: pos + 2 };
+    if (ai === 26) return { value: 0, offset: pos + 4 };
+    if (ai === 27) return { value: 0, offset: pos + 8 };
+    throw new Error("cbor unsupported value");
+  }
+  const result = readItem(offset);
+  return { value: result.value, offset: result.offset };
+}
+
+function coseKeyToJwk(cose) {
+  if (!(cose instanceof Map)) return null;
+  const kty = cose.get(1);
+  const alg = cose.get(3);
+  if (kty === 2 && (alg === -7 || alg === -35)) {
+    const crv = cose.get(-1) === 1 ? "P-256" : cose.get(-1) === 2 ? "P-384" : "";
+    const x = cose.get(-2);
+    const y = cose.get(-3);
+    if (!crv || !(x instanceof Uint8Array) || !(y instanceof Uint8Array)) return null;
+    const size = crv === "P-256" ? 32 : 48;
+    if (x.length !== size || y.length !== size) return null;
+    return {
+      algorithm: alg,
+      jwk: { kty: "EC", crv, x: blobToBase64Url(x), y: blobToBase64Url(y), ext: true },
+    };
+  }
+  if (kty === 3 && alg === -257) {
+    const n = cose.get(-1);
+    const e = cose.get(-2);
+    if (!(n instanceof Uint8Array) || !(e instanceof Uint8Array) || n.length < 128) return null;
+    return {
+      algorithm: alg,
+      jwk: { kty: "RSA", n: blobToBase64Url(n), e: blobToBase64Url(e), ext: true },
+    };
+  }
+  return null;
+}
+
+function parseAuthenticatorData(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 37) return null;
+  const rpIdHash = bytes.slice(0, 32);
+  const flags = bytes[32];
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const signCount = view.getUint32(33, false);
+  const out = { rpIdHash, flags, signCount, credId: null, cose: null };
+  if (flags & WEBAUTHN_FLAG_AT) {
+    let offset = 37 + 16; // aaguid
+    if (offset + 2 > bytes.length) return null;
+    const credIdLen = view.getUint16(offset, false);
+    offset += 2;
+    if (credIdLen < 16 || credIdLen > 1023 || offset + credIdLen > bytes.length) return null;
+    out.credId = bytes.slice(offset, offset + credIdLen);
+    offset += credIdLen;
+    if (offset >= bytes.length) return null;
+    try {
+      out.cose = cborDecode(bytes, offset).value;
+    } catch {
+      return null;
+    }
+  }
+  return out;
+}
+
+function derToRawEcdsa(signature, size) {
+  if (!(signature instanceof Uint8Array) || signature.length < 8 || signature[0] !== 0x30) return null;
+  let pos = 1;
+  function readLen() {
+    if (pos >= signature.length) return -1;
+    let len = signature[pos++];
+    if (len & 0x80) {
+      const count = len & 0x7f;
+      if (count === 0 || count > 2 || pos + count > signature.length) return -1;
+      len = 0;
+      for (let i = 0; i < count; i++) len = len * 256 + signature[pos++];
+    }
+    return len;
+  }
+  const seqLen = readLen();
+  if (seqLen < 0 || pos + seqLen > signature.length) return null;
+  const out = new Uint8Array(size * 2);
+  for (let part = 0; part < 2; part++) {
+    if (pos >= signature.length || signature[pos++] !== 0x02) return null;
+    const len = readLen();
+    if (len <= 0 || pos + len > signature.length) return null;
+    let start = pos;
+    let end = pos + len;
+    while (end - start > 1 && signature[start] === 0) start++;
+    if (end - start > size) return null;
+    out.set(signature.slice(start, end), part * size + (size - (end - start)));
+    pos = end;
+  }
+  return out;
+}
+
+async function importPasskeyJwk(keyRow) {
+  let jwk;
+  try {
+    jwk = JSON.parse(keyRow.public_key);
+  } catch {
+    return null;
+  }
+  if (!jwk || typeof jwk !== "object") return null;
+  try {
+    const alg = Number(keyRow.algorithm);
+    if (alg === -7 || alg === -35) {
+      const crv = jwk.crv === "P-384" ? "P-384" : "P-256";
+      const key = await crypto.subtle.importKey(
+        "jwk",
+        jwk,
+        { name: "ECDSA", namedCurve: crv },
+        false,
+        ["verify"]
+      );
+      return { key, alg, size: crv === "P-256" ? 32 : 48, hash: crv === "P-256" ? "SHA-256" : "SHA-384" };
+    }
+    if (alg === -257) {
+      const key = await crypto.subtle.importKey(
+        "jwk",
+        jwk,
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+        false,
+        ["verify"]
+      );
+      return { key, alg, hash: "SHA-256" };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function verifyPasskeySignature(keyRow, data, signature) {
+  const imported = await importPasskeyJwk(keyRow);
+  if (!imported) return false;
+  try {
+    if (imported.alg === -7 || imported.alg === -35) {
+      const raw = derToRawEcdsa(signature, imported.size);
+      if (!raw) return false;
+      return await crypto.subtle.verify(
+        { name: "ECDSA", hash: imported.hash },
+        imported.key,
+        raw,
+        data
+      );
+    }
+    return await crypto.subtle.verify(
+      { name: "RSASSA-PKCS1-v1_5" },
+      imported.key,
+      signature,
+      data
+    );
+  } catch {
+    return false;
+  }
+}
+
+function passkeyRateKey(kind, value) {
+  return `passkey:${kind}:${value}`;
+}
+
+async function handlePasskeysList(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const rows = await env.DB.prepare(
+    "SELECT credential_id, name, transports, created_at, last_used_at FROM passkeys WHERE user_id = ? ORDER BY created_at DESC"
+  )
+    .bind(auth.id)
+    .all();
+  return json({
+    ok: true,
+    passkeys: ((rows && rows.results) || []).map(passkeySummary),
+    serverTime: Date.now(),
+  });
+}
+
+async function handlePasskeyRegisterOptions(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const limit = await hitRateLimit(env, passkeyRateKey("reg-options", auth.id), 30, 10 * 60 * 1000);
+  if (limit.limited) return rateLimitJson(limit.retryAfter);
+  const existing = await env.DB.prepare(
+    "SELECT credential_id, transports FROM passkeys WHERE user_id = ?"
+  )
+    .bind(auth.id)
+    .all();
+  const excludeCredentials = ((existing && existing.results) || []).map((row) => {
+    let transports = [];
+    try {
+      const parsed = JSON.parse(row.transports || "[]");
+      if (Array.isArray(parsed)) transports = parsed.filter((t) => typeof t === "string").slice(0, 4);
+    } catch {
+      transports = [];
+    }
+    return { type: "public-key", id: row.credential_id, transports };
+  });
+  const config = passkeyConfig(env);
+  const challengeId = randomHex(16);
+  const challenge = blobToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO webauthn_challenges (id, challenge, kind, user_id, expires_at) VALUES (?, ?, 'register', ?, ?)"
+  )
+    .bind(challengeId, challenge, auth.id, now + PASSKEY_CHALLENGE_TTL_MS)
+    .run();
+  const handle = blobToBase64Url(new TextEncoder().encode(auth.id));
+  return json({
+    ok: true,
+    challengeId,
+    options: {
+      challenge,
+      rp: { name: config.rpName, id: config.rpId },
+      user: { id: handle, name: auth.username, displayName: auth.username },
+      pubKeyCredParams: PASSKEY_ALGS.map((alg) => ({ type: "public-key", alg })),
+      timeout: 60000,
+      attestation: "none",
+      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+      excludeCredentials,
+    },
+    serverTime: now,
+  });
+}
+
+async function handlePasskeyRegister(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const limit = await hitRateLimit(env, passkeyRateKey("register", auth.id), 20, 10 * 60 * 1000);
+  if (limit.limited) return rateLimitJson(limit.retryAfter);
+  const body = await readJson(request, 16384);
+  if (!body) return errorJson(400, "bad_json");
+  const challenge = await consumeWebauthnChallenge(env, body.challengeId, "register", auth.id);
+  if (!challenge) return errorJson(400, "challenge_expired");
+  const credential = body.credential;
+  const response = credential && credential.response;
+  if (!credential || !response || credential.type !== "public-key") {
+    return errorJson(422, "invalid_passkey");
+  }
+  const clientData = parseClientData(response.clientDataJSON);
+  const config = passkeyConfig(env);
+  if (
+    !clientData ||
+    clientData.type !== "webauthn.create" ||
+    clientData.challenge !== challenge.challenge ||
+    clientData.origin !== config.origin ||
+    clientData.crossOrigin
+  ) {
+    return errorJson(422, "invalid_passkey");
+  }
+  let attestation;
+  let authData;
+  try {
+    const attBytes = base64UrlToBytes(response.attestationObject);
+    attestation = cborDecode(attBytes).value;
+    if (!(attestation instanceof Map) || attestation.get("fmt") !== "none") {
+      return errorJson(422, "unsupported_attestation");
+    }
+    authData = parseAuthenticatorData(attestation.get("authData"));
+  } catch {
+    return errorJson(422, "invalid_passkey");
+  }
+  if (!authData || !authData.credId || !authData.cose) return errorJson(422, "invalid_passkey");
+  if (!(authData.flags & WEBAUTHN_FLAG_UP)) return errorJson(422, "invalid_passkey");
+  const expectedRpHash = await sha256Bytes(new TextEncoder().encode(config.rpId));
+  const rpHashBytes = blobToBase64Url(authData.rpIdHash);
+  if (rpHashBytes !== blobToBase64Url(expectedRpHash)) return errorJson(422, "invalid_passkey");
+  const credId = blobToBase64Url(authData.credId);
+  if (typeof credential.id !== "string" || credential.id !== credId) {
+    return errorJson(422, "invalid_passkey");
+  }
+  if (typeof credential.rawId === "string") {
+    try {
+      if (blobToBase64Url(base64UrlToBytes(credential.rawId)) !== credId) {
+        return errorJson(422, "invalid_passkey");
+      }
+    } catch {
+      return errorJson(422, "invalid_passkey");
+    }
+  }
+  const key = coseKeyToJwk(authData.cose);
+  if (!key) return errorJson(422, "unsupported_passkey");
+  const existing = await env.DB.prepare(
+    "SELECT credential_id FROM passkeys WHERE user_id = ?"
+  )
+    .bind(auth.id)
+    .all();
+  if (((existing && existing.results) || []).length >= MAX_PASSKEYS_PER_USER) {
+    return errorJson(409, "passkey_limit");
+  }
+  const transportsRaw = Array.isArray(credential.transports)
+    ? credential.transports
+    : response.transports;
+  const transports = Array.isArray(transportsRaw)
+    ? [...new Set(transportsRaw.filter((t) => ["usb", "nfc", "ble", "internal", "hybrid"].includes(t)))].slice(0, 4)
+    : [];
+  const rawName = typeof body.name === "string" ? body.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+  const name = rawName || "Passkey";
+  const now = Date.now();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO passkeys
+         (credential_id, user_id, public_key, algorithm, sign_count, transports, name, created_at, last_used_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`
+    )
+      .bind(
+        credId,
+        auth.id,
+        JSON.stringify(key.jwk),
+        key.algorithm,
+        Math.min(0xffffffff, authData.signCount >>> 0),
+        JSON.stringify(transports),
+        name,
+        now
+      )
+      .run();
+  } catch (err) {
+    const again = await env.DB.prepare("SELECT user_id FROM passkeys WHERE credential_id = ?")
+      .bind(credId)
+      .first();
+    if (again) return errorJson(409, "passkey_exists");
+    throw err;
+  }
+  const saved = await env.DB.prepare(
+    "SELECT credential_id, name, transports, created_at, last_used_at FROM passkeys WHERE credential_id = ?"
+  )
+    .bind(credId)
+    .first();
+  return json({ ok: true, passkey: passkeySummary(saved), serverTime: now });
+}
+
+async function handlePasskeyLoginOptions(request, env) {
+  const ipKey = await clientIpKey(request);
+  const limit = await hitRateLimit(env, passkeyRateKey("login-options-ip", ipKey), 120, 10 * 60 * 1000);
+  if (limit.limited) return rateLimitJson(limit.retryAfter);
+  const body = (await readJson(request)) || {};
+  const username = cleanUsername(body.username);
+  let allowCredentials = [];
+  let userId = "";
+  if (username && !usernameError(username)) {
+    const user = await env.DB.prepare("SELECT id FROM users WHERE username_lower = ?")
+      .bind(username.toLowerCase())
+      .first();
+    if (user) {
+      userId = user.id;
+      const rows = await env.DB.prepare(
+        "SELECT credential_id, transports FROM passkeys WHERE user_id = ? ORDER BY created_at DESC LIMIT ?"
+      )
+        .bind(user.id, MAX_PASSKEYS_PER_USER)
+        .all();
+      allowCredentials = ((rows && rows.results) || []).map((row) => {
+        let transports = [];
+        try {
+          const parsed = JSON.parse(row.transports || "[]");
+          if (Array.isArray(parsed)) transports = parsed.filter((t) => typeof t === "string").slice(0, 4);
+        } catch {
+          transports = [];
+        }
+        return { type: "public-key", id: row.credential_id, transports };
+      });
+    }
+  }
+  const challengeId = randomHex(16);
+  const challenge = blobToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO webauthn_challenges (id, challenge, kind, user_id, expires_at) VALUES (?, ?, 'login', ?, ?)"
+  )
+    .bind(challengeId, challenge, userId, now + PASSKEY_CHALLENGE_TTL_MS)
+    .run();
+  const config = passkeyConfig(env);
+  return json({
+    ok: true,
+    challengeId,
+    options: {
+      challenge,
+      rpId: config.rpId,
+      timeout: 60000,
+      userVerification: "preferred",
+      allowCredentials,
+    },
+    serverTime: now,
+  });
+}
+
+async function handlePasskeyLogin(request, env) {
+  const body = await readJson(request, 16384);
+  if (!body) return errorJson(400, "bad_json");
+  const ipKey = await clientIpKey(request);
+  const ipLimit = await hitRateLimit(env, passkeyRateKey("login-ip", ipKey), 120, 10 * 60 * 1000);
+  if (ipLimit.limited) return rateLimitJson(ipLimit.retryAfter);
+  const challenge = await consumeWebauthnChallenge(env, body.challengeId, "login");
+  if (!challenge) return errorJson(400, "challenge_expired");
+  const credential = body.credential;
+  const response = credential && credential.response;
+  if (!credential || !response || credential.type !== "public-key") {
+    return errorJson(422, "invalid_passkey");
+  }
+  const credentialId = typeof credential.id === "string" ? credential.id : "";
+  const passkey = credentialId
+    ? await env.DB.prepare("SELECT * FROM passkeys WHERE credential_id = ?").bind(credentialId).first()
+    : null;
+  const userKey = passkey ? passkeyRateKey("login-user", passkey.user_id) : "";
+  if (userKey) {
+    const userLimit = await checkRateLimit(env, userKey, LOGIN_USER_LIMIT);
+    if (userLimit.limited) return rateLimitJson(userLimit.retryAfter);
+  }
+  const fail = async (status, code) => {
+    if (userKey) await hitRateLimit(env, userKey, LOGIN_USER_LIMIT, LOGIN_USER_WINDOW_MS);
+    return errorJson(status, code);
+  };
+  if (!passkey) return fail(401, "invalid_credentials");
+  if (challenge.user_id && challenge.user_id !== passkey.user_id) {
+    return fail(401, "invalid_credentials");
+  }
+  const clientData = parseClientData(response.clientDataJSON);
+  const config = passkeyConfig(env);
+  if (
+    !clientData ||
+    clientData.type !== "webauthn.get" ||
+    clientData.challenge !== challenge.challenge ||
+    clientData.origin !== config.origin ||
+    clientData.crossOrigin
+  ) {
+    return fail(401, "invalid_credentials");
+  }
+  let authData;
+  let authBytes;
+  let signature;
+  try {
+    authBytes = base64UrlToBytes(response.authenticatorData);
+    signature = base64UrlToBytes(response.signature);
+    authData = parseAuthenticatorData(authBytes);
+  } catch {
+    return fail(401, "invalid_credentials");
+  }
+  if (!authData || !(authData.flags & WEBAUTHN_FLAG_UP)) {
+    return fail(401, "invalid_credentials");
+  }
+  const expectedRpHash = await sha256Bytes(new TextEncoder().encode(config.rpId));
+  if (blobToBase64Url(authData.rpIdHash) !== blobToBase64Url(expectedRpHash)) {
+    return fail(401, "invalid_credentials");
+  }
+  const clientHash = await sha256Bytes(clientData.raw);
+  const signed = concatBytes(authBytes, clientHash);
+  const verified = await verifyPasskeySignature(passkey, signed, signature);
+  if (!verified) return fail(401, "invalid_credentials");
+  const previousCount = Number(passkey.sign_count) || 0;
+  const newCount = authData.signCount >>> 0;
+  if (previousCount > 0 && newCount > 0 && newCount <= previousCount) {
+    return fail(401, "passkey_counter");
+  }
+  const user = await env.DB.prepare(
+    "SELECT id, username, country, created_at FROM users WHERE id = ?"
+  )
+    .bind(passkey.user_id)
+    .first();
+  if (!user) return fail(401, "invalid_credentials");
+  if (userKey) {
+    await env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(userKey).run();
+  }
+  const now = Date.now();
+  const country = requestCountry(request);
+  const deviceRaw = typeof body.device === "string" ? body.device.slice(0, 40) : "";
+  const device = /^[A-Za-z0-9_-]{4,40}$/.test(deviceRaw) ? `passkey:${deviceRaw}` : "passkey";
+  await env.DB.batch([
+    env.DB.prepare(
+      "UPDATE passkeys SET sign_count = ?, last_used_at = ? WHERE credential_id = ?"
+    ).bind(newCount, now, passkey.credential_id),
+    env.DB.prepare(
+      "UPDATE users SET country = CASE WHEN ? != '' THEN ? ELSE country END, last_seen_at = ? WHERE id = ?"
+    ).bind(country, country, now, user.id),
+  ]);
+  const token = await issueToken(env, user.id, device);
+  const introSeen = await hasSeenIntroServer(env, user.id);
+  return json({
+    ok: true,
+    token,
+    user: { username: user.username },
+    introSeen,
+    serverTime: now,
+  });
+}
+
+async function handlePasskeyDelete(request, env) {
+  const auth = await authenticate(request, env);
+  if (!auth) return errorJson(401, "unauthorized");
+  const body = await readJson(request, 4096);
+  if (!body) return errorJson(400, "bad_json");
+  const id = typeof body.id === "string" ? body.id : "";
+  if (!id || id.length > 1024) return errorJson(400, "bad_passkey");
+  const result = await env.DB.prepare(
+    "DELETE FROM passkeys WHERE credential_id = ? AND user_id = ?"
+  )
+    .bind(id, auth.id)
+    .run();
+  if (!Number(result && result.meta && result.meta.changes)) {
+    return errorJson(404, "passkey_not_found");
+  }
+  return json({ ok: true, serverTime: Date.now() });
+}
+
+// ===== Cron: reminders, closed-tab timer push, daily backup =====
+async function runScheduled(env) {
+  await ensureSchema(env);
+  const now = Date.now();
+  const result = {
+    ok: true,
+    pushConfigured: Boolean(getVapidConfig(env)),
+    remindersSent: 0,
+    finishSent: 0,
+    pushRemoved: 0,
+    dailyBackupId: 0,
+  };
+  if (result.pushConfigured) {
+    try {
+      const reminders = await sendScheduledReminders(env, now);
+      result.remindersSent = reminders.sent;
+      result.pushRemoved += reminders.removed;
+    } catch (err) {
+      console.error("reminder push failed", err && err.message ? err.message : err);
+    }
+    try {
+      const finishes = await sendFinishedFocusPushes(env, now);
+      result.finishSent = finishes.sent;
+      result.pushRemoved += finishes.removed;
+    } catch (err) {
+      console.error("finish push failed", err && err.message ? err.message : err);
+    }
+  }
+  try {
+    const backup = await maybeCreateDailyBackup(env, now);
+    if (backup) result.dailyBackupId = backup.id;
+  } catch (err) {
+    console.error("daily backup failed", err && err.message ? err.message : err);
+  }
+  await env.DB.prepare("DELETE FROM webauthn_challenges WHERE expires_at <= ?").bind(now).run();
+  await env.DB.prepare("DELETE FROM push_finish_log WHERE sent_at < ?")
+    .bind(now - 7 * 24 * 60 * 60 * 1000)
+    .run();
+  return result;
+}
+
+// ===== Error monitoring helpers =====
+function errorField(value, max) {
+  return String(value || "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
+async function errorFingerprint(kind, message, source, line, path) {
+  const raw = [kind, message, source, line, path].join("|");
+  return (await sha256Hex(raw)).slice(0, 40);
+}
+
+async function recordErrorEvent(env, info) {
+  const kind = ["client", "promise", "server"].includes(info.kind) ? info.kind : "client";
+  const message = errorField(info.message, 300);
+  const source = errorField(info.source, 160);
+  const path = errorField(info.path, 160);
+  const line = Math.max(0, Math.min(1000000, Math.round(Number(info.line)) || 0));
+  const now = Date.now();
+  if (!message) return;
+  const fingerprint = await errorFingerprint(kind, message, source, line, path);
+  const recent = await env.DB.prepare(
+    "SELECT id, hits FROM client_errors WHERE fingerprint = ? AND last_at >= ? ORDER BY id DESC LIMIT 1"
+  )
+    .bind(fingerprint, now - 24 * 60 * 60 * 1000)
+    .first();
+  if (recent) {
+    await env.DB.prepare("UPDATE client_errors SET hits = ?, last_at = ? WHERE id = ?")
+      .bind((Number(recent.hits) || 1) + 1, now, recent.id)
+      .run();
+  } else {
+    await env.DB.prepare(
+      `INSERT INTO client_errors
+         (message, source, line, at, fingerprint, kind, path, hits, last_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`
+    )
+      .bind(message, source, line, now, fingerprint, kind, path, now)
+      .run();
+  }
+}
+
+async function recordServerFailure(env, err, request) {
+  if (!env || !env.DB) return;
+  let path = "";
+  try {
+    path = new URL(request.url).pathname.slice(0, 160);
+  } catch {
+    path = "";
+  }
+  const message = errorField(err && err.message ? err.message : String(err || ""), 300);
+  try {
+    await recordErrorEvent(env, {
+      kind: "server",
+      message: message || "server_error",
+      source: "worker",
+      line: 0,
+      path,
+    });
+  } catch {
+    // Error reporting must never break the error response itself.
+  }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -2136,6 +3892,7 @@ export default {
           service: "lazy-list-leaderboard",
           version: WORKER_VERSION,
           schema: SCHEMA_VERSION,
+          pushConfigured: Boolean(getVapidConfig(env)),
           serverTime: Date.now(),
         });
       }
@@ -2157,7 +3914,14 @@ export default {
         "/auth/delete-account",
         "/auth/recovery",
         "/auth/reset-password",
+        "/auth/passkeys",
+        "/auth/passkeys/delete",
+        "/auth/passkeys/register/options",
+        "/auth/passkeys/register",
+        "/auth/passkeys/login/options",
+        "/auth/passkeys/login",
         "/me",
+        "/sync",
         "/leaderboard",
         "/profile",
         "/session",
@@ -2168,15 +3932,23 @@ export default {
         "/focus/resume",
         "/focus/stop",
         "/farm",
+        "/push/status",
+        "/push/subscribe",
+        "/push/unsubscribe",
+        "/push/test",
         "/client-error",
         "/admin/users",
         "/admin/user",
         "/admin/delete-user",
         "/admin/adjust-minutes",
         "/admin/audit",
+        "/admin/backups",
       ];
       if (schemaPaths.includes(url.pathname)) {
         await ensureSchema(env);
+      }
+      if (url.pathname === "/push/key" && request.method === "GET") {
+        return handlePushKey(env);
       }
       if (url.pathname === "/auth/signup" && request.method === "POST") {
         return await handleSignup(request, env);
@@ -2202,8 +3974,29 @@ export default {
       if (url.pathname === "/auth/reset-password" && request.method === "POST") {
         return await handleResetPassword(request, env);
       }
+      if (url.pathname === "/auth/passkeys" && request.method === "GET") {
+        return await handlePasskeysList(request, env);
+      }
+      if (url.pathname === "/auth/passkeys/delete" && request.method === "POST") {
+        return await handlePasskeyDelete(request, env);
+      }
+      if (url.pathname === "/auth/passkeys/register/options" && request.method === "POST") {
+        return await handlePasskeyRegisterOptions(request, env);
+      }
+      if (url.pathname === "/auth/passkeys/register" && request.method === "POST") {
+        return await handlePasskeyRegister(request, env);
+      }
+      if (url.pathname === "/auth/passkeys/login/options" && request.method === "POST") {
+        return await handlePasskeyLoginOptions(request, env);
+      }
+      if (url.pathname === "/auth/passkeys/login" && request.method === "POST") {
+        return await handlePasskeyLogin(request, env);
+      }
       if (url.pathname === "/me" && request.method === "GET") {
         return await handleMe(request, env);
+      }
+      if (url.pathname === "/sync" && (request.method === "GET" || request.method === "POST")) {
+        return await handleSync(request, env);
       }
       if (url.pathname === "/leaderboard" && request.method === "GET") {
         return await handleLeaderboard(request, url, env);
@@ -2235,6 +4028,18 @@ export default {
       if (url.pathname === "/farm" && (request.method === "GET" || request.method === "POST")) {
         return await handleFarm(request, env);
       }
+      if (url.pathname === "/push/status" && request.method === "GET") {
+        return await handlePushStatus(request, env);
+      }
+      if (url.pathname === "/push/subscribe" && request.method === "POST") {
+        return await handlePushSubscribe(request, env);
+      }
+      if (url.pathname === "/push/unsubscribe" && request.method === "POST") {
+        return await handlePushUnsubscribe(request, env);
+      }
+      if (url.pathname === "/push/test" && request.method === "POST") {
+        return await handlePushTest(request, env);
+      }
       if (url.pathname === "/client-error" && request.method === "POST") {
         return await handleClientError(request, env);
       }
@@ -2253,10 +4058,26 @@ export default {
       if (url.pathname === "/admin/audit" && request.method === "GET") {
         return await handleAdminAudit(request, url, env);
       }
+      if (url.pathname === "/admin/backups" && (request.method === "GET" || request.method === "POST")) {
+        return await handleAdminBackups(request, url, env);
+      }
       return errorJson(404, "not_found");
     } catch (err) {
       console.error("leaderboard error", err && err.message ? err.message : err);
+      await recordServerFailure(env, err, request);
       return errorJson(500, "server_error");
     }
+  },
+
+  // Cron Trigger entry point. Add a trigger in the Cloudflare dashboard (for
+  // example every minute) to deliver focus reminders, closed-tab timer push
+  // notifications and once-a-day D1 backups.
+  async scheduled(event, env, ctx) {
+    const task = runScheduled(env).catch((err) => {
+      console.error("scheduled error", err && err.message ? err.message : err);
+      return { ok: false };
+    });
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(task);
+    else await task;
   },
 };

@@ -702,6 +702,31 @@
             </div>
           </details>
 
+          <details id="passkeys-panel" class="account-panel">
+            <summary data-i18n="passkey.title">Passkeys</summary>
+            <div class="account-panel-body">
+              <p class="menu-note" data-i18n="passkey.hint">Sign in with your device's fingerprint, face or security key instead of a password.</p>
+              <p id="passkey-message" class="account-message" role="status" aria-live="polite" hidden></p>
+              <ul id="passkey-list" class="passkey-list" data-i18n-aria-label="passkey.listLabel" aria-label="Your passkeys"></ul>
+              <p id="passkey-empty" class="menu-note" data-i18n="passkey.empty">No passkeys yet.</p>
+              <form id="passkey-add-form" class="account-form" novalidate>
+                <label class="auth-field">
+                  <span data-i18n="passkey.name">Passkey name</span>
+                  <input
+                    id="passkey-name"
+                    name="passkey-name"
+                    type="text"
+                    maxlength="40"
+                    autocomplete="off"
+                    data-i18n-placeholder="passkey.namePlaceholder"
+                    placeholder="e.g. My laptop"
+                  />
+                </label>
+                <button type="submit" id="passkey-add-btn" class="menu-secondary-btn account-submit" data-i18n="passkey.add">Add a passkey</button>
+              </form>
+            </div>
+          </details>
+
           <details id="delete-account-panel" class="account-panel account-panel--danger">
             <summary data-i18n="account.deleteAccount">Delete account</summary>
             <div class="account-panel-body">
@@ -724,6 +749,14 @@
               </form>
             </div>
           </details>
+        </section>
+
+        <!-- Cross-device sync -->
+        <section class="menu-section menu-section--sync" aria-labelledby="menu-sync-title">
+          <h3 id="menu-sync-title" data-i18n="sync.title">Cross-device sync</h3>
+          <p class="menu-note" data-i18n="sync.hint">Tasks, timer settings and focus stats sync automatically across all your devices.</p>
+          <p id="sync-status" class="menu-note sync-status" role="status" aria-live="polite">Log in to sync across devices</p>
+          <button type="button" id="sync-now-btn" class="menu-secondary-btn" data-i18n="sync.now">Sync now</button>
         </section>
 
         <!-- 8. Intro video -->
@@ -759,6 +792,26 @@
             <input type="checkbox" id="notify-toggle" />
             <span data-i18n="notify.setting">Notify me when a timer finishes</span>
           </label>
+          <div id="push-settings" class="push-settings">
+            <h4 class="push-title" data-i18n="push.title">Push notifications</h4>
+            <p class="menu-note" data-i18n="push.hint">Get timer and focus reminder alerts even when the app is closed.</p>
+            <label class="menu-check">
+              <input type="checkbox" id="push-toggle" aria-describedby="push-status" />
+              <span data-i18n="push.toggle">Browser push notifications</span>
+            </label>
+            <div id="push-options" class="push-options">
+              <label class="menu-check">
+                <input type="checkbox" id="push-reminders-toggle" />
+                <span data-i18n="push.remindersToggle">Daily focus reminder</span>
+              </label>
+              <label class="push-time-row" for="push-reminder-time">
+                <span data-i18n="push.reminderTime">Reminder time</span>
+                <input type="time" id="push-reminder-time" step="60" />
+              </label>
+            </div>
+            <p id="push-status" class="menu-note push-status" role="status" aria-live="polite"></p>
+            <button type="button" id="push-test-btn" class="menu-secondary-btn" data-i18n="push.test">Send test notification</button>
+          </div>
           <p class="menu-note shortcuts-note" data-i18n="shortcuts.hint">Shortcuts: Space starts or pauses the timer, N focuses the task box.</p>
         </section>
       </div>
@@ -1001,6 +1054,11 @@
         <p id="auth-notice" class="auth-notice" role="status" hidden></p>
         <button type="submit" id="auth-submit" class="onboarding-btn auth-submit">Create account</button>
       </form>
+      <div id="auth-passkey-wrap" class="auth-passkey-wrap" hidden>
+        <p class="auth-or"><span data-i18n="passkey.or">or</span></p>
+        <button type="button" id="passkey-login-btn" class="menu-secondary-btn auth-passkey-btn" data-i18n="passkey.loginBtn">Log in with a passkey</button>
+        <p class="auth-hint" data-i18n="passkey.loginHint">Optionally type your username first, then use your passkey instead of a password.</p>
+      </div>
       <p class="auth-note" data-i18n="auth.dataNote">Your tasks and farm on this device stay as they are.</p>
     </div>
   </div>
@@ -1041,6 +1099,7 @@
   </div>
 
   <script src="translations.js"></script>
+  <script src="sync-core.js"></script>
   <script src="app.js"></script>
 
   <!-- Visitor counter (GoatCounter) — stats at https://peter123.goatcounter.com -->

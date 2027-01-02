@@ -3,11 +3,12 @@
   --bg: #f4f1ea;
   --card: #ffffff;
   --ink: #23212b;
-  --muted: #7a7586;
+  --muted: #686377;
   --line: #e9e5dd;
   --accent: #6c5ce7;
   --accent-strong: #5847d6;
-  --danger: #e05555;
+  --on-accent: #ffffff;
+  --danger: #c0392b;
   --radius: 18px;
   --farm-sky-top: #b9e2ff;
   --farm-sky-bottom: #e9f7ff;
@@ -32,11 +33,12 @@
   --bg: #0d1020;
   --card: #181c2e;
   --ink: #ecebf5;
-  --muted: #9b98b3;
+  --muted: #b0adc9;
   --line: #2c3149;
   --accent: #8d7dff;
-  --accent-strong: #b0a5ff;
-  --danger: #ff7c7c;
+  --accent-strong: #c3bcff;
+  --on-accent: #0d1020;
+  --danger: #ff9c9c;
   --farm-sky-top: #10183a;
   --farm-sky-bottom: #1f2c5a;
   --farm-ground-top: #1d3d2d;
@@ -347,7 +349,7 @@ body {
   border: none;
   border-radius: 12px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -2178,9 +2180,9 @@ html[lang="ar"] .menu-section h3 {
 }
 
 .menu-danger-btn.is-armed {
-  border-color: #e05555;
-  background: #e05555;
-  color: #fff;
+  border-color: #a93226;
+  background: #a93226;
+  color: #ffffff;
 }
 
 .menu-danger-btn:focus-visible {
@@ -2215,7 +2217,7 @@ html[lang="ar"] .menu-section .songs-head h3 {
 }
 
 .timer-panel.is-break {
-  --ring-color: #2fa56a;
+  --ring-color: #1f7d4f;
 }
 
 .timer-head {
@@ -2368,7 +2370,7 @@ html[lang="ar"] .menu-section .songs-head h3 {
 .timer-btn--primary {
   border-color: var(--ring-color);
   background: var(--ring-color);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .timer-btn--primary:hover {
@@ -2830,7 +2832,7 @@ html[lang="ar"] .menu-section .songs-head h3 {
   border: none;
   border-radius: 12px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -3686,7 +3688,7 @@ html[dir="rtl"] .timer-display {
 
 :root[data-theme="dark"] .add-btn,
 :root[data-theme="dark"] .onboarding-btn {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ---- Farm at night: stars, moon, dark hills ---- */
@@ -3946,7 +3948,7 @@ html[dir="rtl"] .timer-display {
 :root[data-theme="dark"] .timer-btn--primary {
   background: var(--ring-color);
   border-color: var(--ring-color);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 :root[data-theme="dark"] .timer-btn--primary:hover {
@@ -4062,9 +4064,9 @@ html[dir="rtl"] .timer-display {
 }
 
 :root[data-theme="dark"] .menu-danger-btn.is-armed {
-  background: #d95353;
-  border-color: #d95353;
-  color: #fff;
+  background: #b63a3a;
+  border-color: #b63a3a;
+  color: #ffffff;
 }
 
 /* ---- Leaderboard at night ---- */
@@ -4328,16 +4330,16 @@ html[dir="rtl"] .timer-display {
 
 /* ===== Accent colors ===== */
 :root[data-accent="forest"] {
-  --accent: #2e9b63;
-  --accent-strong: #237a4d;
+  --accent: #1f7a4c;
+  --accent-strong: #18633d;
 }
 :root[data-accent="ocean"] {
-  --accent: #2a7fc9;
-  --accent-strong: #1f63a0;
+  --accent: #1e63a8;
+  --accent-strong: #174a80;
 }
 :root[data-accent="sunset"] {
-  --accent: #e0703a;
-  --accent-strong: #bd5625;
+  --accent: #a9481a;
+  --accent-strong: #8a3a13;
 }
 :root[data-theme="dark"][data-accent="forest"] {
   --accent: #5fd49a;
@@ -4358,18 +4360,18 @@ html[dir="rtl"] .timer-display {
   --bg: #f2e6d0;
   --card: #fff8ea;
   --ink: #3b2d1e;
-  --muted: #8a745a;
+  --muted: #6f5a42;
   --line: #e2d0b2;
-  --danger: #c24b3f;
+  --danger: #a93b30;
 }
 :root[data-theme-mode="rose"] {
   color-scheme: light;
   --bg: #fce9ee;
   --card: #fff7f9;
   --ink: #3d2530;
-  --muted: #8c6a79;
+  --muted: #7a5a68;
   --line: #f0d1dc;
-  --danger: #cf4664;
+  --danger: #b03250;
 }
 :root[data-theme-mode="sepia"] body {
   background:
@@ -4431,7 +4433,7 @@ html[dir="rtl"] .timer-display {
   padding: 10px 16px;
   border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   text-decoration: none;
 }
@@ -4760,7 +4762,7 @@ summary:focus-visible {
   border: none;
   border-radius: 9px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-size: 0.74rem;
   font-weight: 700;
@@ -5361,5 +5363,227 @@ html[dir="rtl"] .rewards-panel {
     padding: 7px 11px;
     font-size: 0.78rem;
     gap: 5px;
+  }
+}
+
+/* ===== Cross-device sync, push notifications and passkeys ===== */
+.menu-section--sync .sync-status {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.menu-section--sync .menu-secondary-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.push-settings {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.push-title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.push-options {
+  margin-top: 2px;
+  transition: opacity 0.15s;
+}
+.push-options.is-disabled {
+  opacity: 0.68;
+}
+.push-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.push-time-row input {
+  padding: 6px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fbfaf7;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.push-time-row input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.push-status {
+  margin: 10px 0 8px;
+}
+
+.passkey-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.passkey-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.passkey-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.passkey-name {
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.passkey-meta {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+.passkey-remove {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+}
+.auth-passkey-wrap {
+  margin-top: 14px;
+  text-align: center;
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
+}
+.auth-passkey-btn {
+  width: 100%;
+}
+.auth-passkey-wrap .auth-hint {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+:root[data-theme="dark"] .push-time-row input {
+  background: #121627;
+}
+:root[data-theme="dark"] .passkey-item {
+  background: #121627;
+}
+:root[data-theme-mode="sepia"] .push-settings,
+:root[data-theme-mode="sepia"] .push-time-row input,
+:root[data-theme-mode="sepia"] .passkey-item {
+  background: #fff8ea;
+}
+:root[data-theme-mode="rose"] .push-settings,
+:root[data-theme-mode="rose"] .push-time-row input,
+:root[data-theme-mode="rose"] .passkey-item {
+  background: #fff7f9;
+}
+
+/* ===== Accessibility: strong focus ring, reduced motion, high contrast ===== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+.auth-field input:focus-visible,
+.edit-input:focus-visible,
+.duration-input:focus-visible,
+#farm-name-input:focus-visible,
+#due-input:focus-visible {
+  outline: 3px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+.auth-field input:focus-visible,
+#farm-name-input:focus-visible,
+#due-input:focus-visible {
+  box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .farm-season .season-particle {
+    animation: none !important;
+    opacity: 0.45 !important;
+  }
+  .app-toast,
+  .rewards-panel,
+  .modal-panel {
+    animation: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #4c4958;
+    --line: #8a8698;
+  }
+  :root[data-theme="dark"] {
+    --muted: #d6d3ea;
+    --line: #7076a0;
+  }
+  :root[data-theme-mode="sepia"] {
+    --muted: #4f3e2c;
+    --line: #9d8768;
+  }
+  :root[data-theme-mode="rose"] {
+    --muted: #5c3b4a;
+    --line: #b58b9c;
+  }
+  .account-message,
+  .auth-error,
+  .auth-notice,
+  .menu-secondary-btn,
+  .menu-danger-btn,
+  .account-panel,
+  .passkey-item,
+  .auth-field input,
+  .push-time-row input {
+    border-width: 2px;
+  }
+  .account-message,
+  .auth-error,
+  .auth-notice {
+    border: 1px solid currentColor;
   }
 }

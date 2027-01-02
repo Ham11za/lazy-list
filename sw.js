@@ -14,12 +14,14 @@
  * - The intro videos (videos/*) are large, language-specific media files. They
  *   bypass the service worker and its cache completely, so they never bloat
  *   the offline shell and always come straight from the browser / network.
+ * - Web Push notifications (timer finished + daily focus reminder) are shown
+ *   from the `push` handler; clicking one focuses an open tab or opens the app.
  *
  * Bump CACHE_VERSION when changing this file's caching rules or the precache
  * list. (Content updates are also picked up at runtime by the network-first
  * strategy, but a bump makes every device refresh its offline copy cleanly.)
  */
-const CACHE_VERSION = "6";
+const CACHE_VERSION = "7";
 const CACHE_PREFIX = "lazy-list-shell-";
 const CACHE_NAME = CACHE_PREFIX + "v" + CACHE_VERSION;
 
@@ -28,6 +30,7 @@ const APP_SHELL = [
   "./offline.html",
   "./style.css",
   "./translations.js",
+  "./sync-core.js",
   "./app.js",
   "./site.webmanifest",
   "./favicon.svg",
@@ -223,4 +226,75 @@ self.addEventListener("sync", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+// ---- Web Push: scheduled reminders and closed-tab timer alerts ----
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    if (event.data) payload = event.data.json();
+  } catch {
+    try {
+      payload = { body: event.data ? event.data.text() : "" };
+    } catch {
+      payload = {};
+    }
+  }
+  if (!payload || typeof payload !== "object") payload = {};
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "Lazy List";
+  const body = typeof payload.body === "string" ? payload.body : "";
+  const options = {
+    body,
+    tag: typeof payload.tag === "string" && payload.tag ? payload.tag : "lazy-list",
+    renotify: true,
+    lang: typeof payload.lang === "string" ? payload.lang : undefined,
+    icon: new URL("./icon-192.png", self.location.href).href,
+    badge: new URL("./favicon-32x32.png", self.location.href).href,
+    data: {
+      url: new URL("./index.html", self.location.href).href,
+      kind: typeof payload.kind === "string" ? payload.kind : "reminder",
+    },
+  };
+  event.waitUntil(
+    self.registration
+      .showNotification(title, options)
+      .catch(() => self.registration.showNotification(title, { body, tag: options.tag }))
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL("./index.html", self.location.href).href;
+  const data = event.notification.data || {};
+  const url = typeof data.url === "string" && data.url ? data.url : target;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        try {
+          const clientUrl = new URL(client.url);
+          const targetUrl = new URL(url);
+          if (clientUrl.origin === targetUrl.origin && clientUrl.pathname === targetUrl.pathname) {
+            await client.focus();
+            return;
+          }
+        } catch {
+          // ignore malformed client URLs
+        }
+      }
+      if (self.clients.openWindow) await self.clients.openWindow(url);
+    })()
+  );
+});
+
+// The push service rotated the subscription: ask an open tab to re-subscribe
+// and update the Worker. If no tab is open the old endpoint fails with 410 and
+// the Worker removes it automatically.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      clients.forEach((client) => client.postMessage({ type: "push-subscription-change" }));
+    })()
+  );
 });

@@ -3,3 +3,7 @@
 /admin.css
 /admin.js
 /admin-i18n.js
+
+# Python bytecode
+__pycache__/
+*.pyc

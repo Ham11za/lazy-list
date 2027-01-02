@@ -1,5 +1,75 @@
 # Changelog
 
+## 4.0.0 — 2027-01-02
+
+### Cross-device sync (tasks, settings, stats)
+- New Worker table `sync_sections` and `/sync` API (GET snapshots, POST one or
+  more sections with `baseRev`); optimistic revisions return `accepted` or
+  `conflict` with the latest copy, with a 320 KB body limit and per-section
+  sanitizers (tasks ≤ 1000/180 KB, stats ≤ 64 KB, settings ≤ 8 KB).
+- New pure `sync-core.js` (also loaded by the Service Worker and unit tested)
+  performs 3-way merges against a per-account local base snapshot:
+  - tasks: unions new items, resolves field edits, keeps remote edits when the
+    other device deleted the item, never drops a completed checkmark;
+  - stats: adds concurrent per-day/counter increments on top of the base,
+    unions achievements and never lets total minutes fall below daily history;
+  - settings: syncs theme mode, accent, focus/break lengths and intro options
+    (language and notification choices stay local to each device).
+- `app.js` syncs automatically after local changes (debounced), on login, on
+  menu open/`/me`, on reconnect and when the tab becomes visible, with manual
+  “Sync now” + status line in the menu. Offline changes retry later; the
+  sync base lives in `lazy-list-sync-v1:<username>` and is cleared by Reset.
+- Focus sessions and farm keep their existing server-authoritative endpoints.
+
+### Push notifications + focus reminders (PWA)
+- Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID) implemented in the Worker
+  with `push_subscriptions` and `push_finish_log` tables, `/push/key`,
+  `/push/status`, `/push/subscribe`, `/push/unsubscribe`, `/push/test`.
+- Service worker handles `push`, `notificationclick` and
+  `pushsubscriptionchange`; clicking a notification focuses/opens the app.
+- New local settings `pushEnabled`, `remindersEnabled`, `reminderTime`
+  (default 09:00) in the data section of the menu: toggle browser push, daily
+  reminder with local timezone offset, and a test notification button.
+- A Cron Trigger runs daily reminders (skipping active focus sessions) and
+  closed-tab timer-finish pushes. Without VAPID secrets the menu explains that
+  push is not configured and in-page notifications keep working.
+
+### Passkey login (WebAuthn)
+- New tables `passkeys` and `webauthn_challenges`; endpoints to list/add/remove
+  passkeys and to log in with a passkey. Registration uses `none` attestation,
+  verifies origin/rpIdHash/challenge and stores the public JWK; login verifies
+  the assertion signature and sign counter, then issues the same 30-day token
+  as password login. Rate-limited and challenges are single-use/expiring.
+- Account gate shows “Log in with a passkey” when supported (password login
+  stays available); account menu gains a Passkeys panel to name, list and
+  remove passkeys with created/last-used dates.
+- Optional Worker secrets `PASSKEY_ORIGIN` / `PASSKEY_RP_ID` (defaults to
+  `https://ham11za.github.io`).
+
+### Backups + error monitoring (Worker cron + admin)
+- Daily logical D1 snapshot in `backup_snapshots` (users, players,
+  farm_backups, sync_sections, intro_seen, passkeys; no tokens, rate limits or
+  challenges), retention 30 days / max 45 rows, created by cron or
+  `POST /admin/backups`; admin UI lists and downloads JSON snapshots.
+- `client_errors` now stores `fingerprint`, `kind` (client/promise/server),
+  `path`, `hits`, `last_at`; duplicate events within 24 h are grouped and
+  server failures in the Worker’s top-level catch are recorded too.
+- `/admin/audit` returns grouped errors plus a 24-hour `errorSummary`; the
+  private admin panel shows kind/path/hits/summary and the new backups panel.
+
+### Accessibility, tests and CI
+- High-specificity `:focus-visible` rings override legacy `outline: none`;
+  comprehensive `prefers-reduced-motion` rules; `prefers-contrast: more`
+  palette/border overrides; light/sepia/rose muted and danger colors, light
+  accent palettes and dark primary buttons adjusted to meet WCAG AA contrast.
+- New labels/aria-live status regions for sync, push and passkey controls.
+- Added `tests/sync-core.test.js` (Node test runner, 13 merge/encoding tests),
+  `tests/test_static.py` (11 static contract/accessibility tests) and CI runs
+  both plus syntax checks for `sync-core.js`.
+- No new languages added: all new strings are in en/ar/fr/pt with Spanish
+  overrides, keeping identical key sets/placeholders.
+
+
 ## 3.0.0 — 2027-01-01
 
 ### Anti-cheat & server-authoritative focus

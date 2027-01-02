@@ -16,8 +16,13 @@ jobs:
       - name: JavaScript syntax
         run: |
           node --check app.js
+          node --check sync-core.js
           node --check translations.js
           node --check sw.js
           node --input-type=module --check < leaderboard/worker.js
       - name: Static project checks
         run: python3 scripts/ci_check.py
+      - name: Unit tests (sync merge helpers)
+        run: node --test tests/sync-core.test.js
+      - name: Static regression tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
